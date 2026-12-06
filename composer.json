@@ -10,21 +10,21 @@
         "ext-json": "*",
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/orm": "^3.8",
-        "symfony/asset": "^8.1",
-        "symfony/console": "^8.1",
-        "symfony/dotenv": "^8.1",
+        "symfony/asset": "^8.2",
+        "symfony/console": "^8.2",
+        "symfony/dotenv": "^8.2",
         "symfony/flex": "^2.12",
-        "symfony/form": "^8.1",
-        "symfony/framework-bundle": "^8.1",
-        "symfony/http-client": "^8.1",
-        "symfony/mailer": "^8.1",
+        "symfony/form": "^8.2",
+        "symfony/framework-bundle": "^8.2",
+        "symfony/http-client": "^8.2",
+        "symfony/mailer": "^8.2",
         "symfony/monolog-bundle": "^4.1",
-        "symfony/runtime": "^8.1",
-        "symfony/security-bundle": "^8.1",
-        "symfony/translation": "^8.1",
-        "symfony/twig-bundle": "^8.1",
-        "symfony/validator": "^8.1",
-        "symfony/yaml": "^8.1",
+        "symfony/runtime": "^8.2",
+        "symfony/security-bundle": "^8.2",
+        "symfony/translation": "^8.2",
+        "symfony/twig-bundle": "^8.2",
+        "symfony/validator": "^8.2",
+        "symfony/yaml": "^8.2",
         "twig/twig": "^3.30"
     },
     "require-dev": {
@@ -33,8 +33,8 @@
         "phpstan/phpstan-strict-rules": "^2",
         "phpstan/phpstan-symfony": "^2",
         "squizlabs/php_codesniffer": "^4",
-        "symfony/phpunit-bridge": "^8.1",
-        "symfony/web-profiler-bundle": "^8.1"
+        "symfony/phpunit-bridge": "^8.2",
+        "symfony/web-profiler-bundle": "^8.2"
     },
     "config": {
         "preferred-install": {
@@ -76,7 +76,7 @@
         "symfony": {
             "id": "01C0SF16B9AEFHYZFFXCZJK7ZN",
             "allow-contrib": false,
-            "require": "8.1.*"
+            "require": "8.2.*"
         }
     }
 }

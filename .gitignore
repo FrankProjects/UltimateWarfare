@@ -12,6 +12,7 @@
 /config/secrets/dev/
 .ddev/
 config/reference.php
+config/schema.json
 
 ###> symfony/phpunit-bridge ###
 .phpunit.result.cache

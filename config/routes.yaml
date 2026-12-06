@@ -800,10 +800,9 @@ Site/About:
 
 Site/Community:
     path:      /community
-    controller: Symfony\Bundle\FrameworkBundle\Controller\RedirectController
+    redirect_to_route: Site/About
     methods:   [GET]
     defaults:
-        route: Site/About
         permanent: true
 
 Site/Contact:
