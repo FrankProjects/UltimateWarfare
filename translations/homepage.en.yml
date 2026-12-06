@@ -2,16 +2,74 @@ title: Ultimate Warfare - Free multiplayer strategy game
 hero:
   tagline: Compete for world domination in this multiplayer strategy game
   cta: Play Now - Free
-features:
-  free_to_play:
-    title: Free to Play
-    text: Browser based MMORPG, no download required
-  pvp:
-    title: PVP Battles
-    text: Player vs Player and Federation warfare
-  world_map:
-    title: World Map
-    text: Conquer regions on an interactive hex map
-  strategy:
-    title: Strategy
-    text: Research, build, and command your armies
+  login: 'Already playing? %linkStart%Log in%linkEnd%'
+demo_map:
+  header: Explore the battlefield
+  intro: Get a first look at the world map you'll fight over. Click a region to see what's there.
+  activate: Click to explore the map
+  region_type:
+    deep_water: Deep water
+    water: Water
+    shallow_water: Shallow water
+    sand: Sand
+    grassland: Grassland
+    forest: Forest
+    hills: Hills
+    mountain: Mountains
+  unit_category:
+    buildings: Buildings
+    defences: Defences
+    special: Special buildings
+    troops: Troops
+    navalUnits: Naval units
+    airUnits: Air units
+    missiles: Missiles
+  info:
+    your_region: Your region
+    enemy_region: 'Owned by %name%'
+    unowned: Unclaimed
+    fog: Hidden by the fog of war. Build a Radar Station to see further.
+    hidden_units: Enemy units are present, but you don't know how many. Spy on them to find out.
+    no_units: No units
+    in_construction: under construction
+    level: level
+    cta_yours: Build, train and research to make your empire stronger.
+    cta_yours_water: Your ships hold this sea region. Only Sea Mines can be built on water.
+    cta_enemy: Attack with troops from a neighbouring region, with ships from the sea, or with aircraft and missiles.
+    cta_land: Buy this region to expand your empire, or conquer it.
+    cta_water: Only ships can claim water by sailing there.
+    cta_link: Sign up to start your own empire
+  legend:
+    territory:
+      title: Your territory
+      text: Regions you own are outlined in green; water you hold with ships has a dashed border.
+    fleets:
+      title: Armies on the move
+      text: Troops march over land, ships sail the seas and aircraft fly straight to their target.
+    radar:
+      title: Radar
+      text: Your radar detects enemy fleets heading your way, so you can prepare your defences.
+    bombardment:
+      title: Missiles
+      text: Strike enemy regions from a distance with rockets and missiles.
+    fog:
+      title: Fog of war
+      text: You only see what is near your regions, unless your radar reaches further.
+how_to_play:
+  header: How to play
+  economy:
+    title: Build your economy
+    text: Build Houses for population, Farms for food, Iron Mines for steel and Woodcutters for wood. Your people earn cash and crew your army.
+  army:
+    title: Train your army
+    text: Train soldiers, tanks, ships and aircraft, research new technology and keep your troops' morale high.
+  conquer:
+    title: Conquer the world
+    text: Attack your neighbours over land, sea and air, and claim their regions to grow your empire.
+  federation:
+    title: Forge alliances
+    text: Join a federation with other players and fight together for world domination.
+final_cta:
+  title: Ready to command?
+  text: Create your account in a minute and claim your first regions.
+  guide: 'Want to know more first? Read the %linkStart%game guide%linkEnd%.'
