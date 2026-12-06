@@ -6,7 +6,6 @@ hero:
 demo_map:
   header: Explore the battlefield
   intro: Get a first look at the world map you'll fight over. Click a region to see what's there.
-  activate: Click to explore the map
   region_type:
     deep_water: Deep water
     water: Water

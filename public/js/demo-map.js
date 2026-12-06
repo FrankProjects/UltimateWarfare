@@ -1,7 +1,9 @@
 /**
  * Homepage demo map: the game's HexMap showing a fictional scenario (public/data/demo-map.json).
  * Fleet and bombardment times in the scenario are offsets in seconds; they are turned into timestamps here and
- * restarted just before they run out, so the map keeps moving. Depends on: hex-map.js and js/map/*.
+ * restarted just before they run out, so the map keeps moving. The scenario only holds the regions in view (plus a
+ * margin of one region, so edge borders stay off-screen); the view is fixed and zoomed to fill the canvas with them.
+ * Depends on: hex-map.js and js/map/*.
  */
 (function () {
     const container = document.getElementById('demoMap');
@@ -11,13 +13,10 @@
 
     const WATER_TYPES = ['deep_water', 'water', 'shallow_water'];
     const UNIT_CATEGORIES = ['buildings', 'defences', 'special', 'troops', 'navalUnits', 'airUnits', 'missiles'];
-    // Columns of the map that fit the width of the canvas at the initial zoom level
-    const INITIAL_COLUMNS = 18;
     // Restart a fleet or bombardment this many seconds before it runs out, so no fleet ever arrives
     const RESTART_MARGIN = 3;
 
     const text = JSON.parse(container.dataset.text);
-    const activateButton = document.getElementById('demoMapActivate');
     const info = document.getElementById('demoMapInfo');
     let worldMap = null;
 
@@ -169,15 +168,31 @@
         info.hidden = false;
     }
 
-    function centerView(data) {
+    /**
+     * Zoom so the regions inside the margin cover the whole canvas, centered on them
+     */
+    function fitView(regions) {
         const camera = worldMap.cameraController.camera;
-        const width = worldMap.canvas.getBoundingClientRect().width;
-        const zoom = Math.min(1, Math.max(0.6, width / (INITIAL_COLUMNS * worldMap.config.hexWidth)));
-        const center = worldMap.hexToPixel(data.center[0], data.center[1]);
+        let minX = Infinity;
+        let maxX = -Infinity;
+        let minY = Infinity;
+        let maxY = -Infinity;
+        regions.forEach(function (region) {
+            const pos = worldMap.hexToPixel(region.x, region.y);
+            minX = Math.min(minX, pos.x);
+            maxX = Math.max(maxX, pos.x);
+            minY = Math.min(minY, pos.y);
+            maxY = Math.max(maxY, pos.y);
+        });
+        minX += worldMap.config.hexWidth;
+        maxX -= worldMap.config.hexWidth;
+        minY += worldMap.config.rowStepY;
+        maxY -= worldMap.config.rowStepY;
 
+        const zoom = Math.max(worldMap.canvas.width / (maxX - minX), worldMap.canvas.height / (maxY - minY));
         camera.zoom = zoom;
-        camera.x = -center.x * zoom;
-        camera.y = -center.y * zoom;
+        camera.x = -(minX + maxX) / 2 * zoom;
+        camera.y = -(minY + maxY) / 2 * zoom;
         worldMap.render();
     }
 
@@ -194,6 +209,7 @@
                     hexSize: 40,
                     imageBasePath: container.dataset.imageBasePath,
                     overlaysEnabled: false,
+                    panZoom: false,
                     onTileClick: showRegionInfo
                 });
 
@@ -206,9 +222,12 @@
                     worldMap.setFleets(data.fleets);
                     worldMap.setDetectedFleets(data.detectedFleets);
                     worldMap.setBombardments(data.bombardments);
-                    // The canvas gets its size in the next animation frame
+                    // The canvas gets its size in the next animation frame, and a new one on resize
                     requestAnimationFrame(function () {
-                        centerView(data);
+                        fitView(data.regions);
+                    });
+                    window.addEventListener('resize', function () {
+                        fitView(data.regions);
                     });
                     keepMoving(data);
                 });
@@ -218,10 +237,6 @@
                 container.hidden = true;
             });
     }
-
-    activateButton.addEventListener('click', function () {
-        activateButton.hidden = true;
-    });
 
     // Load the map data only when the map scrolls into view
     if ('IntersectionObserver' in window) {

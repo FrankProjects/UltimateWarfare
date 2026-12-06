@@ -6,7 +6,6 @@ hero:
 demo_map:
   header: Verken het slagveld
   intro: Bekijk alvast de wereldkaart waar je om gaat strijden. Klik op een regio om te zien wat er is.
-  activate: Klik om de kaart te verkennen
   region_type:
     deep_water: Diep water
     water: Water

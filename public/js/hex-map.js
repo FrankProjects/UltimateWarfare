@@ -41,7 +41,8 @@ class HexMap {
         // Initialize modules
         this.cameraController = new CameraController(this.canvas, {
             minZoom: 0.3,
-            maxZoom: 3.0
+            maxZoom: 3.0,
+            panZoom: this.config.panZoom !== false
         });
         this.fleetManager = new FleetManager(this);
         this.bombardmentManager = new BombardmentManager(this);
@@ -297,6 +298,10 @@ class HexMap {
     }
 
     renderUI() {
+        if (this.config.panZoom === false) {
+            return;
+        }
+
         this.ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
         this.ctx.fillRect(10, 10, 150, 30);
 

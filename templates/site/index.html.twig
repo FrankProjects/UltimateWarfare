@@ -77,9 +77,6 @@
                  data-register-url="{{ path('Site/Register') }}"
                  data-text="{{ demoMapText|json_encode|e('html_attr') }}">
                 <canvas id="demoMapCanvas" class="demo-map-canvas"></canvas>
-                <button type="button" class="demo-map-activate" id="demoMapActivate">
-                    <span>{{ 'demo_map.activate'|trans }}</span>
-                </button>
                 <div class="demo-map-info" id="demoMapInfo" hidden></div>
             </div>
 

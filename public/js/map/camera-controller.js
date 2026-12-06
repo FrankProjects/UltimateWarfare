@@ -27,9 +27,31 @@ class CameraController {
      * Set up all event listeners
      */
     setupEventListeners() {
+        if (this.config.panZoom === false) {
+            this.setupFixedViewEvents();
+            return;
+        }
         this.setupMouseEvents();
         this.setupTouchEvents();
         this.canvas.style.cursor = 'grab';
+    }
+
+    /**
+     * Hover and click only: without panning or zooming, the page scrolls over the canvas as usual and a tap
+     * fires a normal click
+     */
+    setupFixedViewEvents() {
+        this.canvas.addEventListener('mousemove', (e) => {
+            if (this.onTileHover) {
+                this.onTileHover(e);
+            }
+        });
+
+        this.canvas.addEventListener('click', (e) => {
+            if (this.onTileClick) {
+                this.onTileClick(e);
+            }
+        });
     }
 
     setupMouseEvents() {
