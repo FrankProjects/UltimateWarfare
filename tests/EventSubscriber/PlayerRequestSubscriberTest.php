@@ -39,7 +39,7 @@ class PlayerRequestSubscriberTest extends TestCase
     {
         $this->entityManager = $this->createMock(EntityManagerInterface::class);
 
-        $connection = $this->createMock(Connection::class);
+        $connection = self::createStub(Connection::class);
         $connection->method('isTransactionActive')->willReturn(true);
         $this->entityManager->method('getConnection')->willReturn($connection);
 
@@ -83,7 +83,7 @@ class PlayerRequestSubscriberTest extends TestCase
         [$subscriber, $request] = $this->createSubscriber('POST');
         $subscriber->onKernelRequest($this->createRequestEvent($request));
         $subscriber->onKernelException(new ExceptionEvent(
-            $this->createMock(HttpKernelInterface::class),
+            self::createStub(HttpKernelInterface::class),
             $request,
             HttpKernelInterface::MAIN_REQUEST,
             new RuntimeException('Something went wrong')
@@ -135,7 +135,7 @@ class PlayerRequestSubscriberTest extends TestCase
         $tokenStorage = new TokenStorage();
         $tokenStorage->setToken(new UsernamePasswordToken($this->player->getUser(), 'main', []));
 
-        $playerRepository = $this->createMock(PlayerRepository::class);
+        $playerRepository = self::createStub(PlayerRepository::class);
         $playerRepository->method('find')->willReturn($this->player);
 
         $subscriber = new PlayerRequestSubscriber(
@@ -152,7 +152,7 @@ class PlayerRequestSubscriberTest extends TestCase
     private function createRequestEvent(Request $request): RequestEvent
     {
         return new RequestEvent(
-            $this->createMock(HttpKernelInterface::class),
+            self::createStub(HttpKernelInterface::class),
             $request,
             HttpKernelInterface::MAIN_REQUEST
         );
@@ -161,7 +161,7 @@ class PlayerRequestSubscriberTest extends TestCase
     private function createResponseEvent(Request $request, Response $response): ResponseEvent
     {
         return new ResponseEvent(
-            $this->createMock(HttpKernelInterface::class),
+            self::createStub(HttpKernelInterface::class),
             $request,
             HttpKernelInterface::MAIN_REQUEST,
             $response

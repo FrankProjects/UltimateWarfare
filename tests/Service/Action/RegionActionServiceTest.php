@@ -75,13 +75,13 @@ class RegionActionServiceTest extends TestCase
 
     private function createService(WorldRegion $region): RegionActionService
     {
-        $worldRegionRepository = $this->createMock(WorldRegionRepository::class);
+        $worldRegionRepository = self::createStub(WorldRegionRepository::class);
         $worldRegionRepository->method('find')->willReturn($region);
 
         return new RegionActionService(
             $worldRegionRepository,
-            $this->createMock(PlayerRepository::class),
-            $this->createMock(FederationRepository::class),
+            self::createStub(PlayerRepository::class),
+            self::createStub(FederationRepository::class),
             new DistanceCalculator(0),
             new GameUnitRegistry()
         );

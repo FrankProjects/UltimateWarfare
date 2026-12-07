@@ -8,6 +8,7 @@ use FrankProjects\UltimateWarfare\Entity\World;
 use FrankProjects\UltimateWarfare\Entity\World\MapConfiguration;
 use FrankProjects\UltimateWarfare\Form\Admin\World\MapConfigurationType;
 use FrankProjects\UltimateWarfare\Form\Admin\WorldType;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Form\Extension\Validator\ValidatorExtension;
 use Symfony\Component\Form\Test\TypeTestCase;
@@ -17,6 +18,8 @@ use Symfony\Component\Validator\Validation;
  * These forms map onto int setters, which are called before validation runs.
  * Empty or malformed input must end up as a validation error, never as a TypeError.
  */
+// TypeTestCase creates an EventDispatcher mock without expectations
+#[AllowMockObjectsWithoutExpectations]
 final class WorldFormsTest extends TypeTestCase
 {
     /**

@@ -56,13 +56,13 @@ class BattleUpdaterServiceTest extends TestCase
         $leveledUnitRepository->expects(self::once())->method('save')->with($survivingBarrack);
 
         $service = new BattleUpdaterService(
-            $this->createMock(FleetRepository::class),
-            $this->createMock(FleetUnitRepository::class),
-            $this->createMock(WorldRegionRepository::class),
+            self::createStub(FleetRepository::class),
+            self::createStub(FleetUnitRepository::class),
+            self::createStub(WorldRegionRepository::class),
             $stackableUnitRepository,
             $leveledUnitRepository,
-            $this->createMock(ConstructionRepository::class),
-            $this->createMock(PlayerRepository::class),
+            self::createStub(ConstructionRepository::class),
+            self::createStub(PlayerRepository::class),
             $this->createWaterRegionUpdaterService(),
             new GameUnitRegistry(),
             new MoraleUpdaterService(new GameUnitRegistry())
@@ -87,13 +87,13 @@ class BattleUpdaterServiceTest extends TestCase
         $constructionRepository->expects(self::once())->method('remove')->with($defenderConstruction);
 
         $service = new BattleUpdaterService(
-            $this->createMock(FleetRepository::class),
-            $this->createMock(FleetUnitRepository::class),
-            $this->createMock(WorldRegionRepository::class),
-            $this->createMock(WorldRegionStackableUnitRepository::class),
-            $this->createMock(WorldRegionLeveledUnitRepository::class),
+            self::createStub(FleetRepository::class),
+            self::createStub(FleetUnitRepository::class),
+            self::createStub(WorldRegionRepository::class),
+            self::createStub(WorldRegionStackableUnitRepository::class),
+            self::createStub(WorldRegionLeveledUnitRepository::class),
             $constructionRepository,
-            $this->createMock(PlayerRepository::class),
+            self::createStub(PlayerRepository::class),
             $this->createWaterRegionUpdaterService(),
             new GameUnitRegistry(),
             new MoraleUpdaterService(new GameUnitRegistry())
@@ -118,8 +118,8 @@ class BattleUpdaterServiceTest extends TestCase
         $soldiers = FleetUnit::createForFleet($fleet, GameUnitEnum::SOLDIER, 10);
 
         $this->createServiceForFleet(
-            $this->createMock(FleetRepository::class),
-            $this->createMock(FleetUnitRepository::class)
+            self::createStub(FleetRepository::class),
+            self::createStub(FleetUnitRepository::class)
         )->updateBattleWon($fleet, [$fighters, $soldiers]);
 
         self::assertSame(5, $sourceFighters->getAmount());
@@ -148,8 +148,8 @@ class BattleUpdaterServiceTest extends TestCase
         $soldiers = FleetUnit::createForFleet($fleet, GameUnitEnum::SOLDIER, 10);
 
         $this->createServiceForFleet(
-            $this->createMock(FleetRepository::class),
-            $this->createMock(FleetUnitRepository::class)
+            self::createStub(FleetRepository::class),
+            self::createStub(FleetUnitRepository::class)
         )->updateBattleWon($fleet, [$fighters, $soldiers]);
 
         self::assertSame(60, $target->getMorale());
@@ -170,8 +170,8 @@ class BattleUpdaterServiceTest extends TestCase
         $fighters = FleetUnit::createForFleet($fleet, GameUnitEnum::FIGHTER, 2);
 
         $this->createServiceForFleet(
-            $this->createMock(FleetRepository::class),
-            $this->createMock(FleetUnitRepository::class)
+            self::createStub(FleetRepository::class),
+            self::createStub(FleetUnitRepository::class)
         )->updateBattleWon($fleet, [$fighters]);
 
         self::assertCount(0, $source->getWorldRegionStackableUnits());
@@ -271,7 +271,7 @@ class BattleUpdaterServiceTest extends TestCase
         $fleet->setTargetWorldRegion(new WorldRegion());
         $fleet->setPlayer(new Player());
 
-        $service = $this->createServiceForPlayers($this->createMock(PlayerRepository::class));
+        $service = $this->createServiceForPlayers(self::createStub(PlayerRepository::class));
 
         $this->expectException(RuntimeException::class);
         $service->updateBattleLost($fleet, [], []);
@@ -289,12 +289,12 @@ class BattleUpdaterServiceTest extends TestCase
     private function createServiceForPlayers(PlayerRepository $playerRepository): BattleUpdaterService
     {
         return new BattleUpdaterService(
-            $this->createMock(FleetRepository::class),
-            $this->createMock(FleetUnitRepository::class),
-            $this->createMock(WorldRegionRepository::class),
-            $this->createMock(WorldRegionStackableUnitRepository::class),
-            $this->createMock(WorldRegionLeveledUnitRepository::class),
-            $this->createMock(ConstructionRepository::class),
+            self::createStub(FleetRepository::class),
+            self::createStub(FleetUnitRepository::class),
+            self::createStub(WorldRegionRepository::class),
+            self::createStub(WorldRegionStackableUnitRepository::class),
+            self::createStub(WorldRegionLeveledUnitRepository::class),
+            self::createStub(ConstructionRepository::class),
             $playerRepository,
             $this->createWaterRegionUpdaterService(),
             new GameUnitRegistry(),
@@ -309,11 +309,11 @@ class BattleUpdaterServiceTest extends TestCase
         return new BattleUpdaterService(
             $fleetRepository,
             $fleetUnitRepository,
-            $this->createMock(WorldRegionRepository::class),
-            $this->createMock(WorldRegionStackableUnitRepository::class),
-            $this->createMock(WorldRegionLeveledUnitRepository::class),
-            $this->createMock(ConstructionRepository::class),
-            $this->createMock(PlayerRepository::class),
+            self::createStub(WorldRegionRepository::class),
+            self::createStub(WorldRegionStackableUnitRepository::class),
+            self::createStub(WorldRegionLeveledUnitRepository::class),
+            self::createStub(ConstructionRepository::class),
+            self::createStub(PlayerRepository::class),
             $this->createWaterRegionUpdaterService(),
             new GameUnitRegistry(),
             new MoraleUpdaterService(new GameUnitRegistry())
@@ -323,17 +323,17 @@ class BattleUpdaterServiceTest extends TestCase
     private function createWaterRegionUpdaterService(): WaterRegionUpdaterService
     {
         return new WaterRegionUpdaterService(
-            $this->createMock(WorldRegionRepository::class),
+            self::createStub(WorldRegionRepository::class),
             new NetWorthUpdaterService(
-                $this->createMock(FederationRepository::class),
-                $this->createMock(PlayerRepository::class),
+                self::createStub(FederationRepository::class),
+                self::createStub(PlayerRepository::class),
                 new NetWorthCalculator(
-                    $this->createMock(WorldRegionStackableUnitRepository::class),
-                    $this->createMock(WorldRegionLeveledUnitRepository::class)
+                    self::createStub(WorldRegionStackableUnitRepository::class),
+                    self::createStub(WorldRegionLeveledUnitRepository::class)
                 )
             ),
-            $this->createMock(EntityLockRepository::class),
-            $this->createMock(EntityManagerInterface::class)
+            self::createStub(EntityLockRepository::class),
+            self::createStub(EntityManagerInterface::class)
         );
     }
 
@@ -386,7 +386,7 @@ class BattleUpdaterServiceTest extends TestCase
     private function createServiceForWaterRegion(): BattleUpdaterService
     {
         // Like the Doctrine repository, removing a unit also removes it from the region's collection
-        $stackableUnitRepository = $this->createMock(WorldRegionStackableUnitRepository::class);
+        $stackableUnitRepository = self::createStub(WorldRegionStackableUnitRepository::class);
         $stackableUnitRepository->method('remove')->willReturnCallback(
             static function (WorldRegionStackableUnit $unit): void {
                 $unit->getWorldRegion()->removeWorldRegionStackableUnit($unit);
@@ -394,13 +394,13 @@ class BattleUpdaterServiceTest extends TestCase
         );
 
         return new BattleUpdaterService(
-            $this->createMock(FleetRepository::class),
-            $this->createMock(FleetUnitRepository::class),
-            $this->createMock(WorldRegionRepository::class),
+            self::createStub(FleetRepository::class),
+            self::createStub(FleetUnitRepository::class),
+            self::createStub(WorldRegionRepository::class),
             $stackableUnitRepository,
-            $this->createMock(WorldRegionLeveledUnitRepository::class),
-            $this->createMock(ConstructionRepository::class),
-            $this->createMock(PlayerRepository::class),
+            self::createStub(WorldRegionLeveledUnitRepository::class),
+            self::createStub(ConstructionRepository::class),
+            self::createStub(PlayerRepository::class),
             $this->createWaterRegionUpdaterService(),
             new GameUnitRegistry(),
             new MoraleUpdaterService(new GameUnitRegistry())

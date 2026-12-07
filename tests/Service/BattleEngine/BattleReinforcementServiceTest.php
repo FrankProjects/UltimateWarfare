@@ -153,12 +153,12 @@ class BattleReinforcementServiceTest extends TestCase
         array $adjacentRegions,
         ?WorldRegionStackableUnitRepository $stackableUnitRepository = null
     ): BattleReinforcementService {
-        $worldRegionRepository = $this->createMock(WorldRegionRepository::class);
+        $worldRegionRepository = self::createStub(WorldRegionRepository::class);
         $worldRegionRepository->method('findAdjacentRegions')->willReturn($adjacentRegions);
 
         return new BattleReinforcementService(
             $worldRegionRepository,
-            $stackableUnitRepository ?? $this->createMock(WorldRegionStackableUnitRepository::class),
+            $stackableUnitRepository ?? self::createStub(WorldRegionStackableUnitRepository::class),
             new GameUnitRegistry()
         );
     }

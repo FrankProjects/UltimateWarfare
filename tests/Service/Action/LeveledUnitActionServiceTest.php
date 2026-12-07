@@ -20,31 +20,35 @@ use FrankProjects\UltimateWarfare\Repository\WorldRegionRepository;
 use FrankProjects\UltimateWarfare\Service\Action\LeveledUnitActionService;
 use FrankProjects\UltimateWarfare\Service\GameUnit\GameUnitBehaviorFactory;
 use FrankProjects\UltimateWarfare\Service\GameUnit\GameUnitBehaviorInterface;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
+// The repository mocks from setUp() are only verified by the tests that need them
+#[AllowMockObjectsWithoutExpectations]
 class LeveledUnitActionServiceTest extends TestCase
 {
     private LeveledUnitActionService $service;
     private ConstructionRepository&MockObject $constructionRepository;
     private GameUnitRegistry $gameUnitRegistry;
-    private PlayerRepository&MockObject $playerRepository;
+    private PlayerRepository&Stub $playerRepository;
     private WorldRegionLeveledUnitRepository&MockObject $leveledUnitRepository;
-    private GameUnitBehaviorFactory&MockObject $behaviorFactory;
-    private WorldRegionRepository&MockObject $worldRegionRepository;
+    private GameUnitBehaviorFactory&Stub $behaviorFactory;
+    private WorldRegionRepository&Stub $worldRegionRepository;
 
     #[\Override]
     protected function setUp(): void
     {
         $this->constructionRepository = $this->createMock(ConstructionRepository::class);
         $this->gameUnitRegistry = new GameUnitRegistry();
-        $this->playerRepository = $this->createMock(PlayerRepository::class);
+        $this->playerRepository = self::createStub(PlayerRepository::class);
         $this->leveledUnitRepository = $this->createMock(WorldRegionLeveledUnitRepository::class);
-        $this->behaviorFactory = $this->createMock(GameUnitBehaviorFactory::class);
-        $this->worldRegionRepository = $this->createMock(WorldRegionRepository::class);
+        $this->behaviorFactory = self::createStub(GameUnitBehaviorFactory::class);
+        $this->worldRegionRepository = self::createStub(WorldRegionRepository::class);
 
-        $behavior = $this->createMock(GameUnitBehaviorInterface::class);
+        $behavior = self::createStub(GameUnitBehaviorInterface::class);
         $behavior->method('canBuild')->willReturn(true);
         $behavior->method('getBuildRequirementDescription')->willReturn('');
         $this->behaviorFactory->method('create')->willReturn($behavior);
@@ -66,7 +70,7 @@ class LeveledUnitActionServiceTest extends TestCase
         $resources->setWood($wood);
         $resources->setSteel($steel);
 
-        $player = $this->createMock(Player::class);
+        $player = self::createStub(Player::class);
         $player->method('getResources')->willReturn($resources);
         $player->method('getPlayerResearch')->willReturn(new ArrayCollection([]));
 

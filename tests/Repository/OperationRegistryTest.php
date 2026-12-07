@@ -76,7 +76,7 @@ class OperationRegistryTest extends TestCase
 
     public function testFindAvailableForPlayerReturnsEmptyWhenNoResearch(): void
     {
-        $player = $this->createMock(Player::class);
+        $player = self::createStub(Player::class);
         $player->method('getPlayerResearch')->willReturn(new ArrayCollection());
 
         $operations = $this->registry->findAvailableForPlayer($player);
@@ -86,12 +86,12 @@ class OperationRegistryTest extends TestCase
 
     public function testFindAvailableForPlayerExcludesInProgressResearch(): void
     {
-        $researchPlayer = $this->createMock(ResearchPlayer::class);
+        $researchPlayer = self::createStub(ResearchPlayer::class);
         $researchPlayer->method('getActive')->willReturn(false);
         $researchPlayer->method('getResearchSlug')->willReturn('spy-technology');
         $researchPlayer->method('getLevel')->willReturn(1);
 
-        $player = $this->createMock(Player::class);
+        $player = self::createStub(Player::class);
         $player->method('getPlayerResearch')->willReturn(new ArrayCollection([$researchPlayer]));
 
         $operations = $this->registry->findAvailableForPlayer($player);
@@ -103,14 +103,14 @@ class OperationRegistryTest extends TestCase
     {
         $rows = [];
         for ($level = 1; $level <= $maxLevel; $level++) {
-            $rp = $this->createMock(ResearchPlayer::class);
+            $rp = self::createStub(ResearchPlayer::class);
             $rp->method('getActive')->willReturn(true);
             $rp->method('getResearchSlug')->willReturn($slug);
             $rp->method('getLevel')->willReturn($level);
             $rows[] = $rp;
         }
 
-        $player = $this->createMock(Player::class);
+        $player = self::createStub(Player::class);
         $player->method('getPlayerResearch')->willReturn(new ArrayCollection($rows));
 
         return $player;

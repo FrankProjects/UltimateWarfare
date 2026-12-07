@@ -139,17 +139,17 @@ class WaterRegionUpdaterServiceTest extends TestCase
     private function createService(): WaterRegionUpdaterService
     {
         return new WaterRegionUpdaterService(
-            $this->createMock(WorldRegionRepository::class),
+            self::createStub(WorldRegionRepository::class),
             new NetWorthUpdaterService(
-                $this->createMock(FederationRepository::class),
-                $this->createMock(PlayerRepository::class),
+                self::createStub(FederationRepository::class),
+                self::createStub(PlayerRepository::class),
                 new NetWorthCalculator(
-                    $this->createMock(WorldRegionStackableUnitRepository::class),
-                    $this->createMock(WorldRegionLeveledUnitRepository::class)
+                    self::createStub(WorldRegionStackableUnitRepository::class),
+                    self::createStub(WorldRegionLeveledUnitRepository::class)
                 )
             ),
-            $this->createMock(EntityLockRepository::class),
-            $this->createMock(EntityManagerInterface::class)
+            self::createStub(EntityLockRepository::class),
+            self::createStub(EntityManagerInterface::class)
         );
     }
 }

@@ -31,6 +31,7 @@ use FrankProjects\UltimateWarfare\Service\WaterRegionUpdaterService;
 use FrankProjects\UltimateWarfare\Util\DistanceCalculator;
 use FrankProjects\UltimateWarfare\Util\NetWorthCalculator;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -38,8 +39,8 @@ class FleetActionServiceTest extends TestCase
 {
     private World $world;
     private Player $player;
-    private WorldRegionRepository&MockObject $worldRegionRepository;
-    private EntityManagerInterface&MockObject $entityManager;
+    private WorldRegionRepository&Stub $worldRegionRepository;
+    private EntityManagerInterface&Stub $entityManager;
 
     #[\Override]
     protected function setUp(): void
@@ -51,8 +52,8 @@ class FleetActionServiceTest extends TestCase
         $this->player->setId(1);
         $this->player->setWorld($this->world);
 
-        $this->worldRegionRepository = $this->createMock(WorldRegionRepository::class);
-        $this->entityManager = $this->createMock(EntityManagerInterface::class);
+        $this->worldRegionRepository = self::createStub(WorldRegionRepository::class);
+        $this->entityManager = self::createStub(EntityManagerInterface::class);
     }
 
     public function testSendRejectsNonNavalUnitsToWater(): void
@@ -436,24 +437,24 @@ class FleetActionServiceTest extends TestCase
     private function createService(): FleetActionService
     {
         // Like the Doctrine repository, removing a unit also removes it from the region's collection
-        $stackableUnitRepository = $this->createMock(WorldRegionStackableUnitRepository::class);
+        $stackableUnitRepository = self::createStub(WorldRegionStackableUnitRepository::class);
         $stackableUnitRepository->method('remove')->willReturnCallback(
             static function (WorldRegionStackableUnit $unit): void {
                 $unit->getWorldRegion()->removeWorldRegionStackableUnit($unit);
             }
         );
 
-        $entityLockRepository = $this->createMock(EntityLockRepository::class);
+        $entityLockRepository = self::createStub(EntityLockRepository::class);
         $entityLockRepository->method('lockForUpdate')->willReturn(true);
 
         $waterRegionUpdaterService = new WaterRegionUpdaterService(
             $this->worldRegionRepository,
             new NetWorthUpdaterService(
-                $this->createMock(FederationRepository::class),
-                $this->createMock(PlayerRepository::class),
+                self::createStub(FederationRepository::class),
+                self::createStub(PlayerRepository::class),
                 new NetWorthCalculator(
                     $stackableUnitRepository,
-                    $this->createMock(WorldRegionLeveledUnitRepository::class)
+                    self::createStub(WorldRegionLeveledUnitRepository::class)
                 )
             ),
             $entityLockRepository,
@@ -461,8 +462,8 @@ class FleetActionServiceTest extends TestCase
         );
 
         return new FleetActionService(
-            $this->createMock(FleetRepository::class),
-            $this->createMock(FleetUnitRepository::class),
+            self::createStub(FleetRepository::class),
+            self::createStub(FleetUnitRepository::class),
             new GameUnitRegistry(),
             $stackableUnitRepository,
             $this->entityManager,
