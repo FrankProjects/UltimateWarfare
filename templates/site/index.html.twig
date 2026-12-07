@@ -3,31 +3,105 @@
 
 {% block title %}{{ 'title'|trans }}{% endblock %}
 
+{% block stylesheets %}
+    <link rel="stylesheet" type="text/css" media="all" href="{{ asset('css/world-map.css') }}" />
+{% endblock %}
+
+{% block javascripts %}
+    <script src="{{ asset('js/map/camera-controller.js') }}" defer></script>
+    <script src="{{ asset('js/map/unit-renderer.js') }}" defer></script>
+    <script src="{{ asset('js/map/tile-renderer.js') }}" defer></script>
+    <script src="{{ asset('js/map/fleet-manager.js') }}" defer></script>
+    <script src="{{ asset('js/map/bombardment-manager.js') }}" defer></script>
+    <script src="{{ asset('js/hex-map.js') }}" defer></script>
+    <script src="{{ asset('js/demo-map.js') }}" defer></script>
+{% endblock %}
+
 {% block content %}
     <div class="uw-hero">
         <div class="uw-hero-overlay">
             <h1>Ultimate Warfare</h1>
             <p class="tagline">{{ 'hero.tagline'|trans }}</p>
             <a class="btn-cta" href="{{ path('Site/Register') }}">{{ 'hero.cta'|trans }}</a>
+            <p class="hero-login">
+                {{ 'hero.login'|trans({'%linkStart%': '<a href="' ~ path('Site/Login') ~ '">', '%linkEnd%': '</a>'})|raw }}
+            </p>
         </div>
     </div>
 
-    <div class="features-grid">
-        <div class="feature-item">
-            <strong>{{ 'features.free_to_play.title'|trans }}</strong>
-            <span>{{ 'features.free_to_play.text'|trans }}</span>
+    <div class="uw-card">
+        <div class="uw-card-header">{{ 'how_to_play.header'|trans }}</div>
+        <div class="uw-card-body">
+            <div class="how-it-works">
+                {% for step, image in {economy: 'units/gu_woodcutter.jpg', army: 'units/gu_tank.jpg', conquer: 'research/research_naval_bombardment.jpg', federation: 'units/gu_radar_station.jpg'} %}
+                    <div class="how-it-works-step">
+                        <img src="{{ asset('images/' ~ image) }}" alt="" loading="lazy" />
+                        <div class="how-it-works-number">{{ loop.index }}</div>
+                        <strong>{{ ('how_to_play.' ~ step ~ '.title')|trans }}</strong>
+                        <span>{{ ('how_to_play.' ~ step ~ '.text')|trans }}</span>
+                    </div>
+                {% endfor %}
+            </div>
         </div>
-        <div class="feature-item">
-            <strong>{{ 'features.pvp.title'|trans }}</strong>
-            <span>{{ 'features.pvp.text'|trans }}</span>
+    </div>
+
+    <div class="uw-card">
+        <div class="uw-card-header">{{ 'demo_map.header'|trans }}</div>
+        <div class="uw-card-body">
+            <p>{{ 'demo_map.intro'|trans }}</p>
+
+            {% set regionTypes = ['deep_water', 'water', 'shallow_water', 'sand', 'grassland', 'forest', 'hills', 'mountain'] %}
+            {% set unitCategories = ['buildings', 'defences', 'special', 'troops', 'navalUnits', 'airUnits', 'missiles'] %}
+            {% set demoMapText = {
+                regionTypes: regionTypes|reduce((carry, type) => carry|merge({(type): ('demo_map.region_type.' ~ type)|trans}), {}),
+                unitCategories: unitCategories|reduce((carry, category) => carry|merge({(category): ('demo_map.unit_category.' ~ category)|trans}), {}),
+                yourRegion: 'demo_map.info.your_region'|trans,
+                enemyRegion: 'demo_map.info.enemy_region'|trans,
+                unowned: 'demo_map.info.unowned'|trans,
+                fog: 'demo_map.info.fog'|trans,
+                hiddenUnits: 'demo_map.info.hidden_units'|trans,
+                noUnits: 'demo_map.info.no_units'|trans,
+                inConstruction: 'demo_map.info.in_construction'|trans,
+                level: 'demo_map.info.level'|trans,
+                ctaYours: 'demo_map.info.cta_yours'|trans,
+                ctaYoursWater: 'demo_map.info.cta_yours_water'|trans,
+                ctaEnemy: 'demo_map.info.cta_enemy'|trans,
+                ctaLand: 'demo_map.info.cta_land'|trans,
+                ctaWater: 'demo_map.info.cta_water'|trans,
+                ctaLink: 'demo_map.info.cta_link'|trans
+            } %}
+            <div class="demo-map"
+                 id="demoMap"
+                 data-src="{{ asset('data/demo-map.json') }}"
+                 data-image-base-path="{{ asset('images') }}"
+                 data-register-url="{{ path('Site/Register') }}"
+                 data-text="{{ demoMapText|json_encode|e('html_attr') }}">
+                <canvas id="demoMapCanvas" class="demo-map-canvas"></canvas>
+                <div class="demo-map-info" id="demoMapInfo" hidden></div>
+            </div>
+
+            <div class="demo-map-legend">
+                {% for item in ['territory', 'fleets', 'radar', 'bombardment', 'fog'] %}
+                    <div class="demo-map-legend-item">
+                        <span class="demo-map-legend-swatch {{ item }}"></span>
+                        <div>
+                            <strong>{{ ('demo_map.legend.' ~ item ~ '.title')|trans }}</strong>
+                            <span>{{ ('demo_map.legend.' ~ item ~ '.text')|trans }}</span>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
         </div>
-        <div class="feature-item">
-            <strong>{{ 'features.world_map.title'|trans }}</strong>
-            <span>{{ 'features.world_map.text'|trans }}</span>
-        </div>
-        <div class="feature-item">
-            <strong>{{ 'features.strategy.title'|trans }}</strong>
-            <span>{{ 'features.strategy.text'|trans }}</span>
+    </div>
+
+    <div class="uw-hero">
+        <div class="uw-hero-overlay uw-hero-overlay-compact">
+            <h2>{{ 'final_cta.title'|trans }}</h2>
+            <p class="tagline">{{ 'final_cta.text'|trans }}</p>
+            <a class="btn-cta" href="{{ path('Site/Register') }}">{{ 'hero.cta'|trans }}</a>
+            <p class="hero-login">
+                {{ 'final_cta.guide'|trans({'%linkStart%': '<a href="' ~ path('Guide') ~ '">', '%linkEnd%': '</a>'})|raw }}
+            </p>
         </div>
     </div>
 {% endblock %}

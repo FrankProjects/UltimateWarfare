@@ -2,7 +2,9 @@
 /.env.local
 /.env.local.php
 /.env.*.local
-/config/secrets/prod/prod.decrypt.private.php
+/config/secrets/*/*.decrypt.private.php
+!/config/secrets/dev/dev.decrypt.private.php
+!/config/secrets/test/test.decrypt.private.php
 /public/bundles/
 /var/
 /vendor/
@@ -12,13 +14,14 @@
 /config/secrets/dev/
 .ddev/
 config/reference.php
-
-###> symfony/phpunit-bridge ###
-.phpunit.result.cache
-/phpunit.xml
-###< symfony/phpunit-bridge ###
+config/schema.json
 
 ###> squizlabs/php_codesniffer ###
 /.phpcs-cache
 /phpcs.xml
 ###< squizlabs/php_codesniffer ###
+
+###> phpunit/phpunit ###
+/phpunit.xml
+/.phpunit.cache/
+###< phpunit/phpunit ###

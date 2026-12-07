@@ -48,36 +48,36 @@ trait CreatesPlayerStateUpdaterService
     ): PlayerStateUpdaterService {
 
         $gameUnitRegistry = new GameUnitRegistry();
-        $constructionRepository ??= $this->createMock(ConstructionRepository::class);
-        $worldRegionStackableUnitRepository ??= $this->createMock(WorldRegionStackableUnitRepository::class);
+        $constructionRepository ??= self::createStub(ConstructionRepository::class);
+        $worldRegionStackableUnitRepository ??= self::createStub(WorldRegionStackableUnitRepository::class);
         $netWorthUpdaterService = $this->createNetWorthUpdaterService();
-        $worldRegionRepository ??= $this->createMock(WorldRegionRepository::class);
-        $playerRepository ??= $this->createMock(PlayerRepository::class);
+        $worldRegionRepository ??= self::createStub(WorldRegionRepository::class);
+        $playerRepository ??= self::createStub(PlayerRepository::class);
         $populationUpdaterService = new PopulationUpdaterService($worldRegionRepository, $playerRepository);
 
         return new PlayerStateUpdaterService(
             new ConstructionCompleter(
                 $constructionRepository,
-                $this->createMock(ReportRepository::class),
+                self::createStub(ReportRepository::class),
                 $worldRegionStackableUnitRepository,
-                $this->createMock(WorldRegionLeveledUnitRepository::class),
+                self::createStub(WorldRegionLeveledUnitRepository::class),
                 $netWorthUpdaterService,
                 $gameUnitRegistry
             ),
             new ResearchCompleter(
-                $this->createMock(ResearchPlayerRepository::class),
-                $this->createMock(ReportRepository::class),
+                self::createStub(ResearchPlayerRepository::class),
+                self::createStub(ReportRepository::class),
                 $netWorthUpdaterService,
                 new ResearchRegistry()
             ),
             $constructionRepository,
-            $researchPlayerRepository ?? $this->createMock(ResearchPlayerRepository::class),
+            $researchPlayerRepository ?? self::createStub(ResearchPlayerRepository::class),
             $playerRepository,
             $this->createIncomeUpdaterService($worldRegionStackableUnitRepository, $worldRegionRepository),
             $populationUpdaterService,
             new StarvationUpdaterService($worldRegionRepository, $playerRepository, $populationUpdaterService),
             new ResourceAccrualCalculator(),
-            $entityManager ?? $this->createMock(EntityManagerInterface::class),
+            $entityManager ?? self::createStub(EntityManagerInterface::class),
             0,
             0
         );
@@ -88,18 +88,18 @@ trait CreatesPlayerStateUpdaterService
         ?WorldRegionRepository $worldRegionRepository = null
     ): IncomeUpdaterService {
         $gameUnitRegistry = new GameUnitRegistry();
-        $worldRegionStackableUnitRepository ??= $this->createMock(WorldRegionStackableUnitRepository::class);
-        $worldRegionLeveledUnitRepository = $this->createMock(WorldRegionLeveledUnitRepository::class);
-        $fleetUnitRepository = $this->createMock(FleetUnitRepository::class);
+        $worldRegionStackableUnitRepository ??= self::createStub(WorldRegionStackableUnitRepository::class);
+        $worldRegionLeveledUnitRepository = self::createStub(WorldRegionLeveledUnitRepository::class);
+        $fleetUnitRepository = self::createStub(FleetUnitRepository::class);
 
         return new IncomeUpdaterService(
-            $this->createMock(PlayerRepository::class),
+            self::createStub(PlayerRepository::class),
             new IncomeCalculator(
                 $gameUnitRegistry,
                 $worldRegionStackableUnitRepository,
                 $worldRegionLeveledUnitRepository,
                 $fleetUnitRepository,
-                $worldRegionRepository ?? $this->createMock(WorldRegionRepository::class)
+                $worldRegionRepository ?? self::createStub(WorldRegionRepository::class)
             ),
             new UpkeepCalculator(
                 $gameUnitRegistry,
@@ -115,7 +115,7 @@ trait CreatesPlayerStateUpdaterService
      */
     protected function createEntityLockRepository(bool $exists = true): EntityLockRepository
     {
-        $entityLockRepository = $this->createMock(EntityLockRepository::class);
+        $entityLockRepository = self::createStub(EntityLockRepository::class);
         $entityLockRepository->method('lockForUpdate')->willReturn($exists);
 
         return $entityLockRepository;
@@ -124,11 +124,11 @@ trait CreatesPlayerStateUpdaterService
     protected function createNetWorthUpdaterService(): NetWorthUpdaterService
     {
         return new NetWorthUpdaterService(
-            $this->createMock(FederationRepository::class),
-            $this->createMock(PlayerRepository::class),
+            self::createStub(FederationRepository::class),
+            self::createStub(PlayerRepository::class),
             new NetWorthCalculator(
-                $this->createMock(WorldRegionStackableUnitRepository::class),
-                $this->createMock(WorldRegionLeveledUnitRepository::class)
+                self::createStub(WorldRegionStackableUnitRepository::class),
+                self::createStub(WorldRegionLeveledUnitRepository::class)
             )
         );
     }

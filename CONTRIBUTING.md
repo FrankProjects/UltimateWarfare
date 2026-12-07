@@ -169,7 +169,7 @@ Feature tests can be seen as user stories if you're familiar with Agile.
 
 Unit test classes are tests that generally correspond to a single source class to test the implementation of the business logic. Unit tests methods **should** correspond to a matching source class method under test using a `testNameOfMethodUnderTest` naming convention.
 
-Consult [PHPUnit's manual](https://phpunit.de/manual/5.7/en/index.html) for running specific test suites or individual files.
+Consult [PHPUnit's manual](https://docs.phpunit.de/en/13.5/) for running specific test suites or individual files.
 
 
 ### How to update

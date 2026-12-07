@@ -12,23 +12,27 @@ use FrankProjects\UltimateWarfare\Repository\PlayerRepository;
 use FrankProjects\UltimateWarfare\Repository\ResearchPlayerRepository;
 use FrankProjects\UltimateWarfare\Repository\ResearchRegistry;
 use FrankProjects\UltimateWarfare\Service\Action\ResearchActionService;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
+// The repository mocks from setUp() are only verified by the tests that need them
+#[AllowMockObjectsWithoutExpectations]
 class ResearchActionServiceTest extends TestCase
 {
     private ResearchActionService $service;
     private ResearchRegistry $researchRegistry;
     private ResearchPlayerRepository&MockObject $researchPlayerRepository;
-    private PlayerRepository&MockObject $playerRepository;
+    private PlayerRepository&Stub $playerRepository;
 
     #[\Override]
     protected function setUp(): void
     {
         $this->researchRegistry = new ResearchRegistry();
         $this->researchPlayerRepository = $this->createMock(ResearchPlayerRepository::class);
-        $this->playerRepository = $this->createMock(PlayerRepository::class);
+        $this->playerRepository = self::createStub(PlayerRepository::class);
 
         $this->service = new ResearchActionService(
             $this->researchRegistry,
@@ -45,7 +49,7 @@ class ResearchActionServiceTest extends TestCase
         $playerResources = new PlayerResources();
         $playerResources->setCash($cash);
 
-        $player = $this->createMock(Player::class);
+        $player = self::createStub(Player::class);
         $player->method('getResources')->willReturn($playerResources);
         $player->method('getPlayerResearch')->willReturn(new ArrayCollection($playerResearch));
 

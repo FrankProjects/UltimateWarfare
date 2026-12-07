@@ -1,3 +1,5 @@
+# yaml-language-server: $schema=../vendor/symfony/routing/Loader/schema/routing.schema.json
+
 Admin:
     path:      /admin
     controller: FrankProjects\UltimateWarfare\Controller\Admin\DashboardController::dashboard
@@ -800,8 +802,10 @@ Site/About:
 
 Site/Community:
     path:      /community
-    controller: FrankProjects\UltimateWarfare\Controller\Site\SiteController::community
+    redirect_to_route: Site/About
     methods:   [GET]
+    defaults:
+        permanent: true
 
 Site/Contact:
     path:      /contact

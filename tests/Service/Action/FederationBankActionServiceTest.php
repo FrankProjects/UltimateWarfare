@@ -14,10 +14,14 @@ use FrankProjects\UltimateWarfare\Repository\FederationRepository;
 use FrankProjects\UltimateWarfare\Repository\PlayerRepository;
 use FrankProjects\UltimateWarfare\Service\Action\FederationBankActionService;
 use FrankProjects\UltimateWarfare\Tests\Service\CreatesPlayerStateUpdaterService;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
+// The repository mocks from setUp() are only verified by the tests that need them
+#[AllowMockObjectsWithoutExpectations]
 class FederationBankActionServiceTest extends TestCase
 {
     use CreatesPlayerStateUpdaterService;
@@ -48,8 +52,8 @@ class FederationBankActionServiceTest extends TestCase
         int $steel = 200,
         int $food = 300,
         int $hierarchy = Player::FEDERATION_HIERARCHY_GENERAL
-    ): Player&MockObject {
-        $world = $this->createMock(World::class);
+    ): Player&Stub {
+        $world = self::createStub(World::class);
         $world->method('getFederation')->willReturn(true);
 
         $playerResources = new PlayerResources();
@@ -58,7 +62,7 @@ class FederationBankActionServiceTest extends TestCase
         $playerResources->setSteel($steel);
         $playerResources->setFood($food);
 
-        $player = $this->createMock(Player::class);
+        $player = self::createStub(Player::class);
         $player->method('getResources')->willReturn($playerResources);
         $player->method('getWorld')->willReturn($world);
         $player->method('getName')->willReturn('TestPlayer');
@@ -79,7 +83,7 @@ class FederationBankActionServiceTest extends TestCase
         $fedResources->setSteel($steel);
         $fedResources->setFood($food);
 
-        $federation = $this->createMock(Federation::class);
+        $federation = self::createStub(Federation::class);
         $federation->method('getResources')->willReturn($fedResources);
 
         return $federation;
@@ -179,10 +183,10 @@ class FederationBankActionServiceTest extends TestCase
 
     public function testDepositFailsWhenFederationsDisabled(): void
     {
-        $world = $this->createMock(World::class);
+        $world = self::createStub(World::class);
         $world->method('getFederation')->willReturn(false);
 
-        $player = $this->createMock(Player::class);
+        $player = self::createStub(Player::class);
         $player->method('getWorld')->willReturn($world);
 
         $this->expectException(RuntimeException::class);

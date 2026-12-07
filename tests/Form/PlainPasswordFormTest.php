@@ -9,6 +9,7 @@ use FrankProjects\UltimateWarfare\Form\CaptchaType;
 use FrankProjects\UltimateWarfare\Form\RegistrationType;
 use FrankProjects\UltimateWarfare\Form\ResetPasswordType;
 use FrankProjects\UltimateWarfare\Service\TurnstileVerifier;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Log\NullLogger;
 use Symfony\Component\Form\Extension\Validator\ValidatorExtension;
@@ -22,6 +23,8 @@ use Symfony\Component\Validator\Validation;
  * The password fields are not mapped onto User; controllers read them from the form once it is valid.
  * Length skips empty values, so NotBlank is what keeps a blank or missing password from passing validation.
  */
+// TypeTestCase creates an EventDispatcher mock without expectations
+#[AllowMockObjectsWithoutExpectations]
 final class PlainPasswordFormTest extends TypeTestCase
 {
     /**

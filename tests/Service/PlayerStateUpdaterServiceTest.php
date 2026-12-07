@@ -149,7 +149,7 @@ class PlayerStateUpdaterServiceTest extends TestCase
         $player->setId(1);
         $player->setTimestampUpdate(self::START);
 
-        $playerRepository = $this->createMock(PlayerRepository::class);
+        $playerRepository = self::createStub(PlayerRepository::class);
         $playerRepository->method('findWithPopulationBelowCapacityUpdatedBefore')->willReturn([$player]);
 
         $entityManager = $this->createMock(EntityManagerInterface::class);
@@ -163,7 +163,7 @@ class PlayerStateUpdaterServiceTest extends TestCase
     {
         [, $player] = $this->createScenario();
 
-        $constructionRepository = $this->createMock(ConstructionRepository::class);
+        $constructionRepository = self::createStub(ConstructionRepository::class);
         $constructionRepository->method('getCompletedConstructions')->willReturn($this->queue);
 
         $entityManager = $this->createMock(EntityManagerInterface::class);
@@ -175,9 +175,9 @@ class PlayerStateUpdaterServiceTest extends TestCase
     public function testNextCompletionIsTheEarliestOfConstructionAndResearch(): void
     {
         $player = new Player();
-        $constructionRepository = $this->createMock(ConstructionRepository::class);
+        $constructionRepository = self::createStub(ConstructionRepository::class);
         $constructionRepository->method('getNextCompletionTimestampByPlayer')->willReturn(2000);
-        $researchPlayerRepository = $this->createMock(ResearchPlayerRepository::class);
+        $researchPlayerRepository = self::createStub(ResearchPlayerRepository::class);
         $researchPlayerRepository->method('getNextCompletionTimestampByPlayer')->willReturn(1500);
 
         $service = $this->createPlayerStateUpdaterService(
@@ -276,7 +276,7 @@ class PlayerStateUpdaterServiceTest extends TestCase
 
     private function createScenarioService(): PlayerStateUpdaterService
     {
-        $constructionRepository = $this->createMock(ConstructionRepository::class);
+        $constructionRepository = self::createStub(ConstructionRepository::class);
         $constructionRepository->method('getCompletedConstructionsByPlayer')->willReturnCallback(
             fn(Player $player, int $timestamp): array => array_values(array_filter(
                 $this->queue,
@@ -290,7 +290,7 @@ class PlayerStateUpdaterServiceTest extends TestCase
         );
 
         // Stands in for the database aggregate: sums the units in the player's regions
-        $worldRegionStackableUnitRepository = $this->createMock(WorldRegionStackableUnitRepository::class);
+        $worldRegionStackableUnitRepository = self::createStub(WorldRegionStackableUnitRepository::class);
         $worldRegionStackableUnitRepository->method('getAmountSumByPlayer')->willReturnCallback(
             function (Player $player): array {
                 $totals = [];
@@ -306,7 +306,7 @@ class PlayerStateUpdaterServiceTest extends TestCase
         );
 
         // Stands in for the database queries on the population of the player's regions
-        $worldRegionRepository = $this->createMock(WorldRegionRepository::class);
+        $worldRegionRepository = self::createStub(WorldRegionRepository::class);
         $worldRegionRepository->method('findBelowPopulationCapacityByPlayer')->willReturnCallback(
             function (Player $player, int $populationPerHouse): array {
                 $belowCapacity = [];

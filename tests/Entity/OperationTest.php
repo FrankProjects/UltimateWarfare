@@ -39,6 +39,14 @@ class OperationTest extends TestCase
     }
 
     /**
+     * @return array<string, array{class-string<Operation>}>
+     */
+    public static function operationClassProvider(): array
+    {
+        return array_map(static fn(array $operation): array => [$operation[0]], self::operationProvider());
+    }
+
+    /**
      * @param class-string<Operation> $operationClass
      */
     #[DataProvider('operationProvider')]
@@ -51,7 +59,7 @@ class OperationTest extends TestCase
     /**
      * @param class-string<Operation> $operationClass
      */
-    #[DataProvider('operationProvider')]
+    #[DataProvider('operationClassProvider')]
     public function testGetResearchClassReturnsValidResearchSubclass(string $operationClass): void
     {
         $operation = new $operationClass();
@@ -63,7 +71,7 @@ class OperationTest extends TestCase
     /**
      * @param class-string<Operation> $operationClass
      */
-    #[DataProvider('operationProvider')]
+    #[DataProvider('operationClassProvider')]
     public function testGetResearchSlugDerivedFromClass(string $operationClass): void
     {
         $operation = new $operationClass();
@@ -76,7 +84,7 @@ class OperationTest extends TestCase
     /**
      * @param class-string<Operation> $operationClass
      */
-    #[DataProvider('operationProvider')]
+    #[DataProvider('operationClassProvider')]
     public function testGetResearchNameReturnsNonEmptyString(string $operationClass): void
     {
         $operation = new $operationClass();
@@ -86,7 +94,7 @@ class OperationTest extends TestCase
     /**
      * @param class-string<Operation> $operationClass
      */
-    #[DataProvider('operationProvider')]
+    #[DataProvider('operationClassProvider')]
     public function testGetProcessorClassReturnsValidOperationInterface(string $operationClass): void
     {
         $operation = new $operationClass();
@@ -102,7 +110,7 @@ class OperationTest extends TestCase
     /**
      * @param class-string<Operation> $operationClass
      */
-    #[DataProvider('operationProvider')]
+    #[DataProvider('operationClassProvider')]
     public function testOperationHasValidProperties(string $operationClass): void
     {
         $operation = new $operationClass();

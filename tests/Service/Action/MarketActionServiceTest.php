@@ -14,10 +14,13 @@ use FrankProjects\UltimateWarfare\Repository\PlayerRepository;
 use FrankProjects\UltimateWarfare\Repository\ReportRepository;
 use FrankProjects\UltimateWarfare\Service\Action\MarketActionService;
 use FrankProjects\UltimateWarfare\Tests\Service\CreatesPlayerStateUpdaterService;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
+// The repository mocks from setUp() are only verified by the tests that need them
+#[AllowMockObjectsWithoutExpectations]
 class MarketActionServiceTest extends TestCase
 {
     use CreatesPlayerStateUpdaterService;
@@ -147,7 +150,7 @@ class MarketActionServiceTest extends TestCase
         return new MarketActionService(
             $this->marketItemRepository,
             $this->playerRepository,
-            $this->createMock(ReportRepository::class),
+            self::createStub(ReportRepository::class),
             $this->createPlayerStateUpdaterService(),
             $entityLockRepository ?? $this->createEntityLockRepository()
         );

@@ -2,16 +2,73 @@ title: Ultimate Warfare - Gratis multiplayer strategiespel
 hero:
   tagline: Strijd om wereldoverheersing in dit multiplayer strategiespel
   cta: Speel nu - gratis
-features:
-  free_to_play:
-    title: Gratis te spelen
-    text: Browsergebaseerde MMORPG, geen download nodig
-  pvp:
-    title: PVP-gevechten
-    text: Speler-tegen-speler- en federatieoorlogvoering
-  world_map:
-    title: Wereldkaart
-    text: Verover regio's op een interactieve hex-kaart
-  strategy:
-    title: Strategie
-    text: Onderzoek, bouw en voer het bevel over je legers
+  login: 'Speel je al? %linkStart%Log in%linkEnd%'
+demo_map:
+  header: Verken het slagveld
+  intro: Bekijk alvast de wereldkaart waar je om gaat strijden. Klik op een regio om te zien wat er is.
+  region_type:
+    deep_water: Diep water
+    water: Water
+    shallow_water: Ondiep water
+    sand: Zand
+    grassland: Grasland
+    forest: Bos
+    hills: Heuvels
+    mountain: Bergen
+  unit_category:
+    buildings: Gebouwen
+    defences: Verdediging
+    special: Speciale gebouwen
+    troops: Troepen
+    navalUnits: Marine-eenheden
+    airUnits: Luchteenheden
+    missiles: Raketten
+  info:
+    your_region: Jouw regio
+    enemy_region: 'Eigendom van %name%'
+    unowned: Niet geclaimd
+    fog: Verborgen door de oorlogsmist. Bouw een radarstation om verder te kijken.
+    hidden_units: Er zijn vijandelijke eenheden, maar je weet niet hoeveel. Bespioneer ze om het te ontdekken.
+    no_units: Geen eenheden
+    in_construction: in aanbouw
+    level: niveau
+    cta_yours: Bouw, train en onderzoek om je rijk sterker te maken.
+    cta_yours_water: Je schepen houden deze zeeregio bezet. Op water kun je alleen zeemijnen bouwen.
+    cta_enemy: Val aan met troepen vanuit een aangrenzende regio, met schepen vanaf zee of met vliegtuigen en raketten.
+    cta_land: Koop deze regio om je rijk uit te breiden, of verover hem.
+    cta_water: Alleen schepen kunnen water claimen door erheen te varen.
+    cta_link: Meld je aan en begin je eigen rijk
+  legend:
+    territory:
+      title: Jouw gebied
+      text: Jouw regio's hebben een groene rand; water dat je met schepen bezet heeft een gestippelde rand.
+    fleets:
+      title: Legers onderweg
+      text: Troepen marcheren over land, schepen varen over zee en vliegtuigen vliegen recht naar hun doel.
+    radar:
+      title: Radar
+      text: Je radar ziet vijandelijke vloten aankomen, zodat je je verdediging kunt voorbereiden.
+    bombardment:
+      title: Raketten
+      text: Bestook vijandelijke regio's op afstand met raketten.
+    fog:
+      title: Oorlogsmist
+      text: Je ziet alleen wat dicht bij je regio's ligt, tenzij je radar verder reikt.
+how_to_play:
+  header: Zo speel je
+  economy:
+    title: Bouw je economie
+    text: Bouw huizen voor bevolking, boerderijen voor voedsel, ijzermijnen voor staal en houthakkers voor hout. Je bevolking verdient geld en bemant je leger.
+  army:
+    title: Train je leger
+    text: Train soldaten, tanks, schepen en vliegtuigen, onderzoek nieuwe technologie en houd het moreel van je troepen hoog.
+  conquer:
+    title: Verover de wereld
+    text: Val je buren aan over land, zee en door de lucht, en neem hun regio's in om je rijk te laten groeien.
+  federation:
+    title: Sluit allianties
+    text: Word lid van een federatie met andere spelers en vecht samen voor wereldoverheersing.
+final_cta:
+  title: Klaar om het bevel te voeren?
+  text: Maak in een minuut je account aan en claim je eerste regio's.
+  guide: 'Eerst meer weten? Lees de %linkStart%spelgids%linkEnd%.'

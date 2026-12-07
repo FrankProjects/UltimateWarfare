@@ -67,7 +67,7 @@ class DoctrineRepositoryCollectionSyncTest extends TestCase
         $region->setWorldRegionStackableUnits($lazyCollection);
 
         $repository = new DoctrineWorldRegionStackableUnitRepository(
-            $this->createMock(EntityManagerInterface::class),
+            self::createStub(EntityManagerInterface::class),
             new GameUnitRegistry()
         );
         $repository->remove($unit);

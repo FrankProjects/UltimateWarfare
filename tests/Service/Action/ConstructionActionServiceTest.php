@@ -25,10 +25,13 @@ use FrankProjects\UltimateWarfare\Service\GameUnit\GameUnitBehaviorInterface;
 use FrankProjects\UltimateWarfare\Service\NetWorthUpdaterService;
 use FrankProjects\UltimateWarfare\Tests\Service\CreatesPlayerStateUpdaterService;
 use FrankProjects\UltimateWarfare\Util\NetWorthCalculator;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
+// The repository mocks from setUp() are only verified by the tests that need them
+#[AllowMockObjectsWithoutExpectations]
 class ConstructionActionServiceTest extends TestCase
 {
     use CreatesPlayerStateUpdaterService;
@@ -42,18 +45,18 @@ class ConstructionActionServiceTest extends TestCase
         // NetWorthUpdaterService and NetWorthCalculator are final; build real instances
         // from mocked repositories. They are not reached by the leveled-category guard.
         $netWorthCalculator = new NetWorthCalculator(
-            $this->createMock(WorldRegionStackableUnitRepository::class),
-            $this->createMock(WorldRegionLeveledUnitRepository::class)
+            self::createStub(WorldRegionStackableUnitRepository::class),
+            self::createStub(WorldRegionLeveledUnitRepository::class)
         );
         $netWorthUpdaterService = new NetWorthUpdaterService(
-            $this->createMock(FederationRepository::class),
-            $this->createMock(PlayerRepository::class),
+            self::createStub(FederationRepository::class),
+            self::createStub(PlayerRepository::class),
             $netWorthCalculator
         );
 
-        $behavior = $this->createMock(GameUnitBehaviorInterface::class);
+        $behavior = self::createStub(GameUnitBehaviorInterface::class);
         $behavior->method('canBuild')->willReturn(true);
-        $behaviorFactory = $this->createMock(GameUnitBehaviorFactory::class);
+        $behaviorFactory = self::createStub(GameUnitBehaviorFactory::class);
         $behaviorFactory->method('create')->willReturn($behavior);
 
         $this->constructionRepository = $this->createMock(ConstructionRepository::class);
@@ -61,12 +64,12 @@ class ConstructionActionServiceTest extends TestCase
         $this->service = new ConstructionActionService(
             $this->constructionRepository,
             new GameUnitRegistry(),
-            $this->createMock(PlayerRepository::class),
-            $this->createMock(WorldRegionStackableUnitRepository::class),
+            self::createStub(PlayerRepository::class),
+            self::createStub(WorldRegionStackableUnitRepository::class),
             $netWorthUpdaterService,
             $behaviorFactory,
             $this->createIncomeUpdaterService(),
-            $this->createMock(WorldRegionRepository::class)
+            self::createStub(WorldRegionRepository::class)
         );
     }
 
@@ -76,8 +79,8 @@ class ConstructionActionServiceTest extends TestCase
         $this->expectExceptionMessage('dedicated building endpoints');
 
         $this->service->constructGameUnits(
-            $this->createMock(WorldRegion::class),
-            $this->createMock(Player::class),
+            self::createStub(WorldRegion::class),
+            self::createStub(Player::class),
             GameUnitCategory::DEFENSE_BUILDINGS,
             [GameUnitCategory::DEFENSE_BUILDINGS->value => '1']
         );
@@ -89,8 +92,8 @@ class ConstructionActionServiceTest extends TestCase
         $this->expectExceptionMessage('cannot be destroyed');
 
         $this->service->removeGameUnits(
-            $this->createMock(WorldRegion::class),
-            $this->createMock(Player::class),
+            self::createStub(WorldRegion::class),
+            self::createStub(Player::class),
             GameUnitCategory::SPECIAL_BUILDINGS,
             [GameUnitCategory::SPECIAL_BUILDINGS->value => '1']
         );
@@ -212,7 +215,7 @@ class ConstructionActionServiceTest extends TestCase
         $resources->setWood(1000000);
         $resources->setSteel(1000000);
 
-        $player = $this->createMock(Player::class);
+        $player = self::createStub(Player::class);
         $player->method('getResources')->willReturn($resources);
         $player->method('getPlayerResearch')->willReturn(new ArrayCollection([]));
 
