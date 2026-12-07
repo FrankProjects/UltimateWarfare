@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=../schema.json
 # see https://symfony.com/doc/current/reference/configuration/framework.html
 framework:
     secret: '%env(APP_SECRET)%'
@@ -5,8 +6,7 @@ framework:
     http_method_override: true
     handle_all_throwables: true
 
-    # Enables session support. Note that the session will ONLY be started if you read or write from it.
-    # Remove or comment this section to explicitly disable session support.
+    # Note that the session will be started ONLY if you read or write from it.
     session:
         handler_id: Symfony\Component\HttpFoundation\Session\Storage\Handler\PdoSessionHandler
         cookie_secure: auto
@@ -15,6 +15,8 @@ framework:
         # (session.gc_probability = 0); run it on 1% of requests so old sessions don't stay in the database
         gc_probability: 1
         gc_divisor: 100
+        # Only values passed to set() are saved (changing a value read from the session doesn't persist)
+        isolate_attributes: true
 
     assets:
         version_strategy: FrankProjects\UltimateWarfare\Asset\FileModificationVersionStrategy
@@ -23,8 +25,6 @@ framework:
         email_validation_mode: html5
     #esi: true
     #fragments: true
-    php_errors:
-        log: true
 
 when@test:
     framework:
