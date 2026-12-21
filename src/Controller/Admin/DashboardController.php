@@ -6,10 +6,10 @@ namespace FrankProjects\UltimateWarfare\Controller\Admin;
 
 use DateTimeImmutable;
 use FrankProjects\UltimateWarfare\Repository\UserRepository;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use FrankProjects\UltimateWarfare\Controller\BaseController;
 use Symfony\Component\HttpFoundation\Response;
 
-final class DashboardController extends AbstractController
+final class DashboardController extends BaseController
 {
     private UserRepository $userRepository;
 

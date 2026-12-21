@@ -7,11 +7,11 @@ namespace FrankProjects\UltimateWarfare\Controller\Site;
 use FrankProjects\UltimateWarfare\Entity\Contact;
 use FrankProjects\UltimateWarfare\Form\ContactType;
 use FrankProjects\UltimateWarfare\Repository\ContactRepository;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use FrankProjects\UltimateWarfare\Controller\BaseController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-final class ContactController extends AbstractController
+final class ContactController extends BaseController
 {
     private ContactRepository $contactRepository;
 

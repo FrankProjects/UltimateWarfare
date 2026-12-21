@@ -18,7 +18,7 @@
 <div data-slot="footer">
     <button type="button" class="btn btn-secondary" data-action="tab" data-tab="{{ tab }}">Back</button>
     {%- if isInbox %}
-        <button type="button" class="btn btn-primary" data-action="reply" data-player="{{ message.fromPlayer.name }}" data-subject="Re: {{ message.subject }}">Reply</button>
+        <button type="button" class="btn btn-primary" data-action="reply" data-player="{{ message.fromPlayer.name }}" data-subject="{{ (message.subject starts with 'Re: ' ? message.subject : 'Re: ' ~ message.subject)|slice(0, constant('FrankProjects\\UltimateWarfare\\Entity\\Message::SUBJECT_MAX_LENGTH')) }}">Reply</button>
     {%- endif %}
     <button type="button" class="btn btn-danger" data-action="delete" data-id="{{ message.id }}" data-back="1">Delete</button>
 </div>

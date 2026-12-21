@@ -65,7 +65,7 @@ final class MarketController extends BaseGameController
 
             return new JsonResponse(['success' => true, 'message' => 'Order processed successfully']);
         } catch (Throwable $e) {
-            return new JsonResponse(['success' => false, 'message' => $e->getMessage()], 400);
+            return new JsonResponse(['success' => false, 'message' => $this->getErrorMessage($e)], 400);
         }
     }
 
@@ -85,7 +85,7 @@ final class MarketController extends BaseGameController
 
             return new JsonResponse(['success' => true, 'message' => 'Order created successfully']);
         } catch (Throwable $e) {
-            return new JsonResponse(['success' => false, 'message' => $e->getMessage()], 400);
+            return new JsonResponse(['success' => false, 'message' => $this->getErrorMessage($e)], 400);
         }
     }
 }

@@ -33,7 +33,7 @@ final class FederationApplicationController extends BaseGameController
 
             return new JsonResponse(['success' => true, 'message' => 'Application accepted']);
         } catch (Throwable $e) {
-            return new JsonResponse(['success' => false, 'message' => $e->getMessage()], 400);
+            return new JsonResponse(['success' => false, 'message' => $this->getErrorMessage($e)], 400);
         }
     }
 
@@ -47,7 +47,7 @@ final class FederationApplicationController extends BaseGameController
 
             return new JsonResponse(['success' => true, 'message' => 'Application rejected']);
         } catch (Throwable $e) {
-            return new JsonResponse(['success' => false, 'message' => $e->getMessage()], 400);
+            return new JsonResponse(['success' => false, 'message' => $this->getErrorMessage($e)], 400);
         }
     }
 
@@ -75,7 +75,7 @@ final class FederationApplicationController extends BaseGameController
 
             return new JsonResponse(['success' => true, 'message' => 'Application sent successfully']);
         } catch (Throwable $e) {
-            return new JsonResponse(['success' => false, 'message' => $e->getMessage()], 400);
+            return new JsonResponse(['success' => false, 'message' => $this->getErrorMessage($e)], 400);
         }
     }
 }

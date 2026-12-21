@@ -74,6 +74,21 @@ final class MailService
     }
 
     /**
+     * Sent instead of an error when somebody registers with the email address of an existing account, so the
+     * registration form doesn't reveal which addresses have an account
+     */
+    public function sendRegistrationAttemptMail(User $existingUser): void
+    {
+        $message = (new Email())
+            ->subject('Somebody tried to register with your email address')
+            ->from('no-reply@ultimate-warfare.com')
+            ->to($existingUser->getEmail())
+            ->text($this->generateMailBody('email/registrationAttempt.txt.twig', []));
+
+        $this->sendMail($message, $existingUser, 'registration attempt');
+    }
+
+    /**
      * @param array<string, string> $parameters
      */
     private function generateMailBody(string $templateName, array $parameters): string

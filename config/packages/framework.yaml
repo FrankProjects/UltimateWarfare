@@ -23,6 +23,19 @@ framework:
 
     validation:
         email_validation_mode: html5
+
+    # Limits per player or user (the login is limited by login_throttling in security.yaml)
+    rate_limiter:
+        # Sending messages to other players (MessageController::sendMessageApi())
+        message_send:
+            policy: sliding_window
+            limit: 10
+            interval: '1 minute'
+        # Wrong current passwords on the profile's password change (UserController::changePasswordApi())
+        password_change:
+            policy: fixed_window
+            limit: 5
+            interval: '15 minutes'
     #esi: true
     #fragments: true
 

@@ -43,6 +43,10 @@ final class RegisterActionService
     }
 
     /**
+     * An email address that already has an account gets a mail about the attempt and no new account, but the caller
+     * sees no difference: the registration form must not reveal which addresses have an account. Usernames are
+     * public, so a taken username is reported.
+     *
      * @param User $user
      * @param string $plainPassword
      * @throws Exception
@@ -62,12 +66,18 @@ final class RegisterActionService
         $user->setSignedUpAt(new DateTimeImmutable());
         $user->setEmailVerificationToken($token);
 
-        if ($this->userRepository->findByEmail($user->getEmail()) !== null) {
-            throw new RuntimeException('User with this email already exist!');
-        }
-
         if ($this->userRepository->findByUsername($user->getUsername()) !== null) {
             throw new RuntimeException('User with this username already exist!');
+        }
+
+        $existingUser = $this->userRepository->findByEmail($user->getEmail());
+        if ($existingUser !== null) {
+            try {
+                $this->mailService->sendRegistrationAttemptMail($existingUser);
+            } catch (RuntimeException) {
+                // Logged by MailService; reporting it would reveal that the address has an account
+            }
+            return;
         }
 
         $this->userRepository->save($user);

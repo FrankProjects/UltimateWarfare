@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace FrankProjects\UltimateWarfare\Controller\Admin;
 
 use FrankProjects\UltimateWarfare\Repository\ContactRepository;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use FrankProjects\UltimateWarfare\Controller\BaseController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-final class ContactController extends AbstractController
+final class ContactController extends BaseController
 {
     private ContactRepository $contactRepository;
 

@@ -48,7 +48,7 @@ final class OperationController extends BaseGameController
         try {
             $worldRegion = $this->regionActionService->getWorldRegionByIdAndWorld($regionId, $player->getWorld());
         } catch (WorldRegionNotFoundException $e) {
-            return new JsonResponse(['success' => false, 'message' => $e->getMessage()], 404);
+            return new JsonResponse(['success' => false, 'message' => $this->getErrorMessage($e)], 404);
         }
 
         if ($worldRegion->getPlayer() === null) {
@@ -92,7 +92,7 @@ final class OperationController extends BaseGameController
         try {
             $worldRegion = $this->regionActionService->getWorldRegionByIdAndWorld($regionId, $player->getWorld());
         } catch (WorldRegionNotFoundException $e) {
-            return new JsonResponse(['success' => false, 'message' => $e->getMessage()], 404);
+            return new JsonResponse(['success' => false, 'message' => $this->getErrorMessage($e)], 404);
         }
 
         if ($worldRegion->getPlayer() === null) {
@@ -175,7 +175,7 @@ final class OperationController extends BaseGameController
             $worldRegion = $this->regionActionService->getWorldRegionByIdAndWorld($regionId, $player->getWorld());
             $playerRegion = $this->regionActionService->getWorldRegionByIdAndPlayer($playerRegionId, $player);
         } catch (WorldRegionNotFoundException $e) {
-            return new JsonResponse(['success' => false, 'message' => $e->getMessage()], 404);
+            return new JsonResponse(['success' => false, 'message' => $this->getErrorMessage($e)], 404);
         }
 
         $operation = $this->operationRegistry->find($operationSlug);
@@ -223,7 +223,7 @@ final class OperationController extends BaseGameController
         try {
             $worldRegion = $this->regionActionService->getWorldRegionByIdAndWorld($regionId, $player->getWorld());
         } catch (WorldRegionNotFoundException $e) {
-            return new JsonResponse(['success' => false, 'message' => $e->getMessage()], 404);
+            return new JsonResponse(['success' => false, 'message' => $this->getErrorMessage($e)], 404);
         }
 
         $operation = $this->operationRegistry->find($operationSlug);
@@ -234,7 +234,7 @@ final class OperationController extends BaseGameController
         try {
             $playerRegion = $this->regionActionService->getWorldRegionByIdAndPlayer($playerRegionId, $player);
         } catch (WorldRegionNotFoundException $e) {
-            return new JsonResponse(['success' => false, 'message' => $e->getMessage()], 404);
+            return new JsonResponse(['success' => false, 'message' => $this->getErrorMessage($e)], 404);
         }
 
         /** @var array{amount?: int} $data */
@@ -277,7 +277,7 @@ final class OperationController extends BaseGameController
         } catch (Throwable $e) {
             return new JsonResponse([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => $this->getErrorMessage($e)
             ], 400);
         }
     }

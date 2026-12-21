@@ -6,12 +6,12 @@ namespace FrankProjects\UltimateWarfare\Controller\Admin;
 
 use FrankProjects\UltimateWarfare\Repository\UnbanRequestRepository;
 use FrankProjects\UltimateWarfare\Service\Action\UserActionService;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use FrankProjects\UltimateWarfare\Controller\BaseController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-final class UnbanRequestController extends AbstractController
+final class UnbanRequestController extends BaseController
 {
     private UnbanRequestRepository $unbanRequestRepository;
     private UserActionService $userActionService;

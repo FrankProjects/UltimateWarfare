@@ -91,6 +91,14 @@ class WorldPanelTemplateTest extends TestCase
         self::assertStringContainsString(self::ESCAPED . "<br />\nsecond line", $html);
     }
 
+    public function testReplySubjectFitsTheSubjectLimit(): void
+    {
+        $html = $this->render('v2/game/world/messages/read.html.twig', ['tab' => 'inbox']);
+
+        // "Re: " and the first 28 characters of the subject: 32 characters, escaped
+        self::assertStringContainsString('data-subject="Re: &lt;script&gt;alert(1)&lt;/script&gt;&quot; o"', $html);
+    }
+
     public function testOwnMarketOrderCannotBeTakenByThePlayer(): void
     {
         $html = $this->render('v2/game/world/market/panel.html.twig', [

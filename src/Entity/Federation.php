@@ -11,6 +11,8 @@ use FrankProjects\UltimateWarfare\Util\NameValidator;
 
 class Federation
 {
+    public const int LEADER_MESSAGE_MAX_LENGTH = 2000;
+
     public const int NAME_MIN_LENGTH = 3;
     public const int NAME_MAX_LENGTH = 25;
 

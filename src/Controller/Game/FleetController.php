@@ -103,7 +103,7 @@ final class FleetController extends BaseGameController
         } catch (Throwable $e) {
             return new JsonResponse([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => $this->getErrorMessage($e)
             ], 400);
         }
     }
@@ -125,7 +125,7 @@ final class FleetController extends BaseGameController
         } catch (Throwable $e) {
             return new JsonResponse([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => $this->getErrorMessage($e)
             ], 400);
         }
     }
@@ -140,7 +140,7 @@ final class FleetController extends BaseGameController
         try {
             $playerRegion = $this->regionActionService->getWorldRegionByIdAndPlayer($regionId, $player);
         } catch (WorldRegionNotFoundException $e) {
-            return new JsonResponse(['success' => false, 'message' => $e->getMessage()], 404);
+            return new JsonResponse(['success' => false, 'message' => $this->getErrorMessage($e)], 404);
         }
 
         $units = [];
@@ -201,7 +201,7 @@ final class FleetController extends BaseGameController
         try {
             $sourceRegion = $this->regionActionService->getWorldRegionByIdAndPlayer($regionId, $player);
         } catch (WorldRegionNotFoundException $e) {
-            return new JsonResponse(['success' => false, 'message' => $e->getMessage()], 404);
+            return new JsonResponse(['success' => false, 'message' => $this->getErrorMessage($e)], 404);
         }
 
         // Comma separated ids of the selected units, which decide how the fleet travels
@@ -220,7 +220,7 @@ final class FleetController extends BaseGameController
         try {
             $movement = $this->fleetRouteService->getMovement($gameUnits);
         } catch (Throwable $e) {
-            return new JsonResponse(['success' => false, 'message' => $e->getMessage()], 400);
+            return new JsonResponse(['success' => false, 'message' => $this->getErrorMessage($e)], 400);
         }
 
         // Ships can also sail to open sea next to one of your regions, which claims it on arrival
@@ -284,7 +284,7 @@ final class FleetController extends BaseGameController
         try {
             $sourceRegion = $this->regionActionService->getWorldRegionByIdAndPlayer($regionId, $player);
         } catch (WorldRegionNotFoundException $e) {
-            return new JsonResponse(['success' => false, 'message' => $e->getMessage()], 404);
+            return new JsonResponse(['success' => false, 'message' => $this->getErrorMessage($e)], 404);
         }
 
         /** @var array<string, mixed>|null $data */
@@ -342,7 +342,7 @@ final class FleetController extends BaseGameController
                 $filteredUnits
             );
         } catch (Throwable $e) {
-            return new JsonResponse(['success' => false, 'message' => $e->getMessage()], 400);
+            return new JsonResponse(['success' => false, 'message' => $this->getErrorMessage($e)], 400);
         }
 
         $sentUnits = [];

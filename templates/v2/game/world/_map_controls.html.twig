@@ -29,7 +29,7 @@
             {% if is_granted('ROLE_ADMIN') %}
                 <a href="{{ path('Admin') }}">Admin Panel</a>
             {% endif %}
-            <a href="{{ path('Site/Logout') }}">Log Off</a>
+            <a href="{{ logout_path('main') }}">Log Off</a>
         </div>
     </div>
 </div>

@@ -10,14 +10,14 @@ use FrankProjects\UltimateWarfare\Form\Admin\WorldType;
 use FrankProjects\UltimateWarfare\Repository\WorldRepository;
 use FrankProjects\UltimateWarfare\Service\Action\WorldActionService;
 use FrankProjects\UltimateWarfare\Service\WorldGeneratorService;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use FrankProjects\UltimateWarfare\Controller\BaseController;
 use Symfony\Component\Form\ClickableInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
-final class WorldController extends AbstractController
+final class WorldController extends BaseController
 {
     private WorldRepository $worldRepository;
     private WorldActionService $worldActionService;
@@ -98,7 +98,7 @@ final class WorldController extends AbstractController
             $this->worldActionService->remove($worldId);
             $this->addFlash('success', 'World removed!');
         } catch (Throwable $e) {
-            $this->addFlash('error', $e->getMessage());
+            $this->addFlash('error', $this->getErrorMessage($e));
         }
 
         return $this->redirectToRoute('Admin/World/List', [], 302);
@@ -115,7 +115,7 @@ final class WorldController extends AbstractController
             $this->worldActionService->reset($worldId);
             $this->addFlash('success', 'World reset!');
         } catch (Throwable $e) {
-            $this->addFlash('error', $e->getMessage());
+            $this->addFlash('error', $this->getErrorMessage($e));
         }
 
         return $this->redirectToRoute('Admin/World/List', [], 302);

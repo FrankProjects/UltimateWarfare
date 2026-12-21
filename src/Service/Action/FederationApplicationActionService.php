@@ -144,6 +144,18 @@ final class FederationApplicationActionService
             throw new RuntimeException("Federation is not in your world!");
         }
 
+        if (mb_strlen($application) > FederationApplication::APPLICATION_MAX_LENGTH) {
+            throw new RuntimeException(
+                'An application can have at most ' . FederationApplication::APPLICATION_MAX_LENGTH . ' characters'
+            );
+        }
+
+        foreach ($player->getFederationApplications() as $existingApplication) {
+            if ($existingApplication->getFederation()->getId() === $federation->getId()) {
+                throw new RuntimeException('You already applied to this Federation');
+            }
+        }
+
         $federationApplication = FederationApplication::createForFederation($federation, $player, $application);
         $this->federationApplicationRepository->save($federationApplication);
     }

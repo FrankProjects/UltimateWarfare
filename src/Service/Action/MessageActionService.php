@@ -63,6 +63,14 @@ final class MessageActionService
             throw new RuntimeException('Please type a message');
         }
 
+        if (mb_strlen($subject) > Message::SUBJECT_MAX_LENGTH) {
+            throw new RuntimeException('The subject can have at most ' . Message::SUBJECT_MAX_LENGTH . ' characters');
+        }
+
+        if (mb_strlen($message) > Message::MESSAGE_MAX_LENGTH) {
+            throw new RuntimeException('A message can have at most ' . Message::MESSAGE_MAX_LENGTH . ' characters');
+        }
+
         $toPlayer = $this->playerRepository->findByNameAndWorld($toPlayerName, $player->getWorld());
 
         if ($toPlayer === null) {

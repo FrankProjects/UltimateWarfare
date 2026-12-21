@@ -10,13 +10,13 @@ use FrankProjects\UltimateWarfare\Repository\UserIpLogRepository;
 use FrankProjects\UltimateWarfare\Repository\UserRepository;
 use FrankProjects\UltimateWarfare\Service\Action\UserActionService;
 use RuntimeException;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use FrankProjects\UltimateWarfare\Controller\BaseController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
-final class UserController extends AbstractController
+final class UserController extends BaseController
 {
     private const int USERS_PER_PAGE = 50;
     private const int IP_LOGS_SHOWN = 50;
@@ -176,7 +176,7 @@ final class UserController extends AbstractController
             $this->userActionService->addRoleToUser($user, User::ROLE_ADMIN);
             $this->addFlash('success', 'Add admin role to user!');
         } catch (Throwable $e) {
-            $this->addFlash('error', $e->getMessage());
+            $this->addFlash('error', $this->getErrorMessage($e));
         }
 
         return $this->redirectToRoute('Admin/User/Read', ['userId' => $userId]);
@@ -194,7 +194,7 @@ final class UserController extends AbstractController
             $this->userActionService->removeRoleFromUser($user, User::ROLE_ADMIN);
             $this->addFlash('success', 'Removed admin role from user!');
         } catch (Throwable $e) {
-            $this->addFlash('error', $e->getMessage());
+            $this->addFlash('error', $this->getErrorMessage($e));
         }
 
         return $this->redirectToRoute('Admin/User/Read', ['userId' => $userId]);
@@ -224,7 +224,7 @@ final class UserController extends AbstractController
             $this->userActionService->deleteUser($user);
             $this->addFlash('success', "User {$username} deleted!");
         } catch (Throwable $e) {
-            $this->addFlash('error', $e->getMessage());
+            $this->addFlash('error', $this->getErrorMessage($e));
             return $this->redirectToRoute('Admin/User/Read', ['userId' => $userId]);
         }
 

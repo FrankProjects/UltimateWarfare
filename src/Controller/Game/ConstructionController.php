@@ -80,7 +80,7 @@ final class ConstructionController extends BaseGameController
         } catch (Throwable $e) {
             return new JsonResponse([
                 'success' => false,
-                'message' => $e->getMessage(),
+                'message' => $this->getErrorMessage($e),
             ], 400);
         }
     }
@@ -92,7 +92,7 @@ final class ConstructionController extends BaseGameController
         } catch (WorldRegionNotFoundException $e) {
             return new JsonResponse([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => $this->getErrorMessage($e)
             ], 400);
         }
 
@@ -134,7 +134,7 @@ final class ConstructionController extends BaseGameController
         } catch (Throwable $e) {
             return new JsonResponse([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => $this->getErrorMessage($e)
             ], 400);
         }
     }
@@ -146,7 +146,7 @@ final class ConstructionController extends BaseGameController
         } catch (WorldRegionNotFoundException $e) {
             return new JsonResponse([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => $this->getErrorMessage($e)
             ], 400);
         }
 
@@ -184,7 +184,7 @@ final class ConstructionController extends BaseGameController
         } catch (Throwable $e) {
             return new JsonResponse([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => $this->getErrorMessage($e)
             ], 400);
         }
     }
@@ -196,7 +196,7 @@ final class ConstructionController extends BaseGameController
         } catch (WorldRegionNotFoundException $e) {
             return new JsonResponse([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => $this->getErrorMessage($e)
             ], 400);
         }
 

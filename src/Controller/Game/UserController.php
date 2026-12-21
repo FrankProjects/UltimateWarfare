@@ -18,6 +18,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 
 final class UserController extends BaseGameController
 {
@@ -57,7 +58,7 @@ final class UserController extends BaseGameController
                 try {
                     $this->userActionService->deleteUser($user);
                 } catch (RuntimeException $e) {
-                    $error = $e->getMessage();
+                    $error = $this->getErrorMessage($e);
                 }
             }
 
@@ -216,9 +217,14 @@ final class UserController extends BaseGameController
         }
     }
 
+    /**
+     * Checking the current password is limited to password_change.limit attempts per interval
+     * (config/packages/framework.yaml), so a stolen session can't be used to guess it
+     */
     public function changePasswordApi(
         Request $request,
-        UserPasswordHasherInterface $passwordHasher
+        UserPasswordHasherInterface $passwordHasher,
+        RateLimiterFactoryInterface $passwordChangeLimiter
     ): JsonResponse {
         $user = $this->getGameUser();
 
@@ -233,7 +239,8 @@ final class UserController extends BaseGameController
                 return new JsonResponse(['success' => false, 'message' => 'All fields are required.'], 400);
             }
 
-            if (strlen($newPassword) < 8) {
+            // The same rule as the registration (RegistrationType); the maximum keeps hashing cheap
+            if (strlen($newPassword) < 8 || strlen($newPassword) > 4096) {
                 return new JsonResponse([
                     'success' => false,
                     'message' => 'New password must be at least 8 characters.',
@@ -244,9 +251,18 @@ final class UserController extends BaseGameController
                 return new JsonResponse(['success' => false, 'message' => 'New passwords do not match.'], 400);
             }
 
+            $limiter = $passwordChangeLimiter->create('user_' . $user->getId());
+            if (!$limiter->consume()->isAccepted()) {
+                return new JsonResponse([
+                    'success' => false,
+                    'message' => 'Too many attempts, please try again in 15 minutes.',
+                ], 429);
+            }
+
             if (!$passwordHasher->isPasswordValid($user, $oldPassword)) {
                 return new JsonResponse(['success' => false, 'message' => 'Old password is invalid.'], 400);
             }
+            $limiter->reset();
 
             $newEncodedPassword = $passwordHasher->hashPassword($user, $newPassword);
             $user->setPassword($newEncodedPassword);

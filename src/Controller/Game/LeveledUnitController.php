@@ -57,7 +57,7 @@ final class LeveledUnitController extends BaseGameController
         try {
             $worldRegion = $this->regionActionService->getWorldRegionByIdAndPlayer($regionId, $this->getPlayer());
         } catch (WorldRegionNotFoundException $e) {
-            return new JsonResponse(['success' => false, 'message' => $e->getMessage()], 400);
+            return new JsonResponse(['success' => false, 'message' => $this->getErrorMessage($e)], 400);
         }
 
         $gameUnitEnum = GameUnitEnum::tryFrom($gameUnitEnumId);
@@ -84,7 +84,7 @@ final class LeveledUnitController extends BaseGameController
                 'buildData' => $this->regionBuildDataService->getBuildData($worldRegion, $player),
             ]);
         } catch (Throwable $e) {
-            return new JsonResponse(['success' => false, 'message' => $e->getMessage()], 400);
+            return new JsonResponse(['success' => false, 'message' => $this->getErrorMessage($e)], 400);
         }
     }
 }

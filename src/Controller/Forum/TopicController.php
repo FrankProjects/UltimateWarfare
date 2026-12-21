@@ -57,7 +57,7 @@ class TopicController extends BaseForumController
                 $this->postActionService->create($post, $topic, $this->getGameUser());
                 $this->addFlash('success', 'Post added');
             } catch (Throwable $e) {
-                $this->addFlash('error', $e->getMessage());
+                $this->addFlash('error', $this->getErrorMessage($e));
             }
         }
 
@@ -95,7 +95,7 @@ class TopicController extends BaseForumController
                 $this->topicActionService->create($topic, $category, $this->getGameUser());
                 $this->addFlash('success', 'Successfully created topic');
             } catch (Throwable $e) {
-                $this->addFlash('error', $e->getMessage());
+                $this->addFlash('error', $this->getErrorMessage($e));
             }
 
             return $this->redirectToRoute('Forum/Topic', ['topicId' => $topic->getId()]);
@@ -142,7 +142,7 @@ class TopicController extends BaseForumController
             $this->topicActionService->remove($topic, $user);
             $this->addFlash('success', 'Topic removed');
         } catch (Throwable $e) {
-            $this->addFlash('error', $e->getMessage());
+            $this->addFlash('error', $this->getErrorMessage($e));
         }
 
         return $this->redirectToRoute('Forum/Category', ['categoryId' => $category->value]);
@@ -173,7 +173,7 @@ class TopicController extends BaseForumController
         try {
             $this->topicActionService->ensureCanEdit($topic, $user);
         } catch (Throwable $e) {
-            $this->addFlash('error', $e->getMessage());
+            $this->addFlash('error', $this->getErrorMessage($e));
             return $this->redirectToRoute('Forum/Topic', ['topicId' => $topic->getId()]);
         }
 
@@ -184,7 +184,7 @@ class TopicController extends BaseForumController
                 $this->topicActionService->edit($topic, $user);
                 $this->addFlash('success', 'Successfully edited topic');
             } catch (Throwable $e) {
-                $this->addFlash('error', $e->getMessage());
+                $this->addFlash('error', $this->getErrorMessage($e));
             }
 
             return $this->redirectToRoute('Forum/Topic', ['topicId' => $topic->getId()]);
@@ -230,7 +230,7 @@ class TopicController extends BaseForumController
             $this->topicActionService->sticky($topic, $user);
             $this->addFlash('success', 'Successfully changed topic to sticky');
         } catch (Throwable $e) {
-            $this->addFlash('error', $e->getMessage());
+            $this->addFlash('error', $this->getErrorMessage($e));
         }
 
         return $this->redirectToRoute('Forum/Topic', ['topicId' => $topicId]);
@@ -266,7 +266,7 @@ class TopicController extends BaseForumController
             $this->topicActionService->unsticky($topic, $user);
             $this->addFlash('success', 'Successfully changed topic to unsticky');
         } catch (Throwable $e) {
-            $this->addFlash('error', $e->getMessage());
+            $this->addFlash('error', $this->getErrorMessage($e));
         }
 
         return $this->redirectToRoute('Forum/Topic', ['topicId' => $topicId]);

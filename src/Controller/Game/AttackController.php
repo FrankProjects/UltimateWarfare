@@ -45,7 +45,7 @@ final class AttackController extends BaseGameController
         try {
             $targetRegion = $this->regionActionService->getWorldRegionByIdAndWorld($regionId, $player->getWorld());
         } catch (WorldRegionNotFoundException $e) {
-            return new JsonResponse(['success' => false, 'message' => $e->getMessage()], 404);
+            return new JsonResponse(['success' => false, 'message' => $this->getErrorMessage($e)], 404);
         }
 
         if ($targetRegion->getPlayer() === null) {
@@ -103,7 +103,7 @@ final class AttackController extends BaseGameController
             $targetRegion = $this->regionActionService->getWorldRegionByIdAndWorld($regionId, $player->getWorld());
             $playerRegion = $this->regionActionService->getWorldRegionByIdAndPlayer($playerRegionId, $player);
         } catch (WorldRegionNotFoundException $e) {
-            return new JsonResponse(['success' => false, 'message' => $e->getMessage()], 404);
+            return new JsonResponse(['success' => false, 'message' => $this->getErrorMessage($e)], 404);
         }
 
         if ($targetRegion->getPlayer() === null) {
@@ -179,7 +179,7 @@ final class AttackController extends BaseGameController
             $targetRegion = $this->regionActionService->getWorldRegionByIdAndWorld($regionId, $player->getWorld());
             $playerRegion = $this->regionActionService->getWorldRegionByIdAndPlayer($playerRegionId, $player);
         } catch (WorldRegionNotFoundException $e) {
-            return new JsonResponse(['success' => false, 'message' => $e->getMessage()], 404);
+            return new JsonResponse(['success' => false, 'message' => $this->getErrorMessage($e)], 404);
         }
 
         if ($targetRegion->getPlayer() === null) {
@@ -242,7 +242,7 @@ final class AttackController extends BaseGameController
                 $filteredUnits
             );
         } catch (Throwable $e) {
-            return new JsonResponse(['success' => false, 'message' => $e->getMessage()], 400);
+            return new JsonResponse(['success' => false, 'message' => $this->getErrorMessage($e)], 400);
         }
 
         // Build unit list for frontend

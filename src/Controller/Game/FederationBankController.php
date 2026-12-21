@@ -30,7 +30,7 @@ final class FederationBankController extends BaseGameController
 
             return new JsonResponse(['success' => true, 'message' => 'Deposit successful']);
         } catch (Throwable $e) {
-            return new JsonResponse(['success' => false, 'message' => $e->getMessage()], 400);
+            return new JsonResponse(['success' => false, 'message' => $this->getErrorMessage($e)], 400);
         }
     }
 
@@ -45,7 +45,7 @@ final class FederationBankController extends BaseGameController
 
             return new JsonResponse(['success' => true, 'message' => 'Withdrawal successful']);
         } catch (Throwable $e) {
-            return new JsonResponse(['success' => false, 'message' => $e->getMessage()], 400);
+            return new JsonResponse(['success' => false, 'message' => $this->getErrorMessage($e)], 400);
         }
     }
 }
