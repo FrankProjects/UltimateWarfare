@@ -16,6 +16,7 @@ use FrankProjects\UltimateWarfare\Service\FleetRouteService;
 use FrankProjects\UltimateWarfare\Util\DistanceCalculator;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
 final class FleetController extends BaseGameController
@@ -104,7 +105,7 @@ final class FleetController extends BaseGameController
             return new JsonResponse([
                 'success' => false,
                 'message' => $this->getErrorMessage($e)
-            ], 400);
+            ], Response::HTTP_BAD_REQUEST);
         }
     }
 
@@ -126,7 +127,7 @@ final class FleetController extends BaseGameController
             return new JsonResponse([
                 'success' => false,
                 'message' => $this->getErrorMessage($e)
-            ], 400);
+            ], Response::HTTP_BAD_REQUEST);
         }
     }
 
@@ -140,7 +141,10 @@ final class FleetController extends BaseGameController
         try {
             $playerRegion = $this->regionActionService->getWorldRegionByIdAndPlayer($regionId, $player);
         } catch (WorldRegionNotFoundException $e) {
-            return new JsonResponse(['success' => false, 'message' => $this->getErrorMessage($e)], 404);
+            return new JsonResponse(
+                ['success' => false, 'message' => $this->getErrorMessage($e)],
+                Response::HTTP_NOT_FOUND
+            );
         }
 
         $units = [];
@@ -201,7 +205,10 @@ final class FleetController extends BaseGameController
         try {
             $sourceRegion = $this->regionActionService->getWorldRegionByIdAndPlayer($regionId, $player);
         } catch (WorldRegionNotFoundException $e) {
-            return new JsonResponse(['success' => false, 'message' => $this->getErrorMessage($e)], 404);
+            return new JsonResponse(
+                ['success' => false, 'message' => $this->getErrorMessage($e)],
+                Response::HTTP_NOT_FOUND
+            );
         }
 
         // Comma separated ids of the selected units, which decide how the fleet travels
@@ -214,13 +221,19 @@ final class FleetController extends BaseGameController
         }
 
         if ($gameUnits === []) {
-            return new JsonResponse(['success' => false, 'message' => 'No units selected!'], 400);
+            return new JsonResponse(
+                ['success' => false, 'message' => 'No units selected!'],
+                Response::HTTP_BAD_REQUEST
+            );
         }
 
         try {
             $movement = $this->fleetRouteService->getMovement($gameUnits);
         } catch (Throwable $e) {
-            return new JsonResponse(['success' => false, 'message' => $this->getErrorMessage($e)], 400);
+            return new JsonResponse(
+                ['success' => false, 'message' => $this->getErrorMessage($e)],
+                Response::HTTP_BAD_REQUEST
+            );
         }
 
         // Ships can also sail to open sea next to one of your regions, which claims it on arrival
@@ -284,7 +297,10 @@ final class FleetController extends BaseGameController
         try {
             $sourceRegion = $this->regionActionService->getWorldRegionByIdAndPlayer($regionId, $player);
         } catch (WorldRegionNotFoundException $e) {
-            return new JsonResponse(['success' => false, 'message' => $this->getErrorMessage($e)], 404);
+            return new JsonResponse(
+                ['success' => false, 'message' => $this->getErrorMessage($e)],
+                Response::HTTP_NOT_FOUND
+            );
         }
 
         /** @var array<string, mixed>|null $data */
@@ -295,11 +311,17 @@ final class FleetController extends BaseGameController
         $unitData = is_array($data) && isset($data['units']) && is_array($data['units']) ? $data['units'] : [];
 
         if ($unitData === []) {
-            return new JsonResponse(['success' => false, 'message' => 'No units selected!'], 400);
+            return new JsonResponse(
+                ['success' => false, 'message' => 'No units selected!'],
+                Response::HTTP_BAD_REQUEST
+            );
         }
 
         if ($targetRegionId === 0) {
-            return new JsonResponse(['success' => false, 'message' => 'No target region selected!'], 400);
+            return new JsonResponse(
+                ['success' => false, 'message' => 'No target region selected!'],
+                Response::HTTP_BAD_REQUEST
+            );
         }
 
         try {
@@ -308,14 +330,20 @@ final class FleetController extends BaseGameController
                 $player->getWorld()
             );
         } catch (WorldRegionNotFoundException $e) {
-            return new JsonResponse(['success' => false, 'message' => 'Target region not found or not yours!'], 404);
+            return new JsonResponse(
+                ['success' => false, 'message' => 'Target region not found or not yours!'],
+                Response::HTTP_NOT_FOUND
+            );
         }
 
         // Units move to your own regions, or ships to open sea (unowned water)
         $targetPlayer = $targetRegion->getPlayer();
         $targetIsOpenSea = $targetRegion->isWater() && $targetPlayer === null;
         if ($targetPlayer?->getId() !== $player->getId() && !$targetIsOpenSea) {
-            return new JsonResponse(['success' => false, 'message' => 'Target region not found or not yours!'], 404);
+            return new JsonResponse(
+                ['success' => false, 'message' => 'Target region not found or not yours!'],
+                Response::HTTP_NOT_FOUND
+            );
         }
 
         // Convert unit data to string values expected by FleetActionService
@@ -331,7 +359,10 @@ final class FleetController extends BaseGameController
         }
 
         if ($filteredUnits === []) {
-            return new JsonResponse(['success' => false, 'message' => 'No valid units selected!'], 400);
+            return new JsonResponse(
+                ['success' => false, 'message' => 'No valid units selected!'],
+                Response::HTTP_BAD_REQUEST
+            );
         }
 
         try {
@@ -342,7 +373,10 @@ final class FleetController extends BaseGameController
                 $filteredUnits
             );
         } catch (Throwable $e) {
-            return new JsonResponse(['success' => false, 'message' => $this->getErrorMessage($e)], 400);
+            return new JsonResponse(
+                ['success' => false, 'message' => $this->getErrorMessage($e)],
+                Response::HTTP_BAD_REQUEST
+            );
         }
 
         $sentUnits = [];

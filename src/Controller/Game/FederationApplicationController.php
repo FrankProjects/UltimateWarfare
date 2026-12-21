@@ -8,6 +8,7 @@ use FrankProjects\UltimateWarfare\Repository\FederationRepository;
 use FrankProjects\UltimateWarfare\Service\Action\FederationApplicationActionService;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
 final class FederationApplicationController extends BaseGameController
@@ -33,7 +34,10 @@ final class FederationApplicationController extends BaseGameController
 
             return new JsonResponse(['success' => true, 'message' => 'Application accepted']);
         } catch (Throwable $e) {
-            return new JsonResponse(['success' => false, 'message' => $this->getErrorMessage($e)], 400);
+            return new JsonResponse(
+                ['success' => false, 'message' => $this->getErrorMessage($e)],
+                Response::HTTP_BAD_REQUEST
+            );
         }
     }
 
@@ -47,7 +51,10 @@ final class FederationApplicationController extends BaseGameController
 
             return new JsonResponse(['success' => true, 'message' => 'Application rejected']);
         } catch (Throwable $e) {
-            return new JsonResponse(['success' => false, 'message' => $this->getErrorMessage($e)], 400);
+            return new JsonResponse(
+                ['success' => false, 'message' => $this->getErrorMessage($e)],
+                Response::HTTP_BAD_REQUEST
+            );
         }
     }
 
@@ -57,14 +64,20 @@ final class FederationApplicationController extends BaseGameController
             $player = $this->getPlayer();
             $federation = $this->federationRepository->findByIdAndWorld($federationId, $player->getWorld());
             if ($federation === null) {
-                return new JsonResponse(['success' => false, 'message' => 'Federation not found'], 404);
+                return new JsonResponse(
+                    ['success' => false, 'message' => 'Federation not found'],
+                    Response::HTTP_NOT_FOUND
+                );
             }
 
             /** @var array{application?: string} $data */
             $data = json_decode($request->getContent(), true);
             $application = trim($data['application'] ?? '');
             if ($application === '') {
-                return new JsonResponse(['success' => false, 'message' => 'Application text is required'], 400);
+                return new JsonResponse(
+                    ['success' => false, 'message' => 'Application text is required'],
+                    Response::HTTP_BAD_REQUEST
+                );
             }
 
             $this->federationApplicationActionService->sendFederationApplication(
@@ -75,7 +88,10 @@ final class FederationApplicationController extends BaseGameController
 
             return new JsonResponse(['success' => true, 'message' => 'Application sent successfully']);
         } catch (Throwable $e) {
-            return new JsonResponse(['success' => false, 'message' => $this->getErrorMessage($e)], 400);
+            return new JsonResponse(
+                ['success' => false, 'message' => $this->getErrorMessage($e)],
+                Response::HTTP_BAD_REQUEST
+            );
         }
     }
 }

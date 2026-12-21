@@ -39,18 +39,18 @@ final class UnbanRequestController extends BaseController
         $token = (string) $request->request->get('_token');
         if (!$this->isCsrfTokenValid('admin_unban_request_remove_' . $unbanRequestId, $token)) {
             $this->addFlash('error', 'Invalid CSRF token');
-            return $this->redirectToRoute('Admin/UnbanRequest/List', [], 302);
+            return $this->redirectToRoute('Admin/UnbanRequest/List');
         }
 
         $unbanRequest = $this->unbanRequestRepository->find($unbanRequestId);
         if ($unbanRequest === null) {
             $this->addFlash('error', 'UnbanRequest does not exist');
-            return $this->redirectToRoute('Admin/UnbanRequest/List', [], 302);
+            return $this->redirectToRoute('Admin/UnbanRequest/List');
         }
 
         $this->unbanRequestRepository->remove($unbanRequest);
         $this->addFlash('success', 'UnbanRequest removed!');
-        return $this->redirectToRoute('Admin/UnbanRequest/List', [], 302);
+        return $this->redirectToRoute('Admin/UnbanRequest/List');
     }
 
     public function unban(Request $request, int $unbanRequestId): RedirectResponse
@@ -58,17 +58,17 @@ final class UnbanRequestController extends BaseController
         $token = (string) $request->request->get('_token');
         if (!$this->isCsrfTokenValid('admin_unban_request_unban_' . $unbanRequestId, $token)) {
             $this->addFlash('error', 'Invalid CSRF token');
-            return $this->redirectToRoute('Admin/UnbanRequest/List', [], 302);
+            return $this->redirectToRoute('Admin/UnbanRequest/List');
         }
 
         $unbanRequest = $this->unbanRequestRepository->find($unbanRequestId);
         if ($unbanRequest === null) {
             $this->addFlash('error', 'UnbanRequest does not exist');
-            return $this->redirectToRoute('Admin/UnbanRequest/List', [], 302);
+            return $this->redirectToRoute('Admin/UnbanRequest/List');
         }
 
         $this->userActionService->unban($unbanRequest->getUser());
         $this->addFlash('success', 'User unbanned!!');
-        return $this->redirectToRoute('Admin/UnbanRequest/List', [], 302);
+        return $this->redirectToRoute('Admin/UnbanRequest/List');
     }
 }

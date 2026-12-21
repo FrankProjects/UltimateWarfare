@@ -14,6 +14,7 @@ use FrankProjects\UltimateWarfare\Util\HexGrid;
 use FrankProjects\UltimateWarfare\Util\ResourceAccrualCalculator;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
 final class OperationController extends BaseGameController
@@ -48,15 +49,24 @@ final class OperationController extends BaseGameController
         try {
             $worldRegion = $this->regionActionService->getWorldRegionByIdAndWorld($regionId, $player->getWorld());
         } catch (WorldRegionNotFoundException $e) {
-            return new JsonResponse(['success' => false, 'message' => $this->getErrorMessage($e)], 404);
+            return new JsonResponse(
+                ['success' => false, 'message' => $this->getErrorMessage($e)],
+                Response::HTTP_NOT_FOUND
+            );
         }
 
         if ($worldRegion->getPlayer() === null) {
-            return new JsonResponse(['success' => false, 'message' => 'Cannot target region without owner!'], 400);
+            return new JsonResponse(
+                ['success' => false, 'message' => 'Cannot target region without owner!'],
+                Response::HTTP_BAD_REQUEST
+            );
         }
 
         if ($worldRegion->getPlayer()->getId() === $player->getId()) {
-            return new JsonResponse(['success' => false, 'message' => 'Cannot target your own region!'], 400);
+            return new JsonResponse(
+                ['success' => false, 'message' => 'Cannot target your own region!'],
+                Response::HTTP_BAD_REQUEST
+            );
         }
 
         $operations = $this->operationRegistry->findAvailableForPlayer($player);
@@ -92,20 +102,29 @@ final class OperationController extends BaseGameController
         try {
             $worldRegion = $this->regionActionService->getWorldRegionByIdAndWorld($regionId, $player->getWorld());
         } catch (WorldRegionNotFoundException $e) {
-            return new JsonResponse(['success' => false, 'message' => $this->getErrorMessage($e)], 404);
+            return new JsonResponse(
+                ['success' => false, 'message' => $this->getErrorMessage($e)],
+                Response::HTTP_NOT_FOUND
+            );
         }
 
         if ($worldRegion->getPlayer() === null) {
-            return new JsonResponse(['success' => false, 'message' => 'Cannot target region without owner!'], 400);
+            return new JsonResponse(
+                ['success' => false, 'message' => 'Cannot target region without owner!'],
+                Response::HTTP_BAD_REQUEST
+            );
         }
 
         if ($worldRegion->getPlayer()->getId() === $player->getId()) {
-            return new JsonResponse(['success' => false, 'message' => 'Cannot target your own region!'], 400);
+            return new JsonResponse(
+                ['success' => false, 'message' => 'Cannot target your own region!'],
+                Response::HTTP_BAD_REQUEST
+            );
         }
 
         $operation = $this->operationRegistry->find($operationSlug);
         if ($operation === null) {
-            return new JsonResponse(['success' => false, 'message' => 'Unknown operation!'], 404);
+            return new JsonResponse(['success' => false, 'message' => 'Unknown operation!'], Response::HTTP_NOT_FOUND);
         }
 
         $requiredGameUnitId = $operation->getGameUnit();
@@ -175,12 +194,15 @@ final class OperationController extends BaseGameController
             $worldRegion = $this->regionActionService->getWorldRegionByIdAndWorld($regionId, $player->getWorld());
             $playerRegion = $this->regionActionService->getWorldRegionByIdAndPlayer($playerRegionId, $player);
         } catch (WorldRegionNotFoundException $e) {
-            return new JsonResponse(['success' => false, 'message' => $this->getErrorMessage($e)], 404);
+            return new JsonResponse(
+                ['success' => false, 'message' => $this->getErrorMessage($e)],
+                Response::HTTP_NOT_FOUND
+            );
         }
 
         $operation = $this->operationRegistry->find($operationSlug);
         if ($operation === null) {
-            return new JsonResponse(['success' => false, 'message' => 'Unknown operation!'], 404);
+            return new JsonResponse(['success' => false, 'message' => 'Unknown operation!'], Response::HTTP_NOT_FOUND);
         }
 
         $requiredGameUnitId = $operation->getGameUnit();
@@ -223,18 +245,24 @@ final class OperationController extends BaseGameController
         try {
             $worldRegion = $this->regionActionService->getWorldRegionByIdAndWorld($regionId, $player->getWorld());
         } catch (WorldRegionNotFoundException $e) {
-            return new JsonResponse(['success' => false, 'message' => $this->getErrorMessage($e)], 404);
+            return new JsonResponse(
+                ['success' => false, 'message' => $this->getErrorMessage($e)],
+                Response::HTTP_NOT_FOUND
+            );
         }
 
         $operation = $this->operationRegistry->find($operationSlug);
         if ($operation === null) {
-            return new JsonResponse(['success' => false, 'message' => 'Unknown operation!'], 404);
+            return new JsonResponse(['success' => false, 'message' => 'Unknown operation!'], Response::HTTP_NOT_FOUND);
         }
 
         try {
             $playerRegion = $this->regionActionService->getWorldRegionByIdAndPlayer($playerRegionId, $player);
         } catch (WorldRegionNotFoundException $e) {
-            return new JsonResponse(['success' => false, 'message' => $this->getErrorMessage($e)], 404);
+            return new JsonResponse(
+                ['success' => false, 'message' => $this->getErrorMessage($e)],
+                Response::HTTP_NOT_FOUND
+            );
         }
 
         /** @var array{amount?: int} $data */
@@ -278,7 +306,7 @@ final class OperationController extends BaseGameController
             return new JsonResponse([
                 'success' => false,
                 'message' => $this->getErrorMessage($e)
-            ], 400);
+            ], Response::HTTP_BAD_REQUEST);
         }
     }
 }

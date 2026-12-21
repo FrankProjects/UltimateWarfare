@@ -40,7 +40,7 @@ final class MessageController extends BaseGameController
                 return new JsonResponse([
                     'success' => false,
                     'message' => 'You are sending messages too quickly, please wait a minute',
-                ], 429);
+                ], Response::HTTP_TOO_MANY_REQUESTS);
             }
 
             /** @var array{toPlayerName?: string, subject?: string, message?: string} $data */
@@ -62,7 +62,7 @@ final class MessageController extends BaseGameController
             return new JsonResponse([
                 'success' => false,
                 'message' => $this->getErrorMessage($e)
-            ], 400);
+            ], Response::HTTP_BAD_REQUEST);
         }
     }
 
@@ -142,7 +142,7 @@ final class MessageController extends BaseGameController
             return new JsonResponse([
                 'success' => false,
                 'message' => $this->getErrorMessage($e)
-            ], 400);
+            ], Response::HTTP_BAD_REQUEST);
         }
     }
 
@@ -160,7 +160,7 @@ final class MessageController extends BaseGameController
             return new JsonResponse([
                 'success' => false,
                 'message' => $this->getErrorMessage($e)
-            ], 400);
+            ], Response::HTTP_BAD_REQUEST);
         }
     }
 
@@ -179,7 +179,7 @@ final class MessageController extends BaseGameController
             return new JsonResponse([
                 'success' => false,
                 'message' => $this->getErrorMessage($e)
-            ], 400);
+            ], Response::HTTP_BAD_REQUEST);
         }
     }
 
@@ -196,7 +196,7 @@ final class MessageController extends BaseGameController
             return new JsonResponse([
                 'success' => false,
                 'message' => $this->getErrorMessage($e)
-            ], 400);
+            ], Response::HTTP_BAD_REQUEST);
         }
     }
 }

@@ -13,6 +13,7 @@ use FrankProjects\UltimateWarfare\Service\Action\RegionActionService;
 use FrankProjects\UltimateWarfare\Service\MoraleUpdaterService;
 use FrankProjects\UltimateWarfare\Service\PopulationUpdaterService;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
 final class RegionController extends BaseGameController
@@ -64,7 +65,7 @@ final class RegionController extends BaseGameController
             return new JsonResponse([
                 'success' => false,
                 'message' => $this->getErrorMessage($e)
-            ], 400);
+            ], Response::HTTP_BAD_REQUEST);
         }
     }
 
@@ -116,7 +117,7 @@ final class RegionController extends BaseGameController
             return new JsonResponse([
                 'success' => false,
                 'message' => $this->getErrorMessage($e),
-            ], 400);
+            ], Response::HTTP_BAD_REQUEST);
         }
     }
 

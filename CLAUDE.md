@@ -72,7 +72,7 @@ Doctrine ORM with XML mapping files in `config/doctrine/`. All entity relationsh
 
 ### Code Standards
 
-All PHP files use `declare(strict_types=1)`. PHPStan runs at level 10 with Symfony and Doctrine extensions. Methods and properties that override a parent or implement an interface must carry `#[\Override]` (enforced by PHPStan's `checkMissingOverrideMethodAttribute`). New code must pass both `phpcs` (PSR-12) and `phpstan` before merging.
+All PHP files use `declare(strict_types=1)`. PHPStan runs at level 10 with Symfony and Doctrine extensions. Methods and properties that override a parent or implement an interface must carry `#[\Override]` (enforced by PHPStan's `checkMissingOverrideMethodAttribute`). HTTP status codes are written as `Response::HTTP_*` constants (`Response::HTTP_BAD_REQUEST`), never as numbers. New code must pass both `phpcs` (PSR-12) and `phpstan` before merging.
 
 Tests run on PHPUnit 13 (`phpunit/phpunit`, config in `phpunit.dist.xml`): use `self::createStub()` for test doubles without expectations and `createMock()` only when the test calls `expects()` on it; PHPUnit reports mocks without expectations as notices.
 

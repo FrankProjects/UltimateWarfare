@@ -35,7 +35,7 @@ final class ContactController extends BaseController
         $contact = $this->contactRepository->find($contactId);
         if ($contact === null) {
             $this->addFlash('error', 'Contact does not exist');
-            return $this->redirectToRoute('Admin/Contact/List', [], 302);
+            return $this->redirectToRoute('Admin/Contact/List');
         }
 
         return $this->render(
@@ -50,17 +50,17 @@ final class ContactController extends BaseController
     {
         if (!$this->isCsrfTokenValid('admin_contact_remove_' . $contactId, (string) $request->request->get('_token'))) {
             $this->addFlash('error', 'Invalid CSRF token');
-            return $this->redirectToRoute('Admin/Contact/List', [], 302);
+            return $this->redirectToRoute('Admin/Contact/List');
         }
 
         $contact = $this->contactRepository->find($contactId);
         if ($contact === null) {
             $this->addFlash('error', 'Contact does not exist');
-            return $this->redirectToRoute('Admin/Contact/List', [], 302);
+            return $this->redirectToRoute('Admin/Contact/List');
         }
 
         $this->contactRepository->remove($contact);
         $this->addFlash('success', 'Contact removed!');
-        return $this->redirectToRoute('Admin/Contact/List', [], 302);
+        return $this->redirectToRoute('Admin/Contact/List');
     }
 }

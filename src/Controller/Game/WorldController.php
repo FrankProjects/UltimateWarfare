@@ -67,13 +67,13 @@ final class WorldController extends BaseGameController
 
         if (count($validWorlds) > 0) {
             $this->addFlash('error', 'There are active worlds, no need to create a new one at this moment');
-            return $this->redirectToRoute('Game/SelectWorld', [], 302);
+            return $this->redirectToRoute('Game/SelectWorld');
         }
 
         $this->addFlash('success', 'Successfully created a new world!');
         $worldGeneratorService->generateBasicWorld();
 
-        return $this->redirectToRoute('Game/SelectWorld', [], 302);
+        return $this->redirectToRoute('Game/SelectWorld');
     }
 
     /**
@@ -144,19 +144,19 @@ final class WorldController extends BaseGameController
         $user = $this->getGameUser();
         $world = $this->worldRepository->find($worldId);
         if ($world === null) {
-            return $this->redirectToRoute('Game/SelectWorld', [], 302);
+            return $this->redirectToRoute('Game/SelectWorld');
         }
 
         foreach ($user->getPlayers() as $player) {
             if ($player->getWorld()->getId() === $worldId) {
                 $this->addFlash('error', 'You are already playing in this world!');
-                return $this->redirectToRoute('Game/SelectName', ['worldId' => $worldId], 302);
+                return $this->redirectToRoute('Game/SelectName', ['worldId' => $worldId]);
             }
         }
 
         if (!$world->isJoinableForUser($user)) {
             $this->addFlash('error', 'You can not join this world!');
-            return $this->redirectToRoute('Game/SelectWorld', [], 302);
+            return $this->redirectToRoute('Game/SelectWorld');
         }
 
         if (!Player::isValidName($name)) {
@@ -164,12 +164,12 @@ final class WorldController extends BaseGameController
                 'error',
                 'Your name must be ' . NameValidator::describe(Player::NAME_MIN_LENGTH, Player::NAME_MAX_LENGTH)
             );
-            return $this->redirectToRoute('Game/SelectName', ['worldId' => $worldId], 302);
+            return $this->redirectToRoute('Game/SelectName', ['worldId' => $worldId]);
         }
 
         if ($this->playerRepository->findByNameAndWorld($name, $world) !== null) {
             $this->addFlash('error', 'Another player with this name already exist!');
-            return $this->redirectToRoute('Game/SelectName', ['worldId' => $worldId], 302);
+            return $this->redirectToRoute('Game/SelectName', ['worldId' => $worldId]);
         }
 
         $player = Player::create($user, $name, $world);
@@ -178,7 +178,7 @@ final class WorldController extends BaseGameController
         $playerSetupService->setupNewPlayer($player, $world);
         $requestStack->getSession()->set('playerId', $player->getId());
 
-        return $this->redirectToRoute('Game/WorldMap', ['welcome' => 1], 302);
+        return $this->redirectToRoute('Game/WorldMap', ['welcome' => 1]);
     }
 
     public function image(int $worldId): Response

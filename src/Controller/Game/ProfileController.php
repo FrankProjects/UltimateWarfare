@@ -22,7 +22,7 @@ final class ProfileController extends BaseGameController
             return new JsonResponse([
                 'success' => false,
                 'message' => 'Player not found',
-            ], 404);
+            ], Response::HTTP_NOT_FOUND);
         }
 
         return $this->render('v2/game/world/player_profile.html.twig', [

@@ -12,6 +12,7 @@ use FrankProjects\UltimateWarfare\Service\Action\ConstructionActionService;
 use FrankProjects\UltimateWarfare\Service\Action\RegionActionService;
 use FrankProjects\UltimateWarfare\Service\RegionBuildDataService;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 use Symfony\Component\HttpFoundation\JsonResponse;
 
@@ -81,7 +82,7 @@ final class ConstructionController extends BaseGameController
             return new JsonResponse([
                 'success' => false,
                 'message' => $this->getErrorMessage($e),
-            ], 400);
+            ], Response::HTTP_BAD_REQUEST);
         }
     }
 
@@ -93,7 +94,7 @@ final class ConstructionController extends BaseGameController
             return new JsonResponse([
                 'success' => false,
                 'message' => $this->getErrorMessage($e)
-            ], 400);
+            ], Response::HTTP_BAD_REQUEST);
         }
 
         $gameUnitCategory = GameUnitCategory::fromInteger($gameUnitCategoryId);
@@ -101,7 +102,7 @@ final class ConstructionController extends BaseGameController
             return new JsonResponse([
                 'success' => false,
                 'message' => 'Unknown GameUnitCategory!'
-            ], 400);
+            ], Response::HTTP_BAD_REQUEST);
         }
 
         try {
@@ -135,7 +136,7 @@ final class ConstructionController extends BaseGameController
             return new JsonResponse([
                 'success' => false,
                 'message' => $this->getErrorMessage($e)
-            ], 400);
+            ], Response::HTTP_BAD_REQUEST);
         }
     }
 
@@ -147,7 +148,7 @@ final class ConstructionController extends BaseGameController
             return new JsonResponse([
                 'success' => false,
                 'message' => $this->getErrorMessage($e)
-            ], 400);
+            ], Response::HTTP_BAD_REQUEST);
         }
 
         $gameUnitCategory = GameUnitCategory::fromInteger($gameUnitCategoryId);
@@ -155,7 +156,7 @@ final class ConstructionController extends BaseGameController
             return new JsonResponse([
                 'success' => false,
                 'message' => 'Unknown GameUnitCategory!'
-            ], 400);
+            ], Response::HTTP_BAD_REQUEST);
         }
 
         try {
@@ -185,7 +186,7 @@ final class ConstructionController extends BaseGameController
             return new JsonResponse([
                 'success' => false,
                 'message' => $this->getErrorMessage($e)
-            ], 400);
+            ], Response::HTTP_BAD_REQUEST);
         }
     }
 
@@ -197,7 +198,7 @@ final class ConstructionController extends BaseGameController
             return new JsonResponse([
                 'success' => false,
                 'message' => $this->getErrorMessage($e)
-            ], 400);
+            ], Response::HTTP_BAD_REQUEST);
         }
 
         return new JsonResponse(
