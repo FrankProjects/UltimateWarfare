@@ -1,12 +1,13 @@
 /**
  * Notification system for the world map.
  */
+
 function showNotification(message, type) {
     type = type || 'info';
 
     const notification = document.createElement('div');
     notification.className = 'fleet-notification fleet-notification-' + type;
-    notification.innerHTML = message;
+    notification.textContent = message;
 
     document.body.appendChild(notification);
 

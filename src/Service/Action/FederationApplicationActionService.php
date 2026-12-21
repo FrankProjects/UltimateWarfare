@@ -46,6 +46,7 @@ final class FederationApplicationActionService
             throw new RuntimeException("Player is not in Federation!");
         }
 
+        $this->ensureCanManageApplications($player);
         $federationApplication = $this->getFederationApplication($player, $applicationId);
         if ($federationApplication->getPlayer()->getFederation() !== null) {
             throw new RuntimeException("Player is already in another Federation!");
@@ -98,6 +99,7 @@ final class FederationApplicationActionService
             throw new RuntimeException("Player is not in Federation!");
         }
 
+        $this->ensureCanManageApplications($player);
         $federationApplication = $this->getFederationApplication($player, $applicationId);
         if ($federationApplication->getFederation()->getId() !== $federation->getId()) {
             throw new RuntimeException("FederationApplication does not belong to your Federation!");
@@ -118,6 +120,16 @@ final class FederationApplicationActionService
         $this->reportRepository->save($report);
 
         $this->federationApplicationRepository->remove($federationApplication);
+    }
+
+    /**
+     * Only the General decides who joins the Federation
+     */
+    public function ensureCanManageApplications(Player $player): void
+    {
+        if ($player->getFederationHierarchy() < Player::FEDERATION_HIERARCHY_GENERAL) {
+            throw new RuntimeException("You don't have permission to manage applications!");
+        }
     }
 
     public function sendFederationApplication(Player $player, Federation $federation, string $application): void

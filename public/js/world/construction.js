@@ -79,27 +79,24 @@
             return;
         }
 
-        let html = '<table class="uw-table">';
-        html += '<tr class="uw-table-head">';
-        html += '<th class="text-start">Unit</th>';
-        html += '<th class="text-center">Count</th>';
-        html += '<th class="text-center">Region</th>';
-        html += '<th class="text-center">Time Left</th>';
-        html += '<th class="text-center">Action</th>';
-        html += '</tr>';
-
-        filtered.forEach(function (c) {
-            html += '<tr>';
-            html += '<td>' + escapeHtml(c.unitName) + '</td>';
-            html += '<td class="text-center">' + c.number + '</td>';
-            html += '<td class="text-center">' + c.regionX + ', ' + c.regionY + '</td>';
-            html += '<td class="text-center"><span class="construction-timer" data-timeleft="' + c.timeLeft + '">' + formatTime(c.timeLeft) + '</span></td>';
-            html += '<td class="text-center"><button class="construction-cancel-btn" data-id="' + c.id + '">Cancel</button></td>';
-            html += '</tr>';
-        });
-
-        html += '</table>';
-        constructionContainer.innerHTML = html;
+        constructionContainer.innerHTML = html`<table class="uw-table">
+            <tr class="uw-table-head">
+                <th class="text-start">Unit</th>
+                <th class="text-center">Count</th>
+                <th class="text-center">Region</th>
+                <th class="text-center">Time Left</th>
+                <th class="text-center">Action</th>
+            </tr>
+            ${filtered.map(function (c) {
+                return html`<tr>
+                    <td>${c.unitName}</td>
+                    <td class="text-center">${c.number}</td>
+                    <td class="text-center">${c.regionX}, ${c.regionY}</td>
+                    <td class="text-center"><span class="construction-timer" data-timeleft="${c.timeLeft}">${formatTime(c.timeLeft)}</span></td>
+                    <td class="text-center"><button class="construction-cancel-btn" data-id="${c.id}">Cancel</button></td>
+                </tr>`;
+            })}
+        </table>`;
 
         constructionContainer.querySelectorAll('.construction-cancel-btn').forEach(function (btn) {
             btn.onclick = function () {
@@ -149,12 +146,6 @@
         if (m > 0) { parts.push(m + 'm'); }
         parts.push(s + 's');
         return parts.join(' ');
-    }
-
-    function escapeHtml(text) {
-        const div = document.createElement('div');
-        div.appendChild(document.createTextNode(text));
-        return div.innerHTML;
     }
 
     async function cancelConstruction(constructionId) {

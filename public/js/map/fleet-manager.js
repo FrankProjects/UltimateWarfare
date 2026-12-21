@@ -404,22 +404,17 @@ class FleetManager {
         const isReinforcement = fleet.targetIsYours === true || fleet.targetIsOpenSea === true;
         const reinforceLabel = fleet.targetIsOpenSea === true ? 'Occupy' : 'Reinforce';
         const actionButton = isReinforcement
-            ? `<button class="fleet-widget-btn reinforce" data-fleet-id="${fleet.id}" data-action="reinforce">${reinforceLabel}</button>`
-            : `<button class="fleet-widget-btn attack" data-fleet-id="${fleet.id}" data-action="attack">Attack</button>`;
+            ? html`<button class="fleet-widget-btn reinforce" data-fleet-id="${fleet.id}" data-action="reinforce">${reinforceLabel}</button>`
+            : html`<button class="fleet-widget-btn attack" data-fleet-id="${fleet.id}" data-action="attack">Attack</button>`;
 
         const title = isReinforcement ? '🛡 Fleet Arrived' : '⚔ Fleet Arrived';
 
         // Build unit details HTML
-        let unitsHtml = '';
-        if (fleet.units && fleet.units.length > 0) {
-            unitsHtml = '<div class="fleet-widget-units">';
-            fleet.units.forEach(unit => {
-                unitsHtml += `<div>${unit.amount}x ${unit.name}</div>`;
-            });
-            unitsHtml += '</div>';
-        }
+        const unitsHtml = fleet.units && fleet.units.length > 0
+            ? html`<div class="fleet-widget-units">${fleet.units.map(unit => html`<div>${unit.amount}x ${unit.name}</div>`)}</div>`
+            : '';
 
-        widget.innerHTML = `
+        widget.innerHTML = html`
             <div class="fleet-widget-title">${title}</div>
             ${unitsHtml}
             <div class="fleet-widget-buttons">
@@ -487,7 +482,7 @@ class FleetManager {
                 this.showNotification(result.message, 'success');
             } else {
                 // Show error in widget
-                buttonsDiv.innerHTML = `<div class="text-enemy">Error: ${result.message}</div>`;
+                buttonsDiv.innerHTML = html`<div class="text-enemy">Error: ${result.message}</div>`;
                 setTimeout(() => {
                     this.map.render();
                 }, 3000);
@@ -525,7 +520,7 @@ class FleetManager {
                 this.showNotification(result.message, 'success');
             } else {
                 // Show error in widget
-                buttonsDiv.innerHTML = `<div class="text-enemy">Error: ${result.message}</div>`;
+                buttonsDiv.innerHTML = html`<div class="text-enemy">Error: ${result.message}</div>`;
                 setTimeout(() => {
                     this.map.render();
                 }, 3000);
@@ -626,7 +621,7 @@ class FleetManager {
                 this.showBattleReportModal(result);
             } else {
                 // Show error in widget
-                buttonsDiv.innerHTML = `<div class="text-enemy">Error: ${result.message}</div>`;
+                buttonsDiv.innerHTML = html`<div class="text-enemy">Error: ${result.message}</div>`;
                 setTimeout(() => {
                     this.map.render();
                 }, 3000);
@@ -698,49 +693,7 @@ class FleetManager {
     }
 
     /**
-     * Render the units and buildings each side lost in a battle; also used by the battle summary in reports
-     */
-    static renderBattleLosses(lostUnits, attackerWon) {
-        if (!lostUnits) {
-            return '';
-        }
-
-        const escape = (text) => {
-            const div = document.createElement('div');
-            div.appendChild(document.createTextNode(String(text)));
-            return div.innerHTML;
-        };
-        const renderList = (units, buildings) => {
-            let html = '';
-            units.forEach(unit => {
-                html += `<li>${escape(unit.amount)} ${escape(unit.name)}</li>`;
-            });
-            buildings.forEach(building => {
-                html += `<li>${escape(building.name)} (level ${escape(building.level)}) destroyed</li>`;
-            });
-
-            return html === '' ? '<li class="text-muted">No losses</li>' : html;
-        };
-
-        return `
-            <div class="battle-losses">
-                <h4>Losses${attackerWon ? ' &mdash; region captured' : ''}</h4>
-                <div class="battle-losses-columns">
-                    <div>
-                        <h5>Attacker</h5>
-                        <ul>${renderList(lostUnits.attacker, [])}</ul>
-                    </div>
-                    <div>
-                        <h5>Defender</h5>
-                        <ul>${renderList(lostUnits.defender, lostUnits.defenderBuildings)}</ul>
-                    </div>
-                </div>
-            </div>
-        `;
-    }
-
-    /**
-     * Show battle report in a modal
+     * Show the battle report in a modal; the server renders it with Twig (BattleController::battleApi())
      */
     showBattleReportModal(result) {
         const modal = document.getElementById('battleReportModal');
@@ -749,29 +702,9 @@ class FleetManager {
             modal.dataset.bound = 'true';
         }
 
-        // Build battle report content
-        const resultClass = result.hasWon ? 'text-positive' : 'text-negative';
-        const resultIcon = result.hasWon ? '🏆' : '💀';
-
-        let battleLogHtml = '';
-        if (result.battleLog && result.battleLog.length > 0) {
-            battleLogHtml = '<div class="battle-log">';
-            result.battleLog.forEach(line => {
-                battleLogHtml += `<p>${line}</p>`;
-            });
-            battleLogHtml += '</div>';
-        }
-
-        const body = modal.querySelector('#battleReportBody');
-        body.innerHTML = `
-            <div class="battle-result">
-                <span class="battle-result-icon">${resultIcon}</span>
-                <h3 class="battle-result-title ${resultClass}">${result.hasWon ? 'VICTORY!' : 'DEFEAT'}</h3>
-                <p>${result.message}</p>
-            </div>
-            ${FleetManager.renderBattleLosses(result.lostUnits, result.hasWon)}
-            ${battleLogHtml}
-        `;
+        const template = document.createElement('template');
+        template.innerHTML = result.reportHtml;
+        modal.querySelector('#battleReportBody').replaceChildren(template.content);
 
         bootstrap.Modal.getOrCreateInstance(modal).show();
     }
@@ -783,7 +716,7 @@ class FleetManager {
         // Create notification element
         const notification = document.createElement('div');
         notification.className = `fleet-notification fleet-notification-${type}`;
-        notification.innerHTML = message;
+        notification.textContent = message;
 
         document.body.appendChild(notification);
 
@@ -801,7 +734,7 @@ class FleetManager {
         const label = document.createElement('div');
         label.className = 'fleet-eta-label';
         label.setAttribute('data-fleet-id', fleet.id);
-        label.innerHTML = '🕐 ETA: ' + this.formatETA(fleet.eta);
+        label.textContent = '🕐 ETA: ' + this.formatETA(fleet.eta);
         container.appendChild(label);
 
         label.style.left = posX + 'px';

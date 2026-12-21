@@ -26,7 +26,7 @@ class PostController extends BaseForumController
         $this->postActionService = $postActionService;
     }
 
-    public function remove(int $postId): RedirectResponse
+    public function remove(Request $request, int $postId): RedirectResponse
     {
         try {
             $this->ensureForumEnabled();
@@ -48,6 +48,11 @@ class PostController extends BaseForumController
         }
 
         $topic = $post->getTopic();
+
+        if (!$this->isCsrfTokenValid('forum_post_remove_' . $postId, (string) $request->request->get('_token'))) {
+            $this->addFlash('error', 'Invalid request, please try again.');
+            return $this->redirectToRoute('Forum/Topic', ['topicId' => $topic->getId()]);
+        }
 
         try {
             $this->postActionService->remove($post, $user);
@@ -75,11 +80,25 @@ class PostController extends BaseForumController
         }
 
         $topic = $post->getTopic();
+        $user = $this->getGameUser();
+        if ($user === null) {
+            $this->addFlash('error', 'You are not logged in!');
+            return $this->redirectToRoute('Forum/Topic', ['topicId' => $topic->getId()]);
+        }
+
+        // Before the form is bound, as binding changes the post itself
+        try {
+            $this->postActionService->ensureCanEdit($post, $user);
+        } catch (Throwable $e) {
+            $this->addFlash('error', $e->getMessage());
+            return $this->redirectToRoute('Forum/Topic', ['topicId' => $topic->getId()]);
+        }
+
         $form = $this->createForm(PostType::class, $post);
         $form->handleRequest($request);
-        if ($form->isSubmitted() && $form->isValid() && $this->getGameUser() !== null) {
+        if ($form->isSubmitted() && $form->isValid()) {
             try {
-                $this->postActionService->edit($post, $this->getGameUser());
+                $this->postActionService->edit($post, $user);
                 $this->addFlash('success', 'Successfully edited post');
             } catch (Throwable $e) {
                 $this->addFlash('error', $e->getMessage());
@@ -92,7 +111,7 @@ class PostController extends BaseForumController
             'forum/post_edit.html.twig',
             [
                 'topic' => $topic,
-                'user' => $this->getGameUser(),
+                'user' => $user,
                 'form' => $form->createView()
             ]
         );

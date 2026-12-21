@@ -1,0 +1,24 @@
+{#
+ # One message of the messages panel (MessageController::readMessageApi()/readOutboxMessageApi()).
+ # data-unread-messages updates the message badge after an inbox message was marked as read.
+ #}
+{% set isInbox = tab == 'inbox' %}
+{{ include('v2/game/world/messages/_tabs.html.twig') }}
+<div data-slot="content" data-tab="{{ tab }}" data-title="{{ message.subject }}"
+    {%- if unreadMessages is not null %} data-unread-messages="{{ unreadMessages }}"{% endif %}>
+    <div class="message-read">
+        <div class="message-read-header">
+            <p><strong>{{ isInbox ? 'From' : 'To' }}:</strong> {{ isInbox ? message.fromPlayer.name : message.toPlayer.name }}</p>
+            <p><strong>Subject:</strong> {% if isInbox and message.adminMessage %}<span class="message-admin-tag">Admin</span> {% endif %}{{ message.subject }}</p>
+            <p><strong>Date:</strong> <time data-timestamp="{{ message.timestamp }}">{{ message.timestamp|date('M d, Y H:i') }}</time></p>
+        </div>
+        <div class="message-read-body">{{ message.message|nl2br }}</div>
+    </div>
+</div>
+<div data-slot="footer">
+    <button type="button" class="btn btn-secondary" data-action="tab" data-tab="{{ tab }}">Back</button>
+    {%- if isInbox %}
+        <button type="button" class="btn btn-primary" data-action="reply" data-player="{{ message.fromPlayer.name }}" data-subject="Re: {{ message.subject }}">Reply</button>
+    {%- endif %}
+    <button type="button" class="btn btn-danger" data-action="delete" data-id="{{ message.id }}" data-back="1">Delete</button>
+</div>

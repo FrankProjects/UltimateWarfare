@@ -24,7 +24,6 @@ final readonly class BomberAttackOperation extends Operation
                 . " The enemy always receives a report; your name is hidden on success.",
             enabled: true,
             difficulty: 0.5,
-            maxDistance: 4,
             researchClass: BomberAttackResearch::class,
             gameUnit: GameUnitEnum::BOMBER,
             researchMinLevel: 1,

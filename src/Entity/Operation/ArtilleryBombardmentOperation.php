@@ -23,7 +23,6 @@ final readonly class ArtilleryBombardmentOperation extends Operation
                 . " The enemy always receives a report.",
             enabled: true,
             difficulty: 0,
-            maxDistance: 2,
             researchClass: ArtilleryBombardmentResearch::class,
             gameUnit: GameUnitEnum::ARTILLERY,
             researchMinLevel: 1,

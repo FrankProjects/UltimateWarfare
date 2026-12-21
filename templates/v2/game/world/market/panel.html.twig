@@ -1,0 +1,18 @@
+{#
+ # The market panel of the world map (MarketController::panelApi()), loaded by market.js through panel.js.
+ # Buttons work through their data-action attribute.
+ #}
+<div data-slot="tabs">
+    {%- for id, label in tabs -%}
+        <div class="build-tab{{ id == tab ? ' active' }}" data-action="tab" data-tab="{{ id }}">{{ label }}</div>
+    {%- endfor -%}
+</div>
+<div data-slot="content" data-tab="{{ tab }}">
+    {%- if tab == 'place' -%}
+        {{ include('v2/game/world/market/_place.html.twig') }}
+    {%- elseif items is empty -%}
+        <div class="build-loading">No orders found</div>
+    {%- else -%}
+        {{ include('v2/game/world/market/_' ~ tab ~ '.html.twig') }}
+    {%- endif -%}
+</div>

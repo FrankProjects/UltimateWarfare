@@ -1,0 +1,39 @@
+{#
+ # Inbox or outbox page of the messages panel (MessageController::inboxApi()/outboxApi()), loaded by messages.js
+ #}
+{% set isInbox = tab == 'inbox' %}
+{{ include('v2/game/world/messages/_tabs.html.twig') }}
+<div data-slot="content" data-tab="{{ tab }}" data-page="{{ pagination.currentPage }}" data-title="{{ isInbox ? 'Inbox' : 'Outbox' }}">
+    {%- if messages is empty -%}
+        <div class="build-loading">No messages</div>
+    {%- else -%}
+        <table class="messages-table">
+            <tr class="messages-header">
+                <th>{{ isInbox ? 'From' : 'To' }}</th>
+                <th>Subject</th>
+                <th>Date</th>
+                <th class="messages-col-actions">Actions</th>
+            </tr>
+            {% for message in messages %}
+                {% set isNew = isInbox and message.status == constant('FrankProjects\\UltimateWarfare\\Entity\\Message::MESSAGE_STATUS_NEW') %}
+                <tr{{ isNew ? ' class="message-unread"' }}>
+                    <td class="messages-col-from">{{ isInbox ? message.fromPlayer.name : message.toPlayer.name }}</td>
+                    <td>
+                        <a href="#" class="message-subject-link" data-action="read" data-id="{{ message.id }}">
+                            {%- if isInbox and message.adminMessage %}<span class="message-admin-tag">Admin</span> {% endif -%}
+                            {{ message.subject }}
+                        </a>
+                    </td>
+                    <td class="messages-col-date"><time data-timestamp="{{ message.timestamp }}">{{ message.timestamp|date('M d, Y H:i') }}</time></td>
+                    <td class="messages-col-actions">
+                        <button class="uw-btn message-read-btn" data-action="read" data-id="{{ message.id }}">Read</button>
+                        <button class="uw-btn uw-btn-danger message-delete-btn" data-action="delete" data-id="{{ message.id }}">Delete</button>
+                    </td>
+                </tr>
+            {% endfor %}
+        </table>
+    {%- endif -%}
+</div>
+<div data-slot="footer">
+    {{ include('v2/game/world/_pagination.html.twig', {label: pagination.totalMessages ~ ' messages'}) }}
+</div>

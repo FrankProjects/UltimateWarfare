@@ -116,15 +116,15 @@
         const imageUrl = imgBase + '/map/' + region.image;
         const canReach = isNextToYourRegion(region);
 
-        document.getElementById('openSeaModalBody').innerHTML =
-            '<div class="region-info"><div class="region-image"><img src="' + imageUrl + '" alt="' + region.type + '"></div>' +
-            '<div class="region-details">' +
-            '<p><strong>Coordinates:</strong> ' + region.x + ', ' + region.y + '</p>' +
-            '<p><strong>Type:</strong> ' + region.type.replace(/_/g, ' ') + '</p>' +
-            '<p class="uw-actions">Open sea can\'t be bought. Send naval ships here and occupy it when they arrive; ' +
-            'it stays yours while you have units or Sea Mines on it.</p>' +
-            (canReach ? '' : '<p class="text-orange uw-hint-small">Your ships can only sail to open sea next to one of your regions.</p>') +
-            '</div></div>';
+        document.getElementById('openSeaModalBody').innerHTML = html`
+            <div class="region-info"><div class="region-image"><img src="${imageUrl}" alt="${region.type}"></div>
+            <div class="region-details">
+            <p><strong>Coordinates:</strong> ${region.x}, ${region.y}</p>
+            <p><strong>Type:</strong> ${region.type.replace(/_/g, ' ')}</p>
+            <p class="uw-actions">Open sea can't be bought. Send naval ships here and occupy it when they arrive;
+            it stays yours while you have units or Sea Mines on it.</p>
+            ${!canReach && html`<p class="text-orange uw-hint-small">Your ships can only sail to open sea next to one of your regions.</p>`}
+            </div></div>`;
         sendNavalShipsBtn.disabled = !canReach;
         bootstrap.Modal.getOrCreateInstance(openSeaModal).show();
     }
@@ -150,15 +150,15 @@
         const modalBody = document.getElementById('modalBody');
         const imageUrl = imgBase + '/map/' + region.image;
 
-        modalBody.innerHTML =
-            '<div class="region-info"><div class="region-image"><img src="' + imageUrl + '" alt="' + region.type + '"></div>' +
-            '<div class="region-details">' +
-            '<p><strong>Coordinates:</strong> ' + region.x + ', ' + region.y + '</p>' +
-            '<p><strong>Type:</strong> ' + region.type + '</p>' +
-            '<p class="buy-region-price"><strong>Price:</strong> $' + currentRegionPrice.toLocaleString('en-US') + '</p>' +
-            '<p class="uw-actions">Do you want to buy this region?</p>' +
-            '<p class="text-orange uw-hint-small">Note: The price increases with each region you own.</p>' +
-            '</div></div>';
+        modalBody.innerHTML = html`
+            <div class="region-info"><div class="region-image"><img src="${imageUrl}" alt="${region.type}"></div>
+            <div class="region-details">
+            <p><strong>Coordinates:</strong> ${region.x}, ${region.y}</p>
+            <p><strong>Type:</strong> ${region.type}</p>
+            <p class="buy-region-price"><strong>Price:</strong> $${currentRegionPrice.toLocaleString('en-US')}</p>
+            <p class="uw-actions">Do you want to buy this region?</p>
+            <p class="text-orange uw-hint-small">Note: The price increases with each region you own.</p>
+            </div></div>`;
         bootstrap.Modal.getOrCreateInstance(modal).show();
     }
 
@@ -210,13 +210,13 @@
         const enemyModalBody = document.getElementById('enemyModalBody');
         const imageUrl = imgBase + '/map/' + region.image;
 
-        enemyModalBody.innerHTML =
-            '<div class="region-info"><div class="region-image"><img src="' + imageUrl + '" alt="' + region.type + '"></div>' +
-            '<div class="region-details">' +
-            '<p><strong>Coordinates:</strong> ' + region.x + ', ' + region.y + '</p>' +
-            '<p><strong>Type:</strong> ' + region.type + '</p>' +
-            '<p><strong>Owner:</strong> <a href="#" id="enemyOwnerLink" class="uw-link text-enemy">' + region.ownerName + '</a></p>' +
-            '</div></div>';
+        enemyModalBody.innerHTML = html`
+            <div class="region-info"><div class="region-image"><img src="${imageUrl}" alt="${region.type}"></div>
+            <div class="region-details">
+            <p><strong>Coordinates:</strong> ${region.x}, ${region.y}</p>
+            <p><strong>Type:</strong> ${region.type}</p>
+            <p><strong>Owner:</strong> <a href="#" id="enemyOwnerLink" class="uw-link text-enemy">${region.ownerName}</a></p>
+            </div></div>`;
         bootstrap.Modal.getOrCreateInstance(enemyModal).show();
 
         document.getElementById('enemyOwnerLink').onclick = function (e) {
@@ -329,13 +329,13 @@
         const yourModalBody = document.getElementById('yourModalBody');
         const imageUrl = imgBase + '/map/' + region.image;
 
-        yourModalBody.innerHTML =
-            '<div class="region-info"><div class="region-image"><img src="' + imageUrl + '" alt="' + region.type + '"></div>' +
-            '<div class="region-details">' +
-            '<p><strong>Coordinates:</strong> ' + region.x + ', ' + region.y + '</p>' +
-            '<p><strong>Type:</strong> ' + region.type + '</p>' +
-            '<p><strong>Owner:</strong> <span class="text-own">You</span></p>' +
-            '</div></div>';
+        yourModalBody.innerHTML = html`
+            <div class="region-info"><div class="region-image"><img src="${imageUrl}" alt="${region.type}"></div>
+            <div class="region-details">
+            <p><strong>Coordinates:</strong> ${region.x}, ${region.y}</p>
+            <p><strong>Type:</strong> ${region.type}</p>
+            <p><strong>Owner:</strong> <span class="text-own">You</span></p>
+            </div></div>`;
         bootstrap.Modal.getOrCreateInstance(yourModal).show();
     }
 

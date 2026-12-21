@@ -18,7 +18,7 @@ use FrankProjects\UltimateWarfare\Service\PlayerSetupService;
 use FrankProjects\UltimateWarfare\Service\RadarService;
 use FrankProjects\UltimateWarfare\Service\WorldGeneratorService;
 use FrankProjects\UltimateWarfare\Util\HexGrid;
-use Symfony\Component\HttpFoundation\JsonResponse;
+use FrankProjects\UltimateWarfare\Util\NameValidator;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
@@ -76,37 +76,23 @@ final class WorldController extends BaseGameController
         return $this->redirectToRoute('Game/SelectWorld', [], 302);
     }
 
-    public function worldsApi(): JsonResponse
+    /**
+     * The worlds panel (templates/v2/game/world/worlds.html.twig): the user's players and the worlds they can join
+     */
+    public function worldsApi(string $tab): Response
     {
         $user = $this->getGameUser();
 
-        $myWorlds = [];
-        foreach ($user->getPlayers() as $player) {
-            $world = $player->getWorld();
-            $myWorlds[] = [
-                'playerId' => $player->getId(),
-                'playerName' => $player->getName(),
-                'worldName' => $world->getName(),
-            ];
-        }
-
         $joinableWorlds = [];
-        $worlds = $this->worldRepository->findByPublic(true);
-        foreach ($worlds as $world) {
+        foreach ($this->worldRepository->findByPublic(true) as $world) {
             if ($world->isJoinableForUser($user)) {
-                $joinableWorlds[] = [
-                    'worldId' => $world->getId(),
-                    'worldName' => $world->getName(),
-                    'description' => $world->getDescription(),
-                    'maxPlayers' => $world->getMaxPlayers(),
-                    'currentPlayers' => $world->getPlayers()->count(),
-                ];
+                $joinableWorlds[] = $world;
             }
         }
 
-        return new JsonResponse([
-            'success' => true,
-            'myWorlds' => $myWorlds,
+        return $this->render('v2/game/world/worlds.html.twig', [
+            'tab' => $tab === 'join' ? 'join' : 'mine',
+            'players' => $user->getPlayers(),
             'joinableWorlds' => $joinableWorlds,
         ]);
     }
@@ -133,6 +119,10 @@ final class WorldController extends BaseGameController
     public function selectName(int $worldId): Response
     {
         $world = $this->worldRepository->find($worldId);
+        if ($world === null || !$world->isJoinableForUser($this->getGameUser())) {
+            $this->addFlash('error', 'You can not join this world!');
+            return $this->redirectToRoute('Game/SelectWorld');
+        }
 
         return $this->render(
             'game/selectName.html.twig',
@@ -149,7 +139,7 @@ final class WorldController extends BaseGameController
         PlayerSetupService $playerSetupService,
         RequestStack $requestStack
     ): Response {
-        $name = (string) $request->request->get('name');
+        $name = trim((string) $request->request->get('name'));
 
         $user = $this->getGameUser();
         $world = $this->worldRepository->find($worldId);
@@ -162,6 +152,19 @@ final class WorldController extends BaseGameController
                 $this->addFlash('error', 'You are already playing in this world!');
                 return $this->redirectToRoute('Game/SelectName', ['worldId' => $worldId], 302);
             }
+        }
+
+        if (!$world->isJoinableForUser($user)) {
+            $this->addFlash('error', 'You can not join this world!');
+            return $this->redirectToRoute('Game/SelectWorld', [], 302);
+        }
+
+        if (!Player::isValidName($name)) {
+            $this->addFlash(
+                'error',
+                'Your name must be ' . NameValidator::describe(Player::NAME_MIN_LENGTH, Player::NAME_MAX_LENGTH)
+            );
+            return $this->redirectToRoute('Game/SelectName', ['worldId' => $worldId], 302);
         }
 
         if ($this->playerRepository->findByNameAndWorld($name, $world) !== null) {

@@ -1,0 +1,14 @@
+{# One row per resource with the player's amount, optionally the bank's, and an amount input #}
+{% for resource in ['cash', 'wood', 'steel', 'food'] %}
+    <tr>
+        <td class="text-center">{{ resource|capitalize }}</td>
+        <td class="text-center">{{ resource == 'cash' ? '$ ' }}{{ attribute(resources, resource)|number_format(0, '.', ',') }}</td>
+        {% if bank is defined %}
+            <td class="text-center">{{ resource == 'cash' ? '$ ' }}{{ attribute(bank, resource)|number_format(0, '.', ',') }}</td>
+        {% endif %}
+        <td class="text-center">
+            <input type="number" data-resource="{{ resource }}" min="0" value="0"
+                   class="form-control form-control-sm fed-bank-input" aria-label="{{ resource|capitalize }} amount">
+        </td>
+    </tr>
+{% endfor %}

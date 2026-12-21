@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace FrankProjects\UltimateWarfare\Service;
 
 use FrankProjects\UltimateWarfare\Entity\BattleSummary;
+use FrankProjects\UltimateWarfare\Entity\Enum\GameUnitCategory;
 use FrankProjects\UltimateWarfare\Entity\Fleet;
 use FrankProjects\UltimateWarfare\Entity\FleetUnit;
 use FrankProjects\UltimateWarfare\Entity\Player;
@@ -13,6 +14,7 @@ use FrankProjects\UltimateWarfare\Entity\WorldRegionStackableUnit;
 use FrankProjects\UltimateWarfare\Repository\BattleSummaryRepository;
 use FrankProjects\UltimateWarfare\Repository\EntityLockRepository;
 use FrankProjects\UltimateWarfare\Repository\GameUnitRegistry;
+use FrankProjects\UltimateWarfare\Service\BattleEngine\AircraftRetreat;
 use FrankProjects\UltimateWarfare\Service\BattleEngine\BattleLossCalculator;
 use FrankProjects\UltimateWarfare\Service\BattleEngine\BattlePhase;
 use FrankProjects\UltimateWarfare\Service\BattleEngine\BattleReinforcementService;
@@ -152,8 +154,35 @@ final class BattleEngine
                 ...$this->getReinforcementMoraleBattleLog($reinforcements, $now),
             ]
         );
+        $survivingRegionDefenders = array_filter(
+            $regionDefenderGameUnits,
+            fn (WorldRegionStackableUnit $stackableUnit): bool => in_array($stackableUnit, $defenderGameUnits, true)
+        );
+
+        // Surviving aircraft of a captured region retreat before the region changes owner
+        $aircraftRetreats = [];
+        if ($battleResults->hasWon()) {
+            $aircraftRetreats = $this->battleUpdaterService->findAircraftRetreats(
+                $targetWorldRegion,
+                $survivingRegionDefenders,
+                $now
+            );
+            $battleResults->addAftermathLog(
+                $this->getAircraftRetreatBattleLog($survivingRegionDefenders, $aircraftRetreats)
+            );
+        }
+        $retreatedGameUnits = array_merge(
+            [],
+            ...array_map(fn (AircraftRetreat $retreat): array => $retreat->getGameUnits(), $aircraftRetreats)
+        );
+
         $battleResults->setLostUnits(
-            $battleLossCalculator->calculate($attackerGameUnits, $defenderGameUnits, $battleResults->hasWon())
+            $battleLossCalculator->calculate(
+                $attackerGameUnits,
+                $defenderGameUnits,
+                $battleResults->hasWon(),
+                $retreatedGameUnits
+            )
         );
 
         // Before processing the results, as the surviving attackers take their morale into the region they join
@@ -164,10 +193,6 @@ final class BattleEngine
             $battleResults->hasWon()
         );
         if (!$battleResults->hasWon()) {
-            $survivingRegionDefenders = array_filter(
-                $regionDefenderGameUnits,
-                fn (WorldRegionStackableUnit $stackableUnit): bool => in_array($stackableUnit, $defenderGameUnits, true)
-            );
             $this->moraleUpdaterService->applyDefenderLoss(
                 $targetWorldRegion,
                 $regionDefenderStartCrew,
@@ -177,9 +202,67 @@ final class BattleEngine
         }
         $this->applyReinforcementMoraleLoss($reinforcements, $defenderGameUnits, $now);
 
-        $this->processResults($battleResults, $fleet, $attackerGameUnits, $defenderGameUnits, $reinforcements);
+        $this->processResults(
+            $battleResults,
+            $fleet,
+            $attackerGameUnits,
+            $defenderGameUnits,
+            $reinforcements,
+            $aircraftRetreats
+        );
 
         return $battleResults;
+    }
+
+    /**
+     * E.g. "Defending aircraft retreat to region 12, 7: 222 Fighters, 75 Bombers" and
+     * "Defending aircraft have nowhere to retreat within range and are lost: 4 Strategic Bombers"
+     *
+     * @param WorldRegionStackableUnit[] $survivingRegionDefenders
+     * @param AircraftRetreat[] $aircraftRetreats
+     *
+     * @return array<string>
+     */
+    private function getAircraftRetreatBattleLog(array $survivingRegionDefenders, array $aircraftRetreats): array
+    {
+        $battleLog = [];
+        $retreated = [];
+        foreach ($aircraftRetreats as $aircraftRetreat) {
+            $units = [];
+            foreach ($aircraftRetreat->getGameUnits() as $stackableUnit) {
+                $units[] = $this->getUnitsName($stackableUnit);
+                $retreated[] = $stackableUnit;
+            }
+
+            $regionName = $aircraftRetreat->getWorldRegion()->getRegionName();
+            $battleLog[] = "Defending aircraft retreat to region {$regionName}: " . implode(', ', $units);
+        }
+
+        $lost = [];
+        foreach ($survivingRegionDefenders as $stackableUnit) {
+            $gameUnit = $this->gameUnitRegistry->find($stackableUnit->getGameUnit());
+            if (
+                $gameUnit->getGameUnitCategory() === GameUnitCategory::AIR_UNITS
+                && $stackableUnit->getAmount() > 0
+                && !in_array($stackableUnit, $retreated, true)
+            ) {
+                $lost[] = $this->getUnitsName($stackableUnit);
+            }
+        }
+        if ($lost !== []) {
+            $battleLog[] = 'Defending aircraft have nowhere to retreat within range and are lost: '
+                . implode(', ', $lost);
+        }
+
+        return $battleLog;
+    }
+
+    private function getUnitsName(WorldRegionStackableUnit $stackableUnit): string
+    {
+        $gameUnit = $this->gameUnitRegistry->find($stackableUnit->getGameUnit());
+        $amount = $stackableUnit->getAmount();
+
+        return $amount . ' ' . ($amount === 1 ? $gameUnit->getName() : $gameUnit->getNameMulti());
     }
 
     /**
@@ -365,13 +448,15 @@ final class BattleEngine
      * @param array<FleetUnit> $attackerGameUnits
      * @param array<WorldRegionStackableUnit|WorldRegionLeveledUnit> $defenderGameUnits Including reinforcements
      * @param Reinforcement[] $reinforcements
+     * @param AircraftRetreat[] $aircraftRetreats
      */
     private function processResults(
         BattleResult $battleResults,
         Fleet $fleet,
         array $attackerGameUnits,
         array $defenderGameUnits,
-        array $reinforcements
+        array $reinforcements,
+        array $aircraftRetreats
     ): void {
         $defendingPlayer = $fleet->getTargetWorldRegion()->getPlayer();
         if ($defendingPlayer === null) {
@@ -391,7 +476,7 @@ final class BattleEngine
         $this->battleSummaryRepository->save($battleSummary);
 
         if ($battleResults->hasWon()) {
-            $this->battleUpdaterService->updateBattleWon($fleet, $attackerGameUnits);
+            $this->battleUpdaterService->updateBattleWon($fleet, $attackerGameUnits, $aircraftRetreats);
             $this->battleReportCreator->createBattleWonReports($fleet, $battleSummary);
         } else {
             // Reinforcements only fought here; they must not be saved into the target region

@@ -45,9 +45,9 @@
             sourceRegion.x + ', ' + sourceRegion.y;
 
         document.getElementById('sendUnitsInfo').innerHTML = fixedTarget
-            ? '<strong>Select ships to send from</strong> region ' + sourceRegion.x + ', ' + sourceRegion.y +
-                ' <strong>to open sea</strong> ' + fixedTarget.x + ', ' + fixedTarget.y
-            : '<strong>Select units to move from</strong> region ' + sourceRegion.x + ', ' + sourceRegion.y;
+            ? html`<strong>Select ships to send from</strong> region ${sourceRegion.x}, ${sourceRegion.y}
+                <strong>to open sea</strong> ${fixedTarget.x}, ${fixedTarget.y}`
+            : html`<strong>Select units to move from</strong> region ${sourceRegion.x}, ${sourceRegion.y}`;
         confirmSendUnitsBtn.innerHTML = fixedTarget ? '&#9875; Send Ships' : '&#128640; Select Target';
 
         const container = document.getElementById('sendUnitsContainer');
@@ -59,14 +59,14 @@
             const result = await response.json();
 
             if (!result.success) {
-                container.innerHTML = '<div class="build-loading text-negative">' + result.message + '</div>';
+                container.innerHTML = html`<div class="build-loading text-negative">${result.message}</div>`;
                 return;
             }
 
             // Only ships can sail to open sea
             const units = fixedTarget ? result.units.filter(function (unit) { return unit.isNaval; }) : result.units;
             if (units.length === 0) {
-                container.innerHTML = '<div class="build-loading">No ' + (fixedTarget ? 'naval' : 'movable') + ' units in this region.</div>';
+                container.innerHTML = html`<div class="build-loading">No ${fixedTarget ? 'naval' : 'movable'} units in this region.</div>`;
                 confirmSendUnitsBtn.style.display = 'none';
                 return;
             }
@@ -90,18 +90,18 @@
         units.forEach(function (unit) {
             const card = document.createElement('div');
             card.className = 'build-unit-card';
-            card.innerHTML =
-                '<div class="build-unit-header">' +
-                    '<img src="' + imgBase + '/' + unit.imageDir + unit.image + '" alt="' + unit.name + '" class="build-unit-image">' +
-                    '<div>' +
-                        '<div class="build-unit-name">' + unit.name + '</div>' +
-                        '<div class="build-unit-owned">Available: <strong>' + unit.amount + '</strong></div>' +
-                        '<div class="unit-card-category">' + unit.category + '</div>' +
-                    '</div>' +
-                '</div>' +
-                '<div class="build-unit-input">' +
-                    '<input type="number" min="0" max="' + unit.amount + '" value="0" data-unit-id="' + unit.gameUnitId + '" class="form-control form-control-sm send-quantity-input" placeholder="0 / ' + unit.amount + '">' +
-                '</div>';
+            card.innerHTML = html`
+                <div class="build-unit-header">
+                    <img src="${imgBase}/${unit.imageDir}${unit.image}" alt="${unit.name}" class="build-unit-image">
+                    <div>
+                        <div class="build-unit-name">${unit.name}</div>
+                        <div class="build-unit-owned">Available: <strong>${unit.amount}</strong></div>
+                        <div class="unit-card-category">${unit.category}</div>
+                    </div>
+                </div>
+                <div class="build-unit-input">
+                    <input type="number" min="0" max="${unit.amount}" value="0" data-unit-id="${unit.gameUnitId}" class="form-control form-control-sm send-quantity-input" placeholder="0 / ${unit.amount}">
+                </div>`;
             container.appendChild(card);
         });
 

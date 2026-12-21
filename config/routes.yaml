@@ -262,9 +262,13 @@ Game/Api/Profile/Surrender:
     methods: [POST]
 
 Game/Api/Worlds:
-    path:      /game/api/worlds
+    path:      /game/api/worlds/{tab}
     controller: FrankProjects\UltimateWarfare\Controller\Game\WorldController::worldsApi
     methods: [GET]
+    defaults:
+        tab: ''
+    requirements:
+        tab: '[a-z]*'
 
 Game/Account/Delete:
     path:      /game/account/delete
@@ -288,27 +292,21 @@ Game/Api/Construction/Cancel:
     requirements:
         constructionId: '\d+'
 
-Game/Api/Federation/Status:
-    path:      /game/api/federation/status
-    controller: FrankProjects\UltimateWarfare\Controller\Game\FederationController::statusApi
+Game/Api/Federation/Panel:
+    path:      /game/api/federation/panel/{tab}
+    controller: FrankProjects\UltimateWarfare\Controller\Game\FederationController::panelApi
     methods: [GET]
+    defaults:
+        tab: ''
+    requirements:
+        tab: '[a-z]*'
 
-Game/Api/Federation/List:
-    path:      /game/api/federation/list
-    controller: FrankProjects\UltimateWarfare\Controller\Game\FederationController::listApi
-    methods: [GET]
-
-Game/Api/Federation/Show:
-    path:      /game/api/federation/show/{federationId}
-    controller: FrankProjects\UltimateWarfare\Controller\Game\FederationController::showApi
+Game/Api/Federation/Panel/Show:
+    path:      /game/api/federation/panel/federation/{federationId}
+    controller: FrankProjects\UltimateWarfare\Controller\Game\FederationController::panelShowApi
     methods: [GET]
     requirements:
         federationId: '\d+'
-
-Game/Api/Federation/News:
-    path:      /game/api/federation/news
-    controller: FrankProjects\UltimateWarfare\Controller\Game\FederationController::newsApi
-    methods: [GET]
 
 Game/Api/Federation/Create:
     path:      /game/api/federation/create
@@ -351,11 +349,6 @@ Game/Api/Federation/ChangeRole:
     path:      /game/api/federation/change-role
     controller: FrankProjects\UltimateWarfare\Controller\Game\FederationController::changeRoleApi
     methods: [POST]
-
-Game/Api/Federation/Applications:
-    path:      /game/api/federation/applications
-    controller: FrankProjects\UltimateWarfare\Controller\Game\FederationApplicationController::applicationsApi
-    methods: [GET]
 
 Game/Api/Federation/Application/Accept:
     path:      /game/api/federation/application/accept/{federationApplicationId}
@@ -431,20 +424,14 @@ Game/Api/Statistics:
     controller: FrankProjects\UltimateWarfare\Controller\Game\StatisticsController::statisticsApi
     methods: [GET]
 
-Game/Api/Market/BuyList:
-    path:      /game/api/market/buy-list
-    controller: FrankProjects\UltimateWarfare\Controller\Game\MarketController::marketBuyListApi
+Game/Api/Market/Panel:
+    path:      /game/api/market/panel/{tab}
+    controller: FrankProjects\UltimateWarfare\Controller\Game\MarketController::panelApi
     methods: [GET]
-
-Game/Api/Market/SellList:
-    path:      /game/api/market/sell-list
-    controller: FrankProjects\UltimateWarfare\Controller\Game\MarketController::marketSellListApi
-    methods: [GET]
-
-Game/Api/Market/MyOrders:
-    path:      /game/api/market/my-orders
-    controller: FrankProjects\UltimateWarfare\Controller\Game\MarketController::marketMyOrdersApi
-    methods: [GET]
+    defaults:
+        tab: ''
+    requirements:
+        tab: '[a-z]*'
 
 Game/Api/Market/Action:
     path:      /game/api/market/{action}/{marketItemId}

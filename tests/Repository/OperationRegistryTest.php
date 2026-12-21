@@ -6,9 +6,12 @@ namespace FrankProjects\UltimateWarfare\Tests\Repository;
 
 use Doctrine\Common\Collections\ArrayCollection;
 use FrankProjects\UltimateWarfare\Entity\Operation\AdvancedSpyOperation;
+use FrankProjects\UltimateWarfare\Entity\Operation\BomberAttackOperation;
+use FrankProjects\UltimateWarfare\Entity\Operation\StrategicBomberAttackOperation;
 use FrankProjects\UltimateWarfare\Entity\Operation\SpyOperation;
 use FrankProjects\UltimateWarfare\Entity\Player;
 use FrankProjects\UltimateWarfare\Entity\ResearchPlayer;
+use FrankProjects\UltimateWarfare\Repository\GameUnitRegistry;
 use FrankProjects\UltimateWarfare\Repository\OperationRegistry;
 use PHPUnit\Framework\TestCase;
 
@@ -19,7 +22,7 @@ class OperationRegistryTest extends TestCase
     #[\Override]
     protected function setUp(): void
     {
-        $this->registry = new OperationRegistry();
+        $this->registry = new OperationRegistry(new GameUnitRegistry());
     }
 
     public function testFindReturnsOperationBySlug(): void
@@ -27,6 +30,25 @@ class OperationRegistryTest extends TestCase
         $operation = $this->registry->find('spy');
         self::assertNotNull($operation);
         self::assertInstanceOf(SpyOperation::class, $operation);
+    }
+
+    public function testEveryOperationHasARange(): void
+    {
+        foreach ($this->registry->findAll() as $operation) {
+            self::assertGreaterThan(0, $this->registry->getMaxDistance($operation), $operation->getSlug());
+        }
+    }
+
+    public function testOperationsOfAUnitReachAsFarAsTheUnitsMaxTravelDistance(): void
+    {
+        self::assertSame(2, $this->registry->getMaxDistance(new BomberAttackOperation()));
+        self::assertSame(5, $this->registry->getMaxDistance(new StrategicBomberAttackOperation()));
+    }
+
+    public function testOperationsWithoutAUnitHaveTheirOwnRange(): void
+    {
+        self::assertSame(2, $this->registry->getMaxDistance(new SpyOperation()));
+        self::assertSame(3, $this->registry->getMaxDistance(new AdvancedSpyOperation()));
     }
 
     public function testFindReturnsNullForUnknownSlug(): void

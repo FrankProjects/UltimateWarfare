@@ -43,7 +43,8 @@
                     <dl class="guide-operation-stats">
                         <div><dt>Difficulty</dt><dd>{{ _self.difficulty_cell(operation.difficulty) }}</dd></div>
                         <div><dt>Cost</dt><dd>{{ _self.cost_cell(operation) }}</dd></div>
-                        <div><dt>Range</dt><dd>{{ operation.maxDistance }} region{{ operation.maxDistance == 1 ? '' : 's' }}</dd></div>
+                        {% set maxDistance = maxDistances[operation.slug] %}
+                        <div><dt>Range</dt><dd>{{ maxDistance }} region{{ maxDistance == 1 ? '' : 's' }}</dd></div>
                         <div><dt>Research</dt>
                             <dd>{{ operation.researchName }}{% if operation.researchMinLevel > 1 %} (lvl {{ operation.researchMinLevel }}+){% endif %}</dd>
                         </div>

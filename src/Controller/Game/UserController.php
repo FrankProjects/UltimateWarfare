@@ -21,6 +21,13 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 final class UserController extends BaseGameController
 {
+    private const array PROFILE_TABS = [
+        'info' => 'Account Info',
+        'password' => 'Password',
+        'data' => 'Your Data',
+        'surrender' => 'Surrender',
+    ];
+
     private UserRepository $userRepository;
     private UnbanRequestRepository $unbanRequestRepository;
     private UserActionService $userActionService;
@@ -121,24 +128,23 @@ final class UserController extends BaseGameController
         );
     }
 
-    public function profileApi(): JsonResponse
+    /**
+     * The profile panel (templates/v2/game/world/profile/): ?tab=info|password|data|surrender
+     */
+    public function profileApi(Request $request): Response
     {
         $user = $this->getGameUser();
         $player = $this->getPlayer();
-        $isFederationGeneral = $player->getFederation() !== null
-            && $player->getFederationHierarchy() === Player::FEDERATION_HIERARCHY_GENERAL;
+        $tab = $request->query->getString('tab', 'info');
 
-        return new JsonResponse([
-            'success' => true,
-            'data' => [
-                'username' => $user->getUsername(),
-                'email' => $user->getEmail(),
-                'signedUpAt' => $user->getSignedUpAt()->format('Y-m-d H:i:s'),
-                'accountType' => $this->getAccountType(),
-                'banned' => $user->isBanned(),
-                'canSurrender' => $player->canSurrender(),
-                'isFederationGeneral' => $isFederationGeneral,
-            ]
+        return $this->render('v2/game/world/profile/panel.html.twig', [
+            'tabs' => self::PROFILE_TABS,
+            'tab' => array_key_exists($tab, self::PROFILE_TABS) ? $tab : 'info',
+            'user' => $user,
+            'accountType' => $this->getAccountType(),
+            'canSurrender' => $player->canSurrender(),
+            'isFederationGeneral' => $player->getFederation() !== null
+                && $player->getFederationHierarchy() === Player::FEDERATION_HIERARCHY_GENERAL,
         ]);
     }
 
@@ -173,18 +179,18 @@ final class UserController extends BaseGameController
             $password = $data['password'] ?? '';
 
             if ($password === '') {
-                return new JsonResponse(['success' => false, 'message' => 'Password is required.']);
+                return new JsonResponse(['success' => false, 'message' => 'Password is required.'], 400);
             }
 
             if (!$passwordHasher->isPasswordValid($user, $password)) {
-                return new JsonResponse(['success' => false, 'message' => 'Wrong password!']);
+                return new JsonResponse(['success' => false, 'message' => 'Wrong password!'], 400);
             }
 
             if (!$player->canSurrender()) {
                 return new JsonResponse([
                     'success' => false,
                     'message' => 'You cannot surrender for the first 48 hours!',
-                ]);
+                ], 400);
             }
 
             if (
@@ -195,7 +201,7 @@ final class UserController extends BaseGameController
                     'success' => false,
                     'message' => 'You cannot surrender while you are a Federation General. '
                         . 'Please hand over or disband your Federation first.',
-                ]);
+                ], 400);
             }
 
             $playerRepository->remove($player);
@@ -206,7 +212,7 @@ final class UserController extends BaseGameController
                 'redirect' => '/game/world/select',
             ]);
         } catch (\Throwable $e) {
-            return new JsonResponse(['success' => false, 'message' => 'An error occurred.']);
+            return new JsonResponse(['success' => false, 'message' => 'An error occurred.'], 400);
         }
     }
 
@@ -224,22 +230,22 @@ final class UserController extends BaseGameController
             $newPasswordRepeat = $data['newPasswordRepeat'] ?? '';
 
             if ($oldPassword === '' || $newPassword === '') {
-                return new JsonResponse(['success' => false, 'message' => 'All fields are required.']);
+                return new JsonResponse(['success' => false, 'message' => 'All fields are required.'], 400);
             }
 
             if (strlen($newPassword) < 8) {
                 return new JsonResponse([
                     'success' => false,
                     'message' => 'New password must be at least 8 characters.',
-                ]);
+                ], 400);
             }
 
             if ($newPassword !== $newPasswordRepeat) {
-                return new JsonResponse(['success' => false, 'message' => 'New passwords do not match.']);
+                return new JsonResponse(['success' => false, 'message' => 'New passwords do not match.'], 400);
             }
 
             if (!$passwordHasher->isPasswordValid($user, $oldPassword)) {
-                return new JsonResponse(['success' => false, 'message' => 'Old password is invalid.']);
+                return new JsonResponse(['success' => false, 'message' => 'Old password is invalid.'], 400);
             }
 
             $newEncodedPassword = $passwordHasher->hashPassword($user, $newPassword);
@@ -248,7 +254,7 @@ final class UserController extends BaseGameController
 
             return new JsonResponse(['success' => true, 'message' => 'Password changed successfully!']);
         } catch (\Throwable $e) {
-            return new JsonResponse(['success' => false, 'message' => 'An error occurred.']);
+            return new JsonResponse(['success' => false, 'message' => 'An error occurred.'], 400);
         }
     }
 

@@ -22,10 +22,10 @@ abstract readonly class Operation
         private string $description,
         private bool $enabled,
         private float $difficulty,
-        private int $maxDistance,
         private string $researchClass,
         private ?GameUnitEnum $gameUnit,
         private int $researchMinLevel = 1,
+        private ?int $maxDistance = null,
     ) {
     }
 
@@ -63,7 +63,11 @@ abstract readonly class Operation
         return $this->difficulty;
     }
 
-    public function getMaxDistance(): int
+    /**
+     * The range of an operation without a unit; operations of a unit reach as far as the unit's max travel
+     * distance (see OperationRegistry::getMaxDistance())
+     */
+    public function getMaxDistance(): ?int
     {
         return $this->maxDistance;
     }

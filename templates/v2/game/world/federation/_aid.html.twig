@@ -1,0 +1,27 @@
+{# The player is a member too, so there are other members when there is more than one #}
+{% if federation.players|length <= 1 %}
+    <div class="build-loading">There are no other members to send aid to</div>
+{% else %}
+    <div class="fed-aid-recipient">
+        <label for="fedAidPlayer" class="uw-label">Send to</label>
+        <select id="fedAidPlayer" class="form-select form-select-sm">
+            {% for member in federation.players|filter(member => member.id != player.id) %}
+                <option value="{{ member.id }}">{{ member.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <table class="uw-table fed-bank-table">
+        <tr class="uw-table-head">
+            <th class="text-center">Resource</th>
+            <th class="text-center">You</th>
+            <th class="text-center">Amount</th>
+        </tr>
+        {{ include('v2/game/world/federation/_resource_rows.html.twig', {resources: resources}) }}
+        <tr>
+            <td colspan="3" class="text-center fed-bank-submit-cell">
+                <button class="uw-btn fed-bank-submit" data-action="send-aid">Send Aid</button>
+            </td>
+        </tr>
+    </table>
+{% endif %}

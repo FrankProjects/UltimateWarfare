@@ -1,0 +1,23 @@
+{# Captain and up may withdraw, like FederationBankActionService::withdraw() #}
+{% set canWithdraw = player.federationHierarchy >= constant('FrankProjects\\UltimateWarfare\\Entity\\Player::FEDERATION_HIERARCHY_CAPTAIN') %}
+<div class="fed-bank-tabs">
+    <button class="uw-btn" data-action="bank-mode" data-mode="deposit">Deposit</button>
+    {% if canWithdraw %}
+        <button class="uw-btn" data-action="bank-mode" data-mode="withdraw">Withdraw</button>
+    {% endif %}
+</div>
+
+<table class="uw-table fed-bank-table">
+    <tr class="uw-table-head">
+        <th class="text-center">Resource</th>
+        <th class="text-center">You</th>
+        <th class="text-center">Bank</th>
+        <th class="text-center">Amount</th>
+    </tr>
+    {{ include('v2/game/world/federation/_resource_rows.html.twig', {resources: resources, bank: federation.resources}) }}
+    <tr>
+        <td colspan="4" class="text-center fed-bank-submit-cell">
+            <button class="uw-btn fed-bank-submit" data-action="bank-submit">Deposit</button>
+        </td>
+    </tr>
+</table>

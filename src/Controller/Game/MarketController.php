@@ -9,10 +9,13 @@ use FrankProjects\UltimateWarfare\Repository\MarketItemRepository;
 use FrankProjects\UltimateWarfare\Service\Action\MarketActionService;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
 final class MarketController extends BaseGameController
 {
+    private const array TABS = ['buy' => 'Buy', 'sell' => 'Sell', 'orders' => 'My Orders', 'place' => 'Place Order'];
+
     private MarketItemRepository $marketItemRepository;
     private MarketActionService $marketActionService;
 
@@ -24,79 +27,30 @@ final class MarketController extends BaseGameController
         $this->marketActionService = $marketActionService;
     }
 
-    public function marketBuyListApi(): JsonResponse
+    /**
+     * The market panel (templates/v2/game/world/market/): the Buy tab lists sell orders, the Sell tab buy orders
+     */
+    public function panelApi(string $tab): Response
     {
         $player = $this->getPlayer();
         if (!$player->getWorld()->getMarket()) {
-            return new JsonResponse(['success' => false, 'message' => 'Market not enabled']);
+            return new JsonResponse(['success' => false, 'message' => 'Market not enabled'], 400);
         }
 
-        $marketItems = $this->marketItemRepository->findByWorldMarketItemType(
-            $player->getWorld(),
-            MarketItem::TYPE_SELL
-        );
+        $tab = array_key_exists($tab, self::TABS) ? $tab : 'buy';
+        $items = match ($tab) {
+            'buy' => $this->marketItemRepository->findByWorldMarketItemType($player->getWorld(), MarketItem::TYPE_SELL),
+            'sell' => $this->marketItemRepository->findByWorldMarketItemType($player->getWorld(), MarketItem::TYPE_BUY),
+            'orders' => $player->getMarketItems(),
+            default => [],
+        };
 
-        $items = [];
-        foreach ($marketItems as $item) {
-            $items[] = [
-                'id' => $item->getId(),
-                'resource' => $item->getGameResource(),
-                'amount' => $item->getAmount(),
-                'price' => $item->getPrice(),
-                'playerName' => $item->getPlayer()->getName(),
-                'isOwn' => $item->getPlayer()->getId() === $player->getId(),
-            ];
-        }
-
-        return new JsonResponse(['success' => true, 'items' => $items]);
-    }
-
-    public function marketSellListApi(): JsonResponse
-    {
-        $player = $this->getPlayer();
-        if (!$player->getWorld()->getMarket()) {
-            return new JsonResponse(['success' => false, 'message' => 'Market not enabled']);
-        }
-
-        $marketItems = $this->marketItemRepository->findByWorldMarketItemType(
-            $player->getWorld(),
-            MarketItem::TYPE_BUY
-        );
-
-        $items = [];
-        foreach ($marketItems as $item) {
-            $items[] = [
-                'id' => $item->getId(),
-                'resource' => $item->getGameResource(),
-                'amount' => $item->getAmount(),
-                'price' => $item->getPrice(),
-                'playerName' => $item->getPlayer()->getName(),
-                'isOwn' => $item->getPlayer()->getId() === $player->getId(),
-            ];
-        }
-
-        return new JsonResponse(['success' => true, 'items' => $items]);
-    }
-
-    public function marketMyOrdersApi(): JsonResponse
-    {
-        $player = $this->getPlayer();
-        if (!$player->getWorld()->getMarket()) {
-            return new JsonResponse(['success' => false, 'message' => 'Market not enabled']);
-        }
-
-        $items = [];
-        foreach ($player->getMarketItems() as $item) {
-            $items[] = [
-                'id' => $item->getId(),
-                'resource' => $item->getGameResource(),
-                'amount' => $item->getAmount(),
-                'price' => $item->getPrice(),
-                'type' => $item->getType(),
-            ];
-        }
-
-        return new JsonResponse(['success' => true, 'items' => $items]);
+        return $this->render('v2/game/world/market/panel.html.twig', [
+            'player' => $player,
+            'tabs' => self::TABS,
+            'tab' => $tab,
+            'items' => $items,
+        ]);
     }
 
     public function marketActionApi(string $action, int $marketItemId): JsonResponse
@@ -111,7 +65,7 @@ final class MarketController extends BaseGameController
 
             return new JsonResponse(['success' => true, 'message' => 'Order processed successfully']);
         } catch (Throwable $e) {
-            return new JsonResponse(['success' => false, 'message' => $e->getMessage()]);
+            return new JsonResponse(['success' => false, 'message' => $e->getMessage()], 400);
         }
     }
 
@@ -131,7 +85,7 @@ final class MarketController extends BaseGameController
 
             return new JsonResponse(['success' => true, 'message' => 'Order created successfully']);
         } catch (Throwable $e) {
-            return new JsonResponse(['success' => false, 'message' => $e->getMessage()]);
+            return new JsonResponse(['success' => false, 'message' => $e->getMessage()], 400);
         }
     }
 }

@@ -11,6 +11,7 @@ use FrankProjects\UltimateWarfare\Repository\GameUnitRegistry;
 use FrankProjects\UltimateWarfare\Service\Action\RegionActionService;
 use FrankProjects\UltimateWarfare\Service\BattleEngine;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
 final class BattleController extends BaseGameController
@@ -74,12 +75,21 @@ final class BattleController extends BaseGameController
                 }
             }
 
+            $message = $hasWon ? 'Victory! You won the battle!' : 'Defeat! You lost the battle.';
+
             return new JsonResponse([
                 'success' => true,
                 'hasWon' => $hasWon,
-                'battleLog' => $battleResults->getBattleLog(),
-                'lostUnits' => $this->formatLostUnits($battleResults->getLostUnits()),
-                'message' => $hasWon ? 'Victory! You won the battle!' : 'Defeat! You lost the battle.',
+                'message' => $message,
+                // Rendered by Twig, which escapes every value; fleet-manager.js shows it in the battle report modal
+                'reportHtml' => $this->renderView('v2/game/world/battle/_report.html.twig', [
+                    'hasWon' => $hasWon,
+                    'summary' => $message,
+                    'attackerWon' => $hasWon,
+                    'lostUnits' => $this->formatLostUnits($battleResults->getLostUnits()),
+                    'battleLog' => $battleResults->getBattleLog(),
+                    'fullLog' => false,
+                ]),
                 'regionId' => $targetRegion->getId(),
                 'regionUnits' => $regionUnits,
                 'newlyVisibleEnemyUnits' => $newlyVisibleEnemyUnits,
@@ -100,7 +110,10 @@ final class BattleController extends BaseGameController
         }
     }
 
-    public function battleSummaryApi(int $battleSummaryId): JsonResponse
+    /**
+     * The battle summary of a report (templates/v2/game/world/battle/), for the attacker and the defender only
+     */
+    public function battleSummaryApi(int $battleSummaryId): Response
     {
         $player = $this->getPlayer();
         $battleSummary = $this->battleSummaryRepository->find($battleSummaryId);
@@ -118,18 +131,11 @@ final class BattleController extends BaseGameController
 
         $isAttacker = $battleSummary->getAttacker()->getId() === $player->getId();
 
-        return new JsonResponse([
-            'success' => true,
-            'battleSummary' => [
-                'id' => $battleSummary->getId(),
-                'attacker' => $battleSummary->getAttacker()->getName(),
-                'defender' => $battleSummary->getDefender()->getName(),
-                'attackerWon' => $battleSummary->hasAttackerWon(),
-                'hasWon' => $isAttacker === $battleSummary->hasAttackerWon(),
-                'date' => date('M d, Y H:i', $battleSummary->getTimestamp()),
-                'battleLog' => $battleSummary->getBattleLogLines(),
-                'lostUnits' => $this->formatLostUnits($battleSummary->getLostUnits()),
-            ],
+        return $this->render('v2/game/world/battle/summary.html.twig', [
+            'battleSummary' => $battleSummary,
+            'attackerWon' => $battleSummary->hasAttackerWon(),
+            'hasWon' => $isAttacker === $battleSummary->hasAttackerWon(),
+            'lostUnits' => $this->formatLostUnits($battleSummary->getLostUnits()),
         ]);
     }
 

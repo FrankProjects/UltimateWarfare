@@ -22,7 +22,7 @@ final readonly class AdvancedSpyOperation extends Operation
                 . " Cost scales with how many regions the target controls. On failure, the enemy is alerted.",
             enabled: true,
             difficulty: 0.3,
-            maxDistance: 6,
+            maxDistance: 3,
             researchClass: SpyTechnologyResearch::class,
             gameUnit: null,
             researchMinLevel: 2,

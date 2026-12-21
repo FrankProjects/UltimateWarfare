@@ -11,11 +11,13 @@ use FrankProjects\UltimateWarfare\Repository\BombardmentCooldownRepository;
 use FrankProjects\UltimateWarfare\Repository\ConstructionRepository;
 use FrankProjects\UltimateWarfare\Repository\EntityLockRepository;
 use FrankProjects\UltimateWarfare\Repository\GameUnitRegistry;
+use FrankProjects\UltimateWarfare\Repository\OperationRegistry;
 use FrankProjects\UltimateWarfare\Repository\PlayerRepository;
 use FrankProjects\UltimateWarfare\Repository\WorldRegionRepository;
 use FrankProjects\UltimateWarfare\Repository\WorldRegionLeveledUnitRepository;
 use FrankProjects\UltimateWarfare\Repository\WorldRegionStackableUnitRepository;
 use FrankProjects\UltimateWarfare\Service\OperationEngine\OperationProcessor;
+use FrankProjects\UltimateWarfare\Util\HexGrid;
 use FrankProjects\UltimateWarfare\Util\ReportCreator;
 use RuntimeException;
 
@@ -35,6 +37,7 @@ final class OperationService
     private GameUnitRegistry $gameUnitRegistry;
     private PlayerStateUpdaterService $playerStateUpdaterService;
     private EntityLockRepository $entityLockRepository;
+    private OperationRegistry $operationRegistry;
 
     public function __construct(
         ReportCreator $reportCreator,
@@ -48,8 +51,10 @@ final class OperationService
         BombardmentCooldownRepository $bombardmentCooldownRepository,
         GameUnitRegistry $gameUnitRegistry,
         PlayerStateUpdaterService $playerStateUpdaterService,
-        EntityLockRepository $entityLockRepository
+        EntityLockRepository $entityLockRepository,
+        OperationRegistry $operationRegistry
     ) {
+        $this->operationRegistry = $operationRegistry;
         $this->reportCreator = $reportCreator;
         $this->netWorthUpdaterService = $netWorthUpdaterService;
         $this->incomeUpdaterService = $incomeUpdaterService;
@@ -153,6 +158,11 @@ final class OperationService
 
         if ($region->getPlayer()->getId() === $playerRegion->getPlayer()->getId()) {
             throw new RuntimeException("You can not attack yourself");
+        }
+
+        $distance = HexGrid::distance($playerRegion->getX(), $playerRegion->getY(), $region->getX(), $region->getY());
+        if ($distance > $this->operationRegistry->getMaxDistance($operation)) {
+            throw new RuntimeException("Target region is out of range for this operation");
         }
 
         if ($playerRegion->getPlayer()->getResources()->getCash() < $operation->calculateCost($region, $amount)) {

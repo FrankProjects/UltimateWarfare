@@ -1,0 +1,13 @@
+{% set nameMinLength = constant('FrankProjects\\UltimateWarfare\\Entity\\Federation::NAME_MIN_LENGTH') %}
+{% set nameMaxLength = constant('FrankProjects\\UltimateWarfare\\Entity\\Federation::NAME_MAX_LENGTH') %}
+<div class="uw-form">
+    <h3 class="uw-form-title">Create Federation</h3>
+    <div class="uw-field">
+        <label class="uw-label" for="fedCreateName">Federation name:</label>
+        <input type="text" id="fedCreateName" class="form-control" required
+               minlength="{{ nameMinLength }}" maxlength="{{ nameMaxLength }}" pattern="{{ name_pattern() }}"
+               aria-describedby="fedCreateNameHelp">
+        <div id="fedCreateNameHelp" class="form-text text-muted-uw">{{ name_rule(nameMinLength, nameMaxLength) }}</div>
+    </div>
+    <button class="uw-btn uw-btn-block" data-action="create">Create Federation</button>
+</div>

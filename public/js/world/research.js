@@ -192,47 +192,35 @@
         const containerWidth = Math.max(geom.totalWidth, 600);
         const containerHeight = geom.totalHeight;
 
-        let html = '<div class="research-tree-inner" style="width: ' + containerWidth + 'px; height: ' + containerHeight + 'px;">';
-
-        // 1) Foundation tier band (full width, gold-tinted) with header + centered node.
-        html += '<div class="research-foundation-band" style="top: 0; height: ' + geom.foundationHeight + 'px; width: ' + containerWidth + 'px;">';
-        html += '<div class="research-tier-header research-tier-header-foundation">';
-        html += '<span class="research-tier-label">' + escapeHtml(FOUNDATION_TIER.label) + '</span>';
-        html += '<span class="research-tier-gate">' + escapeHtml(FOUNDATION_TIER.gateLabel) + '</span>';
-        html += '</div>';
-        html += '</div>';
+        const tierHeader = function (tier, extraClass) {
+            return html`<div class="research-tier-header${extraClass}">
+                <span class="research-tier-label">${tier.label}</span>
+                <span class="research-tier-gate">${tier.gateLabel}</span>
+            </div>`;
+        };
 
         // 2) Vertical category swim-lanes spanning the grid below the foundation.
         const gridContentHeight = geom.totalHeight - geom.foundationHeight;
-        for (const catKey in CATEGORIES) {
+        const lanes = Object.keys(CATEGORIES).map(function (catKey) {
             const cat = CATEGORIES[catKey];
-            const x = geom.laneX[catKey];
-            const w = geom.laneWidths[catKey];
-            html += '<div class="research-lane" data-category="' + catKey + '" ';
-            html += 'style="left: ' + x + 'px; top: ' + geom.foundationHeight + 'px; ';
-            html += 'width: ' + w + 'px; height: ' + gridContentHeight + 'px;">';
-            html += '<div class="research-lane-header" style="background-color: ' + cat.color + ';">';
-            html += escapeHtml(cat.label);
-            html += '</div>';
-            html += '</div>';
-        }
+            return html`<div class="research-lane" data-category="${catKey}"
+                style="left: ${geom.laneX[catKey]}px; top: ${geom.foundationHeight}px; width: ${geom.laneWidths[catKey]}px; height: ${gridContentHeight}px;">
+                <div class="research-lane-header" style="background-color: ${cat.color};">${cat.label}</div>
+            </div>`;
+        });
 
         // 3) Tier band overlays — horizontal label strip at the top of each tier row.
-        for (let t = 0; t < TIERS.length; t++) {
-            const tier = TIERS[t];
+        const tierBands = TIERS.map(function (tier, t) {
             const top = geom.gridTop + t * geom.tierRowHeight;
-            html += '<div class="research-tier-band" data-tier="' + tier.id + '" ';
-            html += 'style="top: ' + top + 'px; height: ' + geom.tierRowHeight + 'px; width: ' + containerWidth + 'px;">';
-            html += '<div class="research-tier-header">';
-            html += '<span class="research-tier-label">' + escapeHtml(tier.label) + '</span>';
-            html += '<span class="research-tier-gate">' + escapeHtml(tier.gateLabel) + '</span>';
-            html += '</div>';
-            html += '</div>';
-        }
+            return html`<div class="research-tier-band" data-tier="${tier.id}"
+                style="top: ${top}px; height: ${geom.tierRowHeight}px; width: ${containerWidth}px;">
+                ${tierHeader(tier, '')}
+            </div>`;
+        });
 
         // 4) SVG overlay for cross-research dependency lines.
         // Skip lines from `research-tier` — tier bands already convey that gating.
-        html += '<svg class="research-tree-svg" width="' + containerWidth + '" height="' + containerHeight + '">';
+        const lines = [];
         for (let i = 0; i < researchList.length; i++) {
             const item = researchList[i];
             const childPos = nodePosition(item.slug, geom);
@@ -247,16 +235,12 @@
                 const prereqMet = parentItem && parentItem.currentLevel >= prereq.minLevel;
                 const lineClass = 'research-line ' + (prereqMet ? 'research-line-met' : 'research-line-unmet');
 
-                const x1 = parentPos.centerX;
-                const y1 = parentPos.bottom;
-                const x2 = childPos.centerX;
-                const y2 = childPos.y;
-                html += '<line class="' + lineClass + '" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" />';
+                lines.push(html`<line class="${lineClass}" x1="${parentPos.centerX}" y1="${parentPos.bottom}" x2="${childPos.centerX}" y2="${childPos.y}" />`);
             }
         }
-        html += '</svg>';
 
         // 5) Nodes.
+        const nodes = [];
         for (const slug in TREE_LAYOUT) {
             const item = itemBySlug[slug];
             if (!item) continue;
@@ -265,11 +249,19 @@
             const layout = TREE_LAYOUT[slug];
             const categoryKey = layout.category || 'foundation';
             const isFoundation = layout.tier === 'foundation';
-            html += renderNode(item, pos, categoryKey, isFoundation);
+            nodes.push(renderNode(item, pos, categoryKey, isFoundation));
         }
 
-        html += '</div>';
-        researchTreeContainer.innerHTML = html;
+        // 1) Foundation tier band (full width, gold-tinted) with header + centered node, then the rest.
+        researchTreeContainer.innerHTML = html`<div class="research-tree-inner" style="width: ${containerWidth}px; height: ${containerHeight}px;">
+            <div class="research-foundation-band" style="top: 0; height: ${geom.foundationHeight}px; width: ${containerWidth}px;">
+                ${tierHeader(FOUNDATION_TIER, ' research-tier-header-foundation')}
+            </div>
+            ${lanes}
+            ${tierBands}
+            <svg class="research-tree-svg" width="${containerWidth}" height="${containerHeight}">${lines}</svg>
+            ${nodes}
+        </div>`;
 
         bindNodeHandlers();
         startTimers();
@@ -280,14 +272,14 @@
         const itemBySlug = buildItemMap(researchList);
         const tiers = [FOUNDATION_TIER].concat(TIERS);
 
-        let html = '<div class="research-list">';
+        const parts = [];
         for (let t = 0; t < tiers.length; t++) {
             const tier = tiers[t];
             const isFoundation = tier.id === FOUNDATION_TIER.id;
-            html += '<div class="research-tier-header' + (isFoundation ? ' research-tier-header-foundation' : '') + '">';
-            html += '<span class="research-tier-label">' + escapeHtml(tier.label) + '</span>';
-            html += '<span class="research-tier-gate">' + escapeHtml(tier.gateLabel) + '</span>';
-            html += '</div>';
+            parts.push(html`<div class="research-tier-header${isFoundation ? ' research-tier-header-foundation' : ''}">
+                <span class="research-tier-label">${tier.label}</span>
+                <span class="research-tier-gate">${tier.gateLabel}</span>
+            </div>`);
 
             const categoryKeys = isFoundation ? ['foundation'] : Object.keys(CATEGORIES);
             for (let c = 0; c < categoryKeys.length; c++) {
@@ -295,12 +287,11 @@
                     const layout = TREE_LAYOUT[slug];
                     const item = itemBySlug[slug];
                     if (!item || layout.tier !== tier.id || (layout.category || 'foundation') !== categoryKeys[c]) continue;
-                    html += renderNode(item, null, categoryKeys[c], isFoundation);
+                    parts.push(renderNode(item, null, categoryKeys[c], isFoundation));
                 }
             }
         }
-        html += '</div>';
-        researchTreeContainer.innerHTML = html;
+        researchTreeContainer.innerHTML = html`<div class="research-list">${parts}</div>`;
 
         bindNodeHandlers();
         startTimers();
@@ -314,63 +305,50 @@
         let cls = 'research-node research-' + item.status;
         if (isFoundation) cls += ' research-foundation';
 
-        let html = '<div class="' + cls + '" data-category="' + categoryKey + '"';
-        if (pos) {
-            html += ' style="left: ' + pos.x + 'px; top: ' + pos.y + 'px;"';
-        }
-        html += '>';
-        html += '<img class="research-node-image" src="' + WorldApp.imageBasePath + '/research/' + escapeHtml(item.image) + '" alt="' + escapeHtml(item.name) + '">';
-        html += '<div class="research-node-name">' + escapeHtml(item.name) + '</div>';
-
-        if (showsLevels) {
-            html += renderLevelIndicator(item.currentLevel, item.maxLevel, isMaxed);
-        }
-
-        html += '<div class="research-node-desc">' + escapeHtml(item.description) + '</div>';
-
-        if (item.nextCost !== null && item.nextDuration !== null) {
-            html += '<div class="research-node-info">';
-            html += '<span>$' + formatNumber(item.nextCost) + '</span>';
-            html += '<span>' + formatDuration(item.nextDuration) + '</span>';
-            html += '</div>';
-        }
-
+        let action = '';
         if (item.status === 'available') {
             const buttonLabel = (showsLevels && isResearched)
                 ? 'Upgrade to Lvl ' + (item.currentLevel + 1)
                 : 'Research';
-            html += '<div class="research-node-action"><button class="research-start-btn" data-slug="' + item.slug + '">' + escapeHtml(buttonLabel) + '</button></div>';
+            action = html`<div class="research-node-action"><button class="research-start-btn" data-slug="${item.slug}">${buttonLabel}</button></div>`;
         } else if (item.status === 'researching') {
             const targetLabel = showsLevels && item.targetLevel !== null
                 ? 'Lvl ' + item.targetLevel + ' '
                 : '';
-            html += '<div class="research-node-action">';
-            html += '<span class="research-timer" data-remaining="' + item.remainingSeconds + '">' + escapeHtml(targetLabel) + formatTime(item.remainingSeconds) + '</span>';
-            html += '<button class="research-cancel-btn" data-slug="' + item.slug + '">Cancel</button>';
-            html += '</div>';
+            action = html`<div class="research-node-action">
+                <span class="research-timer" data-remaining="${item.remainingSeconds}">${targetLabel}${formatTime(item.remainingSeconds)}</span>
+                <button class="research-cancel-btn" data-slug="${item.slug}">Cancel</button>
+            </div>`;
         } else if (isMaxed && !showsLevels) {
-            html += '<div class="research-node-status">Completed</div>';
+            action = html`<div class="research-node-status">Completed</div>`;
         }
 
-        html += '</div>';
-        return html;
+        return html`<div class="${cls}" data-category="${categoryKey}"${pos && html` style="left: ${pos.x}px; top: ${pos.y}px;"`}>
+            <img class="research-node-image" src="${WorldApp.imageBasePath}/research/${item.image}" alt="${item.name}">
+            <div class="research-node-name">${item.name}</div>
+            ${showsLevels && renderLevelIndicator(item.currentLevel, item.maxLevel, isMaxed)}
+            <div class="research-node-desc">${item.description}</div>
+            ${item.nextCost !== null && item.nextDuration !== null && html`<div class="research-node-info">
+                <span>$${formatNumber(item.nextCost)}</span>
+                <span>${formatDuration(item.nextDuration)}</span>
+            </div>`}
+            ${action}
+        </div>`;
     }
 
     function renderLevelIndicator(currentLevel, maxLevel, isMaxed) {
-        let html = '<div class="research-node-level' + (isMaxed ? ' research-node-level-maxed' : '') + '">';
-        html += '<span class="research-node-level-text">';
-        html += isMaxed ? 'Max Level ' + maxLevel : 'Level ' + currentLevel + ' / ' + maxLevel;
-        html += '</span>';
-        html += '<span class="research-node-level-bar">';
+        const segments = [];
         for (let i = 1; i <= maxLevel; i++) {
             const segCls = i <= currentLevel
                 ? 'research-node-level-seg research-node-level-seg-filled'
                 : 'research-node-level-seg';
-            html += '<span class="' + segCls + '"></span>';
+            segments.push(html`<span class="${segCls}"></span>`);
         }
-        html += '</span>';
-        html += '</div>';
-        return html;
+
+        return html`<div class="research-node-level${isMaxed ? ' research-node-level-maxed' : ''}">
+            <span class="research-node-level-text">${isMaxed ? 'Max Level ' + maxLevel : 'Level ' + currentLevel + ' / ' + maxLevel}</span>
+            <span class="research-node-level-bar">${segments}</span>
+        </div>`;
     }
 
     function bindNodeHandlers() {
@@ -447,12 +425,6 @@
         } catch (e) {
             showNotification('Failed to cancel research.', 'error');
         }
-    }
-
-    function escapeHtml(text) {
-        const div = document.createElement('div');
-        div.appendChild(document.createTextNode(text));
-        return div.innerHTML;
     }
 
     function formatNumber(num) {

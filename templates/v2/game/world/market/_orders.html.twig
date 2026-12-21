@@ -1,0 +1,21 @@
+{# The player's own orders, which they can cancel #}
+<table class="uw-table">
+    <tr class="uw-table-head">
+        <th class="text-center">Type</th>
+        <th class="text-center">Resource</th>
+        <th class="text-center">Amount</th>
+        <th class="text-center">Price</th>
+        <th class="text-center">Action</th>
+    </tr>
+    {% for item in items %}
+        <tr>
+            <td class="text-center">{{ item.type }}</td>
+            <td class="text-center">{{ item.gameResource }}</td>
+            <td class="text-center">{{ item.amount|number_format }}</td>
+            <td class="text-center">${{ item.price|number_format }}</td>
+            <td class="text-center">
+                <button class="uw-btn uw-btn-danger" data-action="order" data-order-action="cancel" data-id="{{ item.id }}">Cancel</button>
+            </td>
+        </tr>
+    {% endfor %}
+</table>

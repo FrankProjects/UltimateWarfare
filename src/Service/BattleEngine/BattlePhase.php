@@ -61,6 +61,13 @@ abstract class BattlePhase implements IBattlePhase
     private array $carriedPower = [];
 
     /**
+     * Names of the unit groups that had power but nothing to fire at in this phase, keyed by name
+     *
+     * @var array{attacking: array<string, true>, defending: array<string, true>}
+     */
+    private array $groupsWithoutTargets = ['attacking' => [], 'defending' => []];
+
+    /**
      * @param FleetUnit[] $attackerGameUnits
      * @param array<WorldRegionStackableUnit|WorldRegionLeveledUnit> $defenderGameUnits
      * @param array<int, float> $strengthMultipliers
@@ -163,6 +170,12 @@ abstract class BattlePhase implements IBattlePhase
         foreach ($speeds as $speed) {
             $this->processSpeedTier($speed);
         }
+
+        foreach ($this->groupsWithoutTargets as $action => $names) {
+            if ($names !== []) {
+                $this->addToBattleLog("No targets for {$action} " . implode(', ', array_keys($names)));
+            }
+        }
     }
 
     /**
@@ -189,6 +202,14 @@ abstract class BattlePhase implements IBattlePhase
         string $action
     ): int {
         return $power;
+    }
+
+    /**
+     * The power an attacking unit group fires with in the speed tiers
+     */
+    protected function getVolleyAttackPower(FleetUnit $fleetUnit): int
+    {
+        return $this->getUnitAttackPower($fleetUnit);
     }
 
     /**
@@ -234,14 +255,24 @@ abstract class BattlePhase implements IBattlePhase
         $rawAttackPower = 0;
         $attackerNames = [];
         foreach ($this->attackerGameUnits as $fleetUnit) {
-            $power = $this->getUnitAttackPower($fleetUnit);
+            $power = $this->getVolleyAttackPower($fleetUnit);
             if ($power > 0 && $this->getUnitBattleStats($fleetUnit)->getAttackSpeed() === $speed) {
                 $rawAttackPower += $power;
                 $attackerNames[] = $this->getUnitName($fleetUnit);
             }
         }
 
-        // Every group in this tier already died in a faster tier
+        // A side only fires when the other side has units that can be hit in this phase
+        if ($defensePower > 0 && !$this->hasTargets($this->attackerGameUnits)) {
+            $this->addGroupsWithoutTargets('defending', $defenderNames);
+            $defensePower = 0;
+        }
+        if ($rawAttackPower > 0 && !$this->hasTargets($this->defenderGameUnits)) {
+            $this->addGroupsWithoutTargets('attacking', $attackerNames);
+            $rawAttackPower = 0;
+        }
+
+        // Every group in this tier already died in a faster tier, or has nothing to fire at
         if ($defensePower === 0 && $rawAttackPower === 0) {
             return;
         }
@@ -270,6 +301,31 @@ abstract class BattlePhase implements IBattlePhase
 
         if ($attackPower > 0) {
             $this->defenderGameUnits = $this->processBattlePhase($attackPower, $this->defenderGameUnits, 'defending');
+        }
+    }
+
+    /**
+     * @param array<FleetUnit|WorldRegionStackableUnit|WorldRegionLeveledUnit> $gameUnits
+     */
+    private function hasTargets(array $gameUnits): bool
+    {
+        foreach ($gameUnits as $gameUnit) {
+            if ($this->takesPartInPhase($gameUnit)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @param 'attacking'|'defending' $action
+     * @param array<string> $names
+     */
+    private function addGroupsWithoutTargets(string $action, array $names): void
+    {
+        foreach ($names as $name) {
+            $this->groupsWithoutTargets[$action][$name] = true;
         }
     }
 

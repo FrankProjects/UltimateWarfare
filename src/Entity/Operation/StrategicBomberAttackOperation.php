@@ -23,7 +23,6 @@ final readonly class StrategicBomberAttackOperation extends Operation
                 . " The enemy always receives a report; your name is hidden on success.",
             enabled: true,
             difficulty: 0.5,
-            maxDistance: 10,
             researchClass: StrategicBomberAttackResearch::class,
             gameUnit: GameUnitEnum::STRATEGIC_BOMBER,
             researchMinLevel: 1,

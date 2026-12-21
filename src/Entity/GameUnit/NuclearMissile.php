@@ -29,7 +29,7 @@ final class NuclearMissile extends GameUnit
             cost: new Cost(cash: 1000000, food: 0, wood: 0, steel: 0),
             income: new Income(cash: 0, food: 0, wood: 0, steel: 0),
             upkeep: new Upkeep(cash: 0, food: 0, wood: 0, steel: 0),
-            battleStats: new BattleStats(health: 0, armor: 0),
+            battleStats: new BattleStats(health: 0, armor: 0, maxTravelDistance: 2),
         );
     }
 

@@ -32,6 +32,11 @@ security:
                 login_path: /login
                 check_path: /login
                 success_handler: FrankProjects\UltimateWarfare\Security\ApiAwareAuthenticationSuccessHandler
+            # Limits password guessing: 5 failed logins per 15 minutes for a username from one IP,
+            # and 25 per 15 minutes from one IP for all usernames together
+            login_throttling:
+                max_attempts: 5
+                interval: '15 minutes'
             logout:       true
 
     access_control:

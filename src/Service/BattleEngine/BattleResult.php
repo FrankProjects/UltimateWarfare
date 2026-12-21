@@ -20,6 +20,11 @@ final class BattleResult
     private array $preludeLog;
 
     /**
+     * @var array<string>
+     */
+    private array $aftermathLog = [];
+
+    /**
      * @var LostUnits|null
      */
     private ?array $lostUnits = null;
@@ -53,6 +58,16 @@ final class BattleResult
     }
 
     /**
+     * What happened after the battle phases, like retreating aircraft
+     *
+     * @param array<string> $lines
+     */
+    public function addAftermathLog(array $lines): void
+    {
+        $this->aftermathLog = [...$this->aftermathLog, ...$lines];
+    }
+
+    /**
      * @return BattlePhase[]
      */
     public function getBattlePhases(): array
@@ -72,7 +87,7 @@ final class BattleResult
             }
         }
 
-        return $battleLog;
+        return [...$battleLog, ...$this->aftermathLog];
     }
 
     public function hasWon(): bool

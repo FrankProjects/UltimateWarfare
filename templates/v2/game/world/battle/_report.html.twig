@@ -1,0 +1,50 @@
+{#
+ # A battle report: the result, the losses of both sides and the battle log.
+ # Used for the attack result (BattleController::battleApi(), as reportHtml) and the battle summary in reports.
+ # hasWon: whether the player won, summary: the text under the result, attackerWon,
+ # lostUnits: BattleController::formatLostUnits() (null for battles from before losses were recorded),
+ # battleLog: the log lines, fullLog: show the log at full height.
+ #}
+<div class="battle-result">
+    <span class="battle-result-icon">{{ hasWon ? '🏆' : '💀' }}</span>
+    <h3 class="battle-result-title {{ hasWon ? 'text-positive' : 'text-negative' }}">{{ hasWon ? 'VICTORY!' : 'DEFEAT' }}</h3>
+    <p>{{ summary }}</p>
+</div>
+{% if lostUnits is not null %}
+    <div class="battle-losses">
+        <h4>Losses{% if attackerWon %} &mdash; region captured{% endif %}</h4>
+        <div class="battle-losses-columns">
+            <div>
+                <h5>Attacker</h5>
+                <ul>
+                    {% for unit in lostUnits.attacker %}
+                        <li>{{ unit.amount }} {{ unit.name }}</li>
+                    {% else %}
+                        <li class="text-muted-uw">No losses</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <div>
+                <h5>Defender</h5>
+                <ul>
+                    {% for unit in lostUnits.defender %}
+                        <li>{{ unit.amount }} {{ unit.name }}</li>
+                    {% endfor %}
+                    {% for building in lostUnits.defenderBuildings %}
+                        <li>{{ building.name }} (level {{ building.level }}) destroyed</li>
+                    {% endfor %}
+                    {% if lostUnits.defender is empty and lostUnits.defenderBuildings is empty %}
+                        <li class="text-muted-uw">No losses</li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </div>
+{% endif %}
+{% if battleLog is not empty %}
+    <div class="battle-log{{ fullLog ? ' battle-log-full' }}">
+        {% for line in battleLog %}
+            <p>{{ line }}</p>
+        {% endfor %}
+    </div>
+{% endif %}

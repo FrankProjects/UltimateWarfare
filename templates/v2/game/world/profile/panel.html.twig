@@ -1,0 +1,63 @@
+{#
+ # The profile panel of the world map (UserController::profileApi()), loaded by profile.js through panel.js.
+ # Changing the password and surrendering are JSON POSTs through their data-action buttons.
+ #}
+<div data-slot="tabs">
+    {%- for id, label in tabs -%}
+        <div class="build-tab{{ id == tab ? ' active' }}" data-action="tab" data-tab="{{ id }}">{{ label }}</div>
+    {%- endfor -%}
+</div>
+<div data-slot="content">
+    {%- if tab == 'info' -%}
+        <table class="uw-table uw-table-plain">
+            <tr><td class="uw-table-label">Username</td><td>{{ user.username }}</td></tr>
+            <tr><td class="uw-table-label">Email</td><td>{{ user.email }}</td></tr>
+            <tr><td class="uw-table-label">Signup Date</td><td><time data-timestamp="{{ user.signedUpAt.timestamp }}">{{ user.signedUpAt|date('Y-m-d H:i:s') }}</time></td></tr>
+            <tr><td class="uw-table-label">Account Type</td><td>{{ accountType }}</td></tr>
+            <tr><td class="uw-table-label">Status</td><td class="{{ user.banned ? 'text-negative' : 'text-positive' }}">{{ user.banned ? 'Banned' : 'Active' }}</td></tr>
+        </table>
+    {%- elseif tab == 'password' -%}
+        <div class="profile-form">
+            <div class="uw-field"><label class="uw-label" for="profileOldPassword">Current Password</label>
+                <input type="password" id="profileOldPassword" class="form-control" required autocomplete="current-password"></div>
+            <div class="uw-field"><label class="uw-label" for="profileNewPassword">New Password</label>
+                <input type="password" id="profileNewPassword" class="form-control" required autocomplete="new-password"></div>
+            <div class="uw-field"><label class="uw-label" for="profileNewPasswordRepeat">Confirm New Password</label>
+                <input type="password" id="profileNewPasswordRepeat" class="form-control" required autocomplete="new-password"></div>
+            <div id="profilePasswordMessage" class="profile-message"></div>
+        </div>
+    {%- elseif tab == 'data' -%}
+        <div class="uw-panel">
+            <h4 class="uw-section-title">Download my data</h4>
+            <p class="text-muted-uw">Download all personal data we store about you (account details and IP log) as a JSON file.</p>
+            <a class="uw-btn" href="{{ path('Game/Api/Profile/ExportData') }}" download>Download my data</a>
+        </div>
+        <div class="uw-panel uw-panel-danger">
+            <h4 class="uw-section-title text-negative">Delete account</h4>
+            <p class="text-muted-uw">Permanently delete your account, your empires in every world and your personal data. Your forum posts are kept as "[deleted user]". This action cannot be undone.</p>
+            <a class="uw-btn uw-btn-danger" href="{{ path('Game/Account/Delete') }}">Delete account</a>
+        </div>
+    {%- else -%}
+        <div class="uw-panel uw-panel-danger">
+            <h4 class="uw-section-title text-negative">Surrender empire</h4>
+            <p class="text-muted-uw">Surrendering gives up your empire in this world: all your regions, units and resources are removed. Your account stays, so you can join this or another world again with a new empire. This action cannot be undone.</p>
+            {%- if not canSurrender %}
+                <p class="text-negative">You cannot surrender for the first 48 hours after joining a world.</p>
+            {%- elseif isFederationGeneral %}
+                <p class="text-negative">You cannot surrender while you are a Federation General. Please hand over or disband your Federation first.</p>
+            {%- else %}
+                <div class="profile-form profile-form-left">
+                    <div class="uw-field"><label class="uw-label" for="surrenderPassword">Confirm Password</label>
+                        <input type="password" id="surrenderPassword" class="form-control" required autocomplete="current-password"></div>
+                    <div id="surrenderMessage" class="profile-message"></div>
+                    <button type="button" class="uw-btn uw-btn-danger uw-btn-spaced" data-action="surrender">Surrender</button>
+                </div>
+            {%- endif %}
+        </div>
+    {%- endif -%}
+</div>
+<div data-slot="footer">
+    {%- if tab == 'password' -%}
+        <button type="button" class="btn btn-primary" data-action="change-password">Change Password</button>
+    {%- endif -%}
+</div>

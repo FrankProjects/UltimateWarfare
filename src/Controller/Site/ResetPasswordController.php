@@ -10,6 +10,7 @@ use FrankProjects\UltimateWarfare\Form\ResetPasswordType;
 use FrankProjects\UltimateWarfare\Repository\UserRepository;
 use FrankProjects\UltimateWarfare\Service\MailService;
 use FrankProjects\UltimateWarfare\Util\TokenGenerator;
+use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -24,15 +25,18 @@ final class ResetPasswordController extends AbstractController
     private MailService $mailService;
     private UserPasswordHasherInterface $passwordHasher;
     private UserRepository $userRepository;
+    private LoggerInterface $logger;
 
     public function __construct(
         MailService $mailService,
         UserPasswordHasherInterface $passwordHasher,
-        UserRepository $userRepository
+        UserRepository $userRepository,
+        LoggerInterface $logger
     ) {
         $this->mailService = $mailService;
         $this->passwordHasher = $passwordHasher;
         $this->userRepository = $userRepository;
+        $this->logger = $logger;
     }
 
     public function requestPasswordReset(Request $request): Response
@@ -41,33 +45,30 @@ final class ResetPasswordController extends AbstractController
         if ($email !== '') {
             $user = $this->userRepository->findByEmail($email);
 
-            if ($user !== null) {
-                if (!$user->isEmailVerified()) {
-                    $this->addFlash('error', 'Your email address is not verified!');
-                } elseif (!$this->isPasswordResetTokenActive($user)) {
-                    $generator = new TokenGenerator();
-                    $token = $generator->generateToken(40);
+            // Only verified accounts without an active reset link get a mail
+            if ($user !== null && $user->isEmailVerified() && !$this->isPasswordResetTokenActive($user)) {
+                $generator = new TokenGenerator();
+                $token = $generator->generateToken(40);
 
-                    $user->setPasswordResetRequestedAt(new DateTimeImmutable());
-                    $user->setPasswordResetToken($token);
-                    $this->userRepository->save($user);
+                $user->setPasswordResetRequestedAt(new DateTimeImmutable());
+                $user->setPasswordResetToken($token);
+                $this->userRepository->save($user);
 
-                    try {
-                        $this->mailService->sendPasswordResetMail($user, (string) $request->getClientIp());
-                        $this->addFlash(
-                            'success',
-                            "An e-mail has been sent to {$user->getEmail()} with your recovery instructions..."
-                            . " Check your Spam mail if you didn't receive an email"
-                        );
-                    } catch (Throwable $e) {
-                        $this->addFlash('error', $e->getMessage());
-                    }
-                } else {
-                    $this->addFlash('error', 'Already has active reset token, please check your email!');
+                try {
+                    $this->mailService->sendPasswordResetMail($user, (string) $request->getClientIp());
+                } catch (Throwable $e) {
+                    $this->logger->error(
+                        "Could not send a password reset email to user {$user->getId()}: {$e->getMessage()}"
+                    );
                 }
-            } else {
-                $this->addFlash('error', 'Unknown email address');
             }
+
+            // The same answer whether or not the account exists, so the form can't be used to find accounts
+            $this->addFlash(
+                'success',
+                'If an account with a verified email address exists for this address, we have sent it a password'
+                . ' reset link. It is valid for one hour; check your spam folder if you do not see it.'
+            );
         }
 
         return $this->render('site/requestPasswordReset.html.twig');

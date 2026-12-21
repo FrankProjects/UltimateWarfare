@@ -22,7 +22,6 @@ final readonly class NuclearMissileAttackOperation extends Operation
                 . " permanently loses ownership of it. Your name is always shown to the target.",
             enabled: true,
             difficulty: 0.9,
-            maxDistance: 3,
             researchClass: NuclearTechnologyResearch::class,
             gameUnit: GameUnitEnum::NUCLEAR_MISSILE,
         );

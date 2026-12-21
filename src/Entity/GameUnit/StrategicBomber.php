@@ -28,7 +28,9 @@ final class StrategicBomber extends GameUnit
             timestamp: 72000,
             description: 'Strategic bombers are heavy and slow, and barely defend themselves in the air. '
                 . 'Escort them with fighters to protect them from enemy aircraft, and beware of flak, '
-                . 'which ignores their armor.',
+                . 'which ignores their armor. '
+                . 'Defending aircraft support the ground fight while they hold the skies, and retreat to the '
+                . 'nearest Airfield in range when theirs is captured.',
             gameUnitCategory: GameUnitCategory::AIR_UNITS,
             behaviorClass: AirUnitBehavior::class,
             cost: new Cost(cash: 120000, food: 5000, wood: 1000, steel: 2500),
@@ -39,7 +41,13 @@ final class StrategicBomber extends GameUnit
                 armor: 5,
                 travelSpeed: 500,
                 airBattleStats: new AirBattleStats(attack: 200, attackSpeed: 100, defence: 250, defenceSpeed: 100),
-                groundBattleStats: new GroundBattleStats(attack: 12000, attackSpeed: 50),
+                groundBattleStats: new GroundBattleStats(
+                    attack: 12000,
+                    attackSpeed: 50,
+                    defence: 6000,
+                    defenceSpeed: 50,
+                ),
+                maxTravelDistance: 5,
             ),
             population: 10,
         );

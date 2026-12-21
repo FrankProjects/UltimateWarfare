@@ -12,6 +12,7 @@ use FrankProjects\UltimateWarfare\Entity\WorldRegionLeveledUnit;
 use FrankProjects\UltimateWarfare\Entity\WorldRegionStackableUnit;
 use FrankProjects\UltimateWarfare\Repository\GameUnitRegistry;
 use FrankProjects\UltimateWarfare\Service\BattleEngine\BattlePhase;
+use FrankProjects\UltimateWarfare\Service\BattleEngine\BattleResult;
 use PHPUnit\Framework\TestCase;
 
 class GroundBattlePhaseTest extends TestCase
@@ -35,7 +36,7 @@ class GroundBattlePhaseTest extends TestCase
                 'Defending Mine Field (level 10) has 1250 mine health left',
                 'Attacking Tanks fire with 12160 attack power',
                 'defending Mine Field (level 10) was destroyed',
-                'Attacking Fighters fire with 200 attack power',
+                'No targets for attacking Fighters',
             ],
             $battlePhase->getBattleLog()
         );
@@ -84,7 +85,7 @@ class GroundBattlePhaseTest extends TestCase
                 'Starting ground Battle Phase',
                 'Attacking Mine Sweepers clear 2500 mines',
                 'Defending Mine Field (level 10) was cleared',
-                'Attacking Mine Sweepers fire with 1500 attack power',
+                'No targets for attacking Mine Sweepers',
             ],
             $battlePhase->getBattleLog()
         );
@@ -108,7 +109,7 @@ class GroundBattlePhaseTest extends TestCase
     {
         $attackingTanks = $this->createFleetUnit(GameUnitEnum::TANK, 2);
         $defendingSoldiers = $this->createStackableUnit(GameUnitEnum::SOLDIER, 50);
-        $bunker = $this->createLeveledUnit(GameUnitEnum::BUNKER, 1, 1500);
+        $bunker = $this->createLeveledUnit(GameUnitEnum::BUNKER, 1, 6000);
 
         $battlePhase = $this->startGroundPhase([$attackingTanks], [$defendingSoldiers, $bunker]);
 
@@ -121,7 +122,7 @@ class GroundBattlePhaseTest extends TestCase
     {
         $attackingTanks = $this->createFleetUnit(GameUnitEnum::TANK, 4);
         $defendingSoldiers = $this->createStackableUnit(GameUnitEnum::SOLDIER, 200);
-        $bunker = $this->createLeveledUnit(GameUnitEnum::BUNKER, 1, 1500);
+        $bunker = $this->createLeveledUnit(GameUnitEnum::BUNKER, 1, 6000);
 
         $this->startGroundPhase([$attackingTanks], [$defendingSoldiers, $bunker]);
 
@@ -133,7 +134,7 @@ class GroundBattlePhaseTest extends TestCase
     {
         $attackingTanks = $this->createFleetUnit(GameUnitEnum::TANK, 4);
         $defendingSoldiers = $this->createStackableUnit(GameUnitEnum::SOLDIER, 200);
-        $bunker = $this->createLeveledUnit(GameUnitEnum::BUNKER, 2, 1500);
+        $bunker = $this->createLeveledUnit(GameUnitEnum::BUNKER, 2, 6000);
 
         $battlePhase = $this->startGroundPhase([$attackingTanks], [$defendingSoldiers, $bunker]);
 
@@ -147,32 +148,144 @@ class GroundBattlePhaseTest extends TestCase
         $attackingArtillery = $this->createFleetUnit(GameUnitEnum::ARTILLERY, 2);
         $attackingTank = $this->createFleetUnit(GameUnitEnum::TANK, 1);
         $defendingSoldiers = $this->createStackableUnit(GameUnitEnum::SOLDIER, 100);
-        $bunker = $this->createLeveledUnit(GameUnitEnum::BUNKER, 1, 1500);
+        $bunker = $this->createLeveledUnit(GameUnitEnum::BUNKER, 1, 6000);
 
         $battlePhase = $this->startGroundPhase([$attackingArtillery, $attackingTank], [$defendingSoldiers, $bunker]);
 
-        // The barrage takes 600 of the bunker's 1500 health before the fight, so it shelters only 60 of
-        // 100 soldiers. The tank's 380 attack power then takes 70% effect on the soldiers and 380 / 10
+        // The barrage takes 600 of the bunker's 6000 health before the fight, so it shelters only 90 of
+        // 100 soldiers. The tank's 380 attack power then takes 55% effect on the soldiers and 380 / 10
         // armor on the bunker.
-        self::assertSame(94, $defendingSoldiers->getAmount());
-        self::assertSame(862, $bunker->getHealth());
+        self::assertSame(95, $defendingSoldiers->getAmount());
+        self::assertSame(5362, $bunker->getHealth());
         self::assertContains(
             'Attacking Artillery bombard the defending Bunker (level 1) for 600 damage',
             $battlePhase->getBattleLog()
         );
-        self::assertContains('Defending Bunker (level 1) shelters 60 of 100 troops', $battlePhase->getBattleLog());
+        self::assertContains('Defending Bunker (level 1) shelters 90 of 100 troops', $battlePhase->getBattleLog());
     }
 
     public function testArtilleryCanDestroyBunker(): void
     {
-        $attackingArtillery = $this->createFleetUnit(GameUnitEnum::ARTILLERY, 5);
+        $attackingArtillery = $this->createFleetUnit(GameUnitEnum::ARTILLERY, 20);
         $defendingSoldiers = $this->createStackableUnit(GameUnitEnum::SOLDIER, 100);
-        $bunker = $this->createLeveledUnit(GameUnitEnum::BUNKER, 1, 1500);
+        $bunker = $this->createLeveledUnit(GameUnitEnum::BUNKER, 1, 6000);
 
         $battlePhase = $this->startGroundPhase([$attackingArtillery], [$defendingSoldiers, $bunker]);
 
         self::assertSame([$defendingSoldiers], array_values($battlePhase->getDefenderGameUnits()));
         self::assertContains('Defending Bunker (level 1) was destroyed', $battlePhase->getBattleLog());
+    }
+
+    public function testArtilleryOnlySpendThePowerNeededToDestroyTheBunker(): void
+    {
+        $attackingArtillery = $this->createFleetUnit(GameUnitEnum::ARTILLERY, 5);
+        $bunker = $this->createLeveledUnit(GameUnitEnum::BUNKER, 1, 1000);
+
+        $battlePhase = $this->startGroundPhase([$attackingArtillery], [$bunker]);
+
+        self::assertSame(
+            [
+                'Starting ground Battle Phase',
+                'Attacking Artillery bombard the defending Bunker (level 1) for 1000 damage',
+                'Defending Bunker (level 1) was destroyed',
+                'No targets for attacking Artillery',
+            ],
+            $battlePhase->getBattleLog()
+        );
+        // The bombardment does not lower the attack power that decides the battle
+        self::assertSame(1500, $battlePhase->getAttackPower());
+    }
+
+    public function testDefendingAircraftProvideCloseAirSupportWhenTheyHoldTheSkies(): void
+    {
+        $attackingTanks = $this->createFleetUnit(GameUnitEnum::TANK, 10);
+        $defendingBombers = $this->createStackableUnit(GameUnitEnum::BOMBER, 10);
+
+        $battlePhase = $this->startGroundPhase([$attackingTanks], [$defendingBombers]);
+
+        // The tanks fire first and shoot down 1 bomber of 2080 health. The other 9 fire with their 1250 ground
+        // defence: 11250 power kills all tanks of 580 health.
+        self::assertSame(9, $defendingBombers->getAmount());
+        self::assertSame([], $battlePhase->getAttackerGameUnits());
+        self::assertSame(
+            [
+                'Starting ground Battle Phase',
+                'Defending aircraft provide close air support at 100% air superiority',
+                'Attacking Tanks fire with 3800 attack power',
+                '1 defending Bombers died in the fight',
+                'Defending Bombers fire with 11250 defense power',
+                'All attacking Tanks died in the fight',
+            ],
+            $battlePhase->getBattleLog()
+        );
+        self::assertSame(11250, $battlePhase->getDefensePower());
+    }
+
+    public function testCloseAirSupportIsScaledByAirSuperiority(): void
+    {
+        $attackingFighters = $this->createFleetUnit(GameUnitEnum::FIGHTER, 10);
+        $defendingFighters = $this->createStackableUnit(GameUnitEnum::FIGHTER, 10);
+
+        $battlePhase = $this->startGroundPhase([$attackingFighters], [$defendingFighters]);
+
+        // 13000 air defence against 12000 air attack: 52% of 200 ground defence
+        self::assertContains(
+            'Defending aircraft provide close air support at 52% air superiority',
+            $battlePhase->getBattleLog()
+        );
+        self::assertSame(104, $battlePhase->getDefensePower());
+    }
+
+    public function testCloseAirSupportFollowsDefenderMorale(): void
+    {
+        $defendingBombers = $this->createStackableUnit(GameUnitEnum::BOMBER, 10);
+
+        $battlePhase = BattlePhase::factory(
+            BattlePhase::GROUND_PHASE,
+            [],
+            [$defendingBombers],
+            new GameUnitRegistry(),
+            1.0,
+            [spl_object_id($defendingBombers) => 0.5]
+        );
+
+        self::assertSame(6250, $battlePhase->getDefensePower());
+    }
+
+    /**
+     * Battle report of a region defended by aircraft only, which was captured without any attacker losses
+     */
+    public function testAircraftDefendRegionAgainstGroundAttack(): void
+    {
+        $attackerGameUnits = [
+            $this->createFleetUnit(GameUnitEnum::TANK, 50),
+            $this->createFleetUnit(GameUnitEnum::ARTILLERY, 100),
+            $this->createFleetUnit(GameUnitEnum::SOLDIER, 110),
+            $this->createFleetUnit(GameUnitEnum::MINE_SWEEPER, 26),
+        ];
+        $fighters = $this->createStackableUnit(GameUnitEnum::FIGHTER, 259);
+        $bombers = $this->createStackableUnit(GameUnitEnum::BOMBER, 96);
+        $defenderGameUnits = [
+            $fighters,
+            $bombers,
+            $this->createLeveledUnit(GameUnitEnum::BUNKER, 2, 12000),
+            $this->createLeveledUnit(GameUnitEnum::MINE_FIELD, 2, 500),
+            $this->createLeveledUnit(GameUnitEnum::ANTI_AIRCRAFT_GUN, 2, 3000),
+        ];
+
+        $battlePhases = [];
+        foreach ([BattlePhase::AIR_PHASE, BattlePhase::SEA_PHASE, BattlePhase::GROUND_PHASE] as $name) {
+            $battlePhase = BattlePhase::factory($name, $attackerGameUnits, $defenderGameUnits, new GameUnitRegistry());
+            $battlePhase->startBattlePhase();
+            $attackerGameUnits = $battlePhase->getAttackerGameUnits();
+            $defenderGameUnits = $battlePhase->getDefenderGameUnits();
+            $battlePhases[] = $battlePhase;
+        }
+
+        self::assertFalse((new BattleResult($battlePhases))->hasWon());
+        self::assertSame([], $attackerGameUnits);
+        self::assertGreaterThan(0, $fighters->getAmount());
+        self::assertGreaterThan(0, $bombers->getAmount());
     }
 
     /**

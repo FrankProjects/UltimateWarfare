@@ -10,7 +10,15 @@
                 <div class="uw-card-body">
                     <div class="mb-3">
                         <label for="name" class="form-label">Name</label>
-                        <input type="text" class="form-control" id="name" name="name"/>
+                        {% set minLength = constant('FrankProjects\\UltimateWarfare\\Entity\\Player::NAME_MIN_LENGTH') %}
+                        {% set maxLength = constant('FrankProjects\\UltimateWarfare\\Entity\\Player::NAME_MAX_LENGTH') %}
+                        <input type="text" class="form-control" id="name" name="name" required
+                               minlength="{{ minLength }}" maxlength="{{ maxLength }}"
+                               pattern="{{ name_pattern() }}"
+                               aria-describedby="nameHelp"/>
+                        <div id="nameHelp" class="form-text text-muted-uw">
+                            {{ name_rule(minLength, maxLength) }}
+                        </div>
                     </div>
                     <button class="btn btn-primary w-100" type="submit">Play</button>
                 </div>

@@ -310,6 +310,10 @@ class World
 
     public function isJoinableForUser(User $user): bool
     {
+        if (!$this->getPublic()) {
+            return false;
+        }
+
         if (count($this->getPlayers()) >= $this->getMaxPlayers()) {
             return false;
         }

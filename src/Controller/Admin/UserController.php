@@ -35,8 +35,13 @@ final class UserController extends AbstractController
         $this->userActionService = $userActionService;
     }
 
-    public function ban(int $userId): RedirectResponse
+    public function ban(Request $request, int $userId): RedirectResponse
     {
+        if (!$this->isCsrfTokenValid('admin_user_ban_' . $userId, (string) $request->request->get('_token'))) {
+            $this->addFlash('error', 'Invalid CSRF token');
+            return $this->redirectToRoute('Admin/User/Read', ['userId' => $userId]);
+        }
+
         $user = $this->getUserObject($userId);
         if ($user->isBanned()) {
             $this->addFlash('error', 'User is already banned');
@@ -49,8 +54,13 @@ final class UserController extends AbstractController
         return $this->redirectToRoute('Admin/User/Read', ['userId' => $userId]);
     }
 
-    public function unban(int $userId): RedirectResponse
+    public function unban(Request $request, int $userId): RedirectResponse
     {
+        if (!$this->isCsrfTokenValid('admin_user_unban_' . $userId, (string) $request->request->get('_token'))) {
+            $this->addFlash('error', 'Invalid CSRF token');
+            return $this->redirectToRoute('Admin/User/Read', ['userId' => $userId]);
+        }
+
         $user = $this->getUserObject($userId);
         if (!$user->isBanned()) {
             $this->addFlash('error', 'User is not banned');
@@ -62,8 +72,13 @@ final class UserController extends AbstractController
         return $this->redirectToRoute('Admin/User/Read', ['userId' => $userId]);
     }
 
-    public function verifyEmail(int $userId): RedirectResponse
+    public function verifyEmail(Request $request, int $userId): RedirectResponse
     {
+        if (!$this->isCsrfTokenValid('admin_user_verify_email_' . $userId, (string) $request->request->get('_token'))) {
+            $this->addFlash('error', 'Invalid CSRF token');
+            return $this->redirectToRoute('Admin/User/Read', ['userId' => $userId]);
+        }
+
         $user = $this->getUserObject($userId);
         if ($user->isEmailVerified()) {
             $this->addFlash('error', 'User email address is already verified');
@@ -77,8 +92,13 @@ final class UserController extends AbstractController
         return $this->redirectToRoute('Admin/User/Read', ['userId' => $userId]);
     }
 
-    public function forumBan(int $userId): RedirectResponse
+    public function forumBan(Request $request, int $userId): RedirectResponse
     {
+        if (!$this->isCsrfTokenValid('admin_user_forum_ban_' . $userId, (string) $request->request->get('_token'))) {
+            $this->addFlash('error', 'Invalid CSRF token');
+            return $this->redirectToRoute('Admin/User/Read', ['userId' => $userId]);
+        }
+
         $user = $this->getUserObject($userId);
         if ($user->isForumBanned()) {
             $this->addFlash('error', 'User is already forum banned');
@@ -91,8 +111,13 @@ final class UserController extends AbstractController
         return $this->redirectToRoute('Admin/User/Read', ['userId' => $userId]);
     }
 
-    public function forumUnban(int $userId): RedirectResponse
+    public function forumUnban(Request $request, int $userId): RedirectResponse
     {
+        if (!$this->isCsrfTokenValid('admin_user_forum_unban_' . $userId, (string) $request->request->get('_token'))) {
+            $this->addFlash('error', 'Invalid CSRF token');
+            return $this->redirectToRoute('Admin/User/Read', ['userId' => $userId]);
+        }
+
         $user = $this->getUserObject($userId);
         if (!$user->isForumBanned()) {
             $this->addFlash('error', 'User is not forum banned');
@@ -139,8 +164,13 @@ final class UserController extends AbstractController
         );
     }
 
-    public function makeAdmin(int $userId): RedirectResponse
+    public function makeAdmin(Request $request, int $userId): RedirectResponse
     {
+        if (!$this->isCsrfTokenValid('admin_user_make_admin_' . $userId, (string) $request->request->get('_token'))) {
+            $this->addFlash('error', 'Invalid CSRF token');
+            return $this->redirectToRoute('Admin/User/Read', ['userId' => $userId]);
+        }
+
         try {
             $user = $this->getUserObject($userId);
             $this->userActionService->addRoleToUser($user, User::ROLE_ADMIN);
@@ -152,8 +182,13 @@ final class UserController extends AbstractController
         return $this->redirectToRoute('Admin/User/Read', ['userId' => $userId]);
     }
 
-    public function removeAdmin(int $userId): RedirectResponse
+    public function removeAdmin(Request $request, int $userId): RedirectResponse
     {
+        if (!$this->isCsrfTokenValid('admin_user_remove_admin_' . $userId, (string) $request->request->get('_token'))) {
+            $this->addFlash('error', 'Invalid CSRF token');
+            return $this->redirectToRoute('Admin/User/Read', ['userId' => $userId]);
+        }
+
         try {
             $user = $this->getUserObject($userId);
             $this->userActionService->removeRoleFromUser($user, User::ROLE_ADMIN);

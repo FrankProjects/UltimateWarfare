@@ -98,26 +98,8 @@
 
         sortRegions();
 
-        let html = '<table class="uw-table uw-table-compact">';
-        html += '<tr class="uw-table-head">';
-        html += '<th class="region-pos-col text-center uw-sortable" data-sort="position">Pos' + getSortArrow('position') + '</th>';
-        html += '<th class="text-center uw-sortable uw-cell-small" data-sort="population">Population' + getSortArrow('population') + '</th>';
-        html += '<th class="text-center uw-sortable uw-cell-small" data-sort="morale">Morale' + getSortArrow('morale') + '</th>';
-
-        categories.forEach(function (cat) {
-            html += '<th class="text-center uw-sortable uw-cell-small" data-sort="' + cat.key + '">' + cat.label + getSortArrow(cat.key) + '</th>';
-        });
-
-        html += '<th class="region-actions-col text-center">Actions</th>';
-        html += '</tr>';
-
-        allRegions.forEach(function (region) {
-            html += '<tr>';
-            html += '<td class="region-pos-col text-center">' + region.x + ', ' + region.y + '</td>';
-            html += '<td class="text-center uw-cell-small">' + region.population + ' / ' + region.maxPopulation + '</td>';
-            html += '<td class="text-center uw-cell-small">' + region.morale + '%</td>';
-
-            categories.forEach(function (cat) {
+        const categoryCells = function (region) {
+            return categories.map(function (cat) {
                 const data = region.categoryCounts[cat.key];
                 const count = data ? data.count : 0;
                 const inConstruction = data ? data.inConstruction : 0;
@@ -128,18 +110,33 @@
                 if (cat.key === 1) {
                     text += ' / ' + region.space;
                 }
-                html += '<td class="text-center uw-cell-small">' + escapeHtml(text) + '</td>';
+                return html`<td class="text-center uw-cell-small">${text}</td>`;
             });
+        };
 
-            html += '<td class="region-actions-col text-center">';
-            html += '<button class="fleet-action-btn reinforce region-build-btn" data-id="' + region.id + '">Build</button>';
-            html += ' <button class="fleet-action-btn attack region-destroy-btn" data-id="' + region.id + '">Destroy</button>';
-            html += '</td>';
-            html += '</tr>';
-        });
-
-        html += '</table>';
-        regionContainer.innerHTML = html;
+        regionContainer.innerHTML = html`<table class="uw-table uw-table-compact">
+            <tr class="uw-table-head">
+                <th class="region-pos-col text-center uw-sortable" data-sort="position">Pos${getSortArrow('position')}</th>
+                <th class="text-center uw-sortable uw-cell-small" data-sort="population">Population${getSortArrow('population')}</th>
+                <th class="text-center uw-sortable uw-cell-small" data-sort="morale">Morale${getSortArrow('morale')}</th>
+                ${categories.map(function (cat) {
+                    return html`<th class="text-center uw-sortable uw-cell-small" data-sort="${cat.key}">${cat.label}${getSortArrow(cat.key)}</th>`;
+                })}
+                <th class="region-actions-col text-center">Actions</th>
+            </tr>
+            ${allRegions.map(function (region) {
+                return html`<tr>
+                    <td class="region-pos-col text-center">${region.x}, ${region.y}</td>
+                    <td class="text-center uw-cell-small">${region.population} / ${region.maxPopulation}</td>
+                    <td class="text-center uw-cell-small">${region.morale}%</td>
+                    ${categoryCells(region)}
+                    <td class="region-actions-col text-center">
+                        <button class="fleet-action-btn reinforce region-build-btn" data-id="${region.id}">Build</button>
+                        <button class="fleet-action-btn attack region-destroy-btn" data-id="${region.id}">Destroy</button>
+                    </td>
+                </tr>`;
+            })}
+        </table>`;
 
         // Header click handlers for sorting
         regionContainer.querySelectorAll('th[data-sort]').forEach(function (th) {
@@ -186,12 +183,6 @@
             }
         }
         return null;
-    }
-
-    function escapeHtml(text) {
-        const div = document.createElement('div');
-        div.appendChild(document.createTextNode(text));
-        return div.innerHTML;
     }
 
     window.WorldRegionOverview = {

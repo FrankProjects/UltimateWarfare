@@ -23,26 +23,6 @@ final class FederationApplicationController extends BaseGameController
         $this->federationApplicationActionService = $federationApplicationActionService;
     }
 
-    public function applicationsApi(): JsonResponse
-    {
-        $player = $this->getPlayer();
-
-        if ($player->getFederation() === null) {
-            return new JsonResponse(['success' => false, 'message' => 'Not in a federation']);
-        }
-
-        $applications = [];
-        foreach ($player->getFederation()->getFederationApplications() as $application) {
-            $applications[] = [
-                'id' => $application->getId(),
-                'playerName' => $application->getPlayer()->getName(),
-                'application' => $application->getApplication(),
-            ];
-        }
-
-        return new JsonResponse(['success' => true, 'applications' => $applications]);
-    }
-
     public function acceptApi(int $federationApplicationId): JsonResponse
     {
         try {
@@ -53,7 +33,7 @@ final class FederationApplicationController extends BaseGameController
 
             return new JsonResponse(['success' => true, 'message' => 'Application accepted']);
         } catch (Throwable $e) {
-            return new JsonResponse(['success' => false, 'message' => $e->getMessage()]);
+            return new JsonResponse(['success' => false, 'message' => $e->getMessage()], 400);
         }
     }
 
@@ -67,7 +47,7 @@ final class FederationApplicationController extends BaseGameController
 
             return new JsonResponse(['success' => true, 'message' => 'Application rejected']);
         } catch (Throwable $e) {
-            return new JsonResponse(['success' => false, 'message' => $e->getMessage()]);
+            return new JsonResponse(['success' => false, 'message' => $e->getMessage()], 400);
         }
     }
 
@@ -77,14 +57,14 @@ final class FederationApplicationController extends BaseGameController
             $player = $this->getPlayer();
             $federation = $this->federationRepository->findByIdAndWorld($federationId, $player->getWorld());
             if ($federation === null) {
-                return new JsonResponse(['success' => false, 'message' => 'Federation not found']);
+                return new JsonResponse(['success' => false, 'message' => 'Federation not found'], 404);
             }
 
             /** @var array{application?: string} $data */
             $data = json_decode($request->getContent(), true);
             $application = trim($data['application'] ?? '');
             if ($application === '') {
-                return new JsonResponse(['success' => false, 'message' => 'Application text is required']);
+                return new JsonResponse(['success' => false, 'message' => 'Application text is required'], 400);
             }
 
             $this->federationApplicationActionService->sendFederationApplication(
@@ -95,7 +75,7 @@ final class FederationApplicationController extends BaseGameController
 
             return new JsonResponse(['success' => true, 'message' => 'Application sent successfully']);
         } catch (Throwable $e) {
-            return new JsonResponse(['success' => false, 'message' => $e->getMessage()]);
+            return new JsonResponse(['success' => false, 'message' => $e->getMessage()], 400);
         }
     }
 }

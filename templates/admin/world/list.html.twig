@@ -64,11 +64,13 @@
                             </p>
                             <p>
                                 <form method="POST" action="{{ path('Admin/World/Reset', {'worldId': world.id}) }}" class="d-inline">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('admin_world_reset_' ~ world.id) }}">
                                     <button type="submit" class="btn btn-danger">Reset</button>
                                 </form>
                             </p>
                             <p>
                                 <form method="POST" action="{{ path('Admin/World/Remove', {'worldId': world.id}) }}" class="d-inline">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('admin_world_remove_' ~ world.id) }}">
                                     <button type="submit" class="btn btn-danger">Remove</button>
                                 </form>
                             </p>
