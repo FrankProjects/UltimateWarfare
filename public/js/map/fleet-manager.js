@@ -719,7 +719,7 @@ class FleetManager {
                 html += `<li>${escape(building.name)} (level ${escape(building.level)}) destroyed</li>`;
             });
 
-            return html === '' ? '<li class="text-muted">No losses</li>' : html;
+            return html === '' ? '<li class="text-muted-uw">No losses</li>' : html;
         };
 
         return `

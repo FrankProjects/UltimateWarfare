@@ -36,7 +36,7 @@ class GroundBattlePhaseTest extends TestCase
                 'Defending Mine Field (level 10) has 1250 mine health left',
                 'Attacking Tanks fire with 12160 attack power',
                 'defending Mine Field (level 10) was destroyed',
-                'Attacking Fighters fire with 200 attack power',
+                'No targets for attacking Fighters',
             ],
             $battlePhase->getBattleLog()
         );
@@ -85,7 +85,7 @@ class GroundBattlePhaseTest extends TestCase
                 'Starting ground Battle Phase',
                 'Attacking Mine Sweepers clear 2500 mines',
                 'Defending Mine Field (level 10) was cleared',
-                'Attacking Mine Sweepers fire with 1500 attack power',
+                'No targets for attacking Mine Sweepers',
             ],
             $battlePhase->getBattleLog()
         );
@@ -188,7 +188,7 @@ class GroundBattlePhaseTest extends TestCase
                 'Starting ground Battle Phase',
                 'Attacking Artillery bombard the defending Bunker (level 1) for 1000 damage',
                 'Defending Bunker (level 1) was destroyed',
-                'Attacking Artillery fire with 500 attack power',
+                'No targets for attacking Artillery',
             ],
             $battlePhase->getBattleLog()
         );
