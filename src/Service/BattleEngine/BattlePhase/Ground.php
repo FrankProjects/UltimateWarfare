@@ -13,7 +13,9 @@ use FrankProjects\UltimateWarfare\Service\BattleEngine\BattlePhase;
 
 /**
  * Before the speed tiers, attacking Mine Sweepers clear mines, the Mine Field detonates on the attacking
- * troops and attacking Artillery bombard the Bunker. During the speed tiers the Bunker shelters defending troops.
+ * troops and attacking Artillery bombard the Bunker; the power they spend on it is not fired again. During
+ * the speed tiers the Bunker shelters defending troops, and the ground defence of defending aircraft is
+ * scaled by the defender's air superiority.
  */
 final class Ground extends BattlePhase
 {
@@ -23,12 +25,49 @@ final class Ground extends BattlePhase
 
     private bool $bunkerShelterLogged = false;
 
+    /**
+     * Share of the remaining air power held by the defender, fixed at the start of this phase
+     */
+    private ?float $airSuperiority = null;
+
+    /**
+     * Attack power of attacking Artillery groups spent on bombarding the Bunker, keyed by object id
+     *
+     * @var array<int, int>
+     */
+    private array $bombardmentPowerSpent = [];
+
     #[\Override]
     protected function beforeSpeedTiers(): void
     {
+        $this->logCloseAirSupport();
         $this->sweepMines(GameUnitEnum::MINE_FIELD, GameUnitEnum::MINE_SWEEPER, self::MINES_CLEARED_PER_SWEEPER);
         $this->detonateMines(GameUnitEnum::MINE_FIELD, GameUnitCategory::TROOPS);
         $this->bombardBunker();
+    }
+
+    /**
+     * Defending aircraft only support the ground fight as far as they hold the skies
+     */
+    #[\Override]
+    protected function getUnitDefensePower(WorldRegionStackableUnit|WorldRegionLeveledUnit $defenderGameUnit): int
+    {
+        $power = parent::getUnitDefensePower($defenderGameUnit);
+
+        return $this->isDefendingAircraft($defenderGameUnit)
+            ? (int) floor($power * $this->getAirSuperiority())
+            : $power;
+    }
+
+    /**
+     * Artillery fire only the power they did not spend on bombarding the Bunker
+     */
+    #[\Override]
+    protected function getVolleyAttackPower(FleetUnit $fleetUnit): int
+    {
+        $spent = $this->bombardmentPowerSpent[spl_object_id($fleetUnit)] ?? 0;
+
+        return max(0, parent::getVolleyAttackPower($fleetUnit) - $spent);
     }
 
     /**
@@ -82,32 +121,45 @@ final class Ground extends BattlePhase
     }
 
     /**
-     * Attacking Artillery bombard the Bunker before the battle, ignoring its armor
+     * Attacking Artillery bombard the Bunker before the battle, ignoring its armor. Only the power needed to
+     * destroy it is spent; the rest is fired in the speed tiers.
      */
     private function bombardBunker(): void
     {
         $bunker = $this->findDefenderLeveledUnit(GameUnitEnum::BUNKER);
-        if ($bunker === null) {
+        if ($bunker === null || $this->defenderDamageMultiplier <= 0) {
             return;
         }
+
+        $artilleryGroups = array_filter(
+            $this->attackerGameUnits,
+            fn (FleetUnit $fleetUnit): bool => $fleetUnit->getGameUnit() === GameUnitEnum::ARTILLERY
+        );
 
         $rawPower = 0;
-        foreach ($this->attackerGameUnits as $fleetUnit) {
-            if ($fleetUnit->getGameUnit() === GameUnitEnum::ARTILLERY) {
-                $rawPower += $this->getUnitAttackPower($fleetUnit);
-            }
+        foreach ($artilleryGroups as $fleetUnit) {
+            $rawPower += $this->getUnitAttackPower($fleetUnit);
         }
 
-        $power = (int) ($rawPower * $this->defenderDamageMultiplier);
-        if ($power <= 0) {
+        $neededRawPower = (int) ceil($bunker->getHealth() / $this->defenderDamageMultiplier);
+        $spentRawPower = min($rawPower, $neededRawPower);
+        $damage = min($bunker->getHealth(), (int) ($spentRawPower * $this->defenderDamageMultiplier));
+        if ($damage <= 0) {
             return;
+        }
+
+        $remainingToSpend = $spentRawPower;
+        foreach ($artilleryGroups as $fleetUnit) {
+            $spent = min($this->getUnitAttackPower($fleetUnit), $remainingToSpend);
+            $this->bombardmentPowerSpent[spl_object_id($fleetUnit)] = $spent;
+            $remainingToSpend -= $spent;
         }
 
         $this->addToBattleLog(
-            "Attacking Artillery bombard the defending {$this->getUnitName($bunker)} for {$power} damage"
+            "Attacking Artillery bombard the defending {$this->getUnitName($bunker)} for {$damage} damage"
         );
 
-        $remainingHealth = $bunker->getHealth() - $power;
+        $remainingHealth = $bunker->getHealth() - $damage;
         if ($remainingHealth <= 0) {
             $this->removeDefenderGameUnit($bunker);
             $this->addToBattleLog("Defending {$this->getUnitName($bunker)} was destroyed");
@@ -115,6 +167,69 @@ final class Ground extends BattlePhase
         }
 
         $bunker->setHealth($remainingHealth);
+    }
+
+    private function logCloseAirSupport(): void
+    {
+        $hasDefendingAircraft = false;
+        foreach ($this->defenderGameUnits as $defenderGameUnit) {
+            if ($this->isDefendingAircraft($defenderGameUnit) && $defenderGameUnit->getAmount() > 0) {
+                $hasDefendingAircraft = true;
+                break;
+            }
+        }
+
+        if (!$hasDefendingAircraft) {
+            return;
+        }
+
+        $percentage = (int) round($this->getAirSuperiority() * 100);
+        $this->addToBattleLog(
+            $percentage > 0
+                ? "Defending aircraft provide close air support at {$percentage}% air superiority"
+                : 'Attacking aircraft hold the skies: defending aircraft cannot provide close air support'
+        );
+    }
+
+    /**
+     * Air defence of the defending aircraft against the air attack of the attacking aircraft that survived
+     * the air phase: 1 when the attacker has no aircraft left
+     */
+    private function getAirSuperiority(): float
+    {
+        if ($this->airSuperiority !== null) {
+            return $this->airSuperiority;
+        }
+
+        $defenderAirPower = 0;
+        foreach ($this->defenderGameUnits as $defenderGameUnit) {
+            if ($this->isDefendingAircraft($defenderGameUnit)) {
+                $defenderAirPower += $this->getGameUnit($defenderGameUnit)->getBattleStats()->getAirBattleStats()
+                    ->getDefence() * $defenderGameUnit->getAmount();
+            }
+        }
+
+        $attackerAirPower = 0;
+        foreach ($this->attackerGameUnits as $fleetUnit) {
+            if ($this->hasGameUnitCategory($fleetUnit, GameUnitCategory::AIR_UNITS)) {
+                $attackerAirPower += $this->getGameUnit($fleetUnit)->getBattleStats()->getAirBattleStats()
+                    ->getAttack() * $fleetUnit->getAmount();
+            }
+        }
+
+        $totalAirPower = $defenderAirPower + $attackerAirPower;
+        $this->airSuperiority = $totalAirPower > 0 ? $defenderAirPower / $totalAirPower : 0.0;
+
+        return $this->airSuperiority;
+    }
+
+    /**
+     * @phpstan-assert-if-true WorldRegionStackableUnit $defenderGameUnit
+     */
+    private function isDefendingAircraft(WorldRegionStackableUnit|WorldRegionLeveledUnit $defenderGameUnit): bool
+    {
+        return $defenderGameUnit instanceof WorldRegionStackableUnit
+            && $this->hasGameUnitCategory($defenderGameUnit, GameUnitCategory::AIR_UNITS);
     }
 
     private function getBunkerCapacity(WorldRegionLeveledUnit $bunker): int

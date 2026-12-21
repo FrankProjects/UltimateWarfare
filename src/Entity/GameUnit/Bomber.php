@@ -27,7 +27,9 @@ final class Bomber extends GameUnit
             netWorth: 130,
             timestamp: 18000,
             description: 'Bombers are tough but slow and poor in a dogfight. Escort them with fighters '
-                . 'to protect them from enemy aircraft, and beware of flak, which ignores their armor.',
+                . 'to protect them from enemy aircraft, and beware of flak, which ignores their armor. '
+                . 'Defending aircraft support the ground fight while they hold the skies, and retreat to the '
+                . 'nearest Airfield in range when theirs is captured.',
             gameUnitCategory: GameUnitCategory::AIR_UNITS,
             behaviorClass: AirUnitBehavior::class,
             cost: new Cost(cash: 20000, food: 2000, wood: 200, steel: 600),
@@ -38,7 +40,13 @@ final class Bomber extends GameUnit
                 armor: 4,
                 travelSpeed: 500,
                 airBattleStats: new AirBattleStats(attack: 100, attackSpeed: 150, defence: 150, defenceSpeed: 150),
-                groundBattleStats: new GroundBattleStats(attack: 2500, attackSpeed: 60),
+                groundBattleStats: new GroundBattleStats(
+                    attack: 2500,
+                    attackSpeed: 60,
+                    defence: 1250,
+                    defenceSpeed: 60,
+                ),
+                maxTravelDistance: 4,
             ),
             population: 4,
         );

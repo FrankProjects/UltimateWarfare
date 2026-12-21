@@ -76,6 +76,24 @@ class BattleLossCalculatorTest extends TestCase
         );
     }
 
+    public function testRetreatedAircraftOfACapturedRegionAreNotLost(): void
+    {
+        $attackingTanks = FleetUnit::createForFleet(new Fleet(), GameUnitEnum::TANK, 10);
+        $house = WorldRegionStackableUnit::create(new WorldRegion(), GameUnitEnum::HOUSE, 20);
+        $fighters = WorldRegionStackableUnit::create(new WorldRegion(), GameUnitEnum::FIGHTER, 30);
+
+        $calculator = new BattleLossCalculator([$attackingTanks], [$house, $fighters]);
+
+        $fighters->setAmount(22);
+
+        $lostUnits = $calculator->calculate([$attackingTanks], [$house, $fighters], true, [$fighters]);
+
+        self::assertSame(
+            [GameUnitEnum::HOUSE->value => 20, GameUnitEnum::FIGHTER->value => 8],
+            $lostUnits['defender']
+        );
+    }
+
     public function testLossesOfTheSameUnitAreAddedUp(): void
     {
         $defendingSoldiers = WorldRegionStackableUnit::create(new WorldRegion(), GameUnitEnum::SOLDIER, 100);

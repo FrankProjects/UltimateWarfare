@@ -27,7 +27,9 @@ final class Fighter extends GameUnit
             netWorth: 75,
             timestamp: 7200,
             description: 'Fast and agile, fighters fight for control of the air. Each fighter escorts '
-                . 'one bomber, reducing the damage it takes from enemy aircraft. Flak only half hurts fighters.',
+                . 'one bomber, reducing the damage it takes from enemy aircraft. Flak only half hurts fighters. '
+                . 'Defending aircraft support the ground fight while they hold the skies, and retreat to the '
+                . 'nearest Airfield in range when theirs is captured.',
             gameUnitCategory: GameUnitCategory::AIR_UNITS,
             behaviorClass: AirUnitBehavior::class,
             cost: new Cost(cash: 8000, food: 1000, wood: 100, steel: 250),
@@ -38,7 +40,8 @@ final class Fighter extends GameUnit
                 armor: 5,
                 travelSpeed: 500,
                 airBattleStats: new AirBattleStats(attack: 1200, attackSpeed: 300, defence: 1300, defenceSpeed: 310),
-                groundBattleStats: new GroundBattleStats(attack: 40, attackSpeed: 100),
+                groundBattleStats: new GroundBattleStats(attack: 40, attackSpeed: 100, defence: 20, defenceSpeed: 100),
+                maxTravelDistance: 4,
             ),
             population: 1,
         );

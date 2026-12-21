@@ -192,6 +192,14 @@ abstract class BattlePhase implements IBattlePhase
     }
 
     /**
+     * The power an attacking unit group fires with in the speed tiers
+     */
+    protected function getVolleyAttackPower(FleetUnit $fleetUnit): int
+    {
+        return $this->getUnitAttackPower($fleetUnit);
+    }
+
+    /**
      * @return array<int, int> Distinct speeds of all unit groups with power in this phase, fastest first
      */
     private function getSpeeds(): array
@@ -234,7 +242,7 @@ abstract class BattlePhase implements IBattlePhase
         $rawAttackPower = 0;
         $attackerNames = [];
         foreach ($this->attackerGameUnits as $fleetUnit) {
-            $power = $this->getUnitAttackPower($fleetUnit);
+            $power = $this->getVolleyAttackPower($fleetUnit);
             if ($power > 0 && $this->getUnitBattleStats($fleetUnit)->getAttackSpeed() === $speed) {
                 $rawAttackPower += $power;
                 $attackerNames[] = $this->getUnitName($fleetUnit);

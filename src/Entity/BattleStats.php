@@ -13,6 +13,7 @@ class BattleStats
     private int $health = 1;
     private int $armor = 1;
     private int $travelSpeed = 0;
+    private int $maxTravelDistance = 0;
     private AirBattleStats $airBattleStats;
     private SeaBattleStats $seaBattleStats;
     private GroundBattleStats $groundBattleStats;
@@ -23,8 +24,10 @@ class BattleStats
         int $travelSpeed = 0,
         AirBattleStats $airBattleStats = new AirBattleStats(),
         SeaBattleStats $seaBattleStats = new SeaBattleStats(),
-        GroundBattleStats $groundBattleStats = new GroundBattleStats()
+        GroundBattleStats $groundBattleStats = new GroundBattleStats(),
+        int $maxTravelDistance = 0
     ) {
+        $this->maxTravelDistance = $maxTravelDistance;
         $this->health = $health;
         $this->armor = $armor;
         $this->travelSpeed = $travelSpeed;
@@ -46,6 +49,14 @@ class BattleStats
     public function getTravelSpeed(): int
     {
         return $this->travelSpeed;
+    }
+
+    /**
+     * The farthest, in regions, a unit can fly on its own, like when it retreats; 0 when it has no range
+     */
+    public function getMaxTravelDistance(): int
+    {
+        return $this->maxTravelDistance;
     }
 
     public function getAirBattleStats(): AirBattleStats

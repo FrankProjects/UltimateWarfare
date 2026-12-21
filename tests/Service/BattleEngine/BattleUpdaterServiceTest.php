@@ -10,6 +10,7 @@ use FrankProjects\UltimateWarfare\Entity\Enum\GameUnitEnum;
 use FrankProjects\UltimateWarfare\Entity\Fleet;
 use FrankProjects\UltimateWarfare\Entity\FleetUnit;
 use FrankProjects\UltimateWarfare\Entity\Player;
+use FrankProjects\UltimateWarfare\Entity\World;
 use FrankProjects\UltimateWarfare\Entity\WorldRegion;
 use FrankProjects\UltimateWarfare\Entity\WorldRegionLeveledUnit;
 use FrankProjects\UltimateWarfare\Entity\WorldRegionStackableUnit;
@@ -23,6 +24,7 @@ use FrankProjects\UltimateWarfare\Repository\PlayerRepository;
 use FrankProjects\UltimateWarfare\Repository\WorldRegionLeveledUnitRepository;
 use FrankProjects\UltimateWarfare\Repository\WorldRegionRepository;
 use FrankProjects\UltimateWarfare\Repository\WorldRegionStackableUnitRepository;
+use FrankProjects\UltimateWarfare\Service\BattleEngine\AircraftRetreat;
 use FrankProjects\UltimateWarfare\Service\BattleEngine\BattleUpdaterService;
 use FrankProjects\UltimateWarfare\Service\NetWorthUpdaterService;
 use FrankProjects\UltimateWarfare\Service\MoraleUpdaterService;
@@ -178,6 +180,132 @@ class BattleUpdaterServiceTest extends TestCase
         self::assertCount(1, $target->getWorldRegionStackableUnits());
     }
 
+    public function testAircraftRetreatToNearestAirfield(): void
+    {
+        $defender = new Player();
+        $lostRegion = $this->createRegionOf($defender, 5, 5);
+        $lostRegion->setMorale(70);
+        $lostRegion->setMoraleTimestamp(time());
+        $fighters = WorldRegionStackableUnit::create($lostRegion, GameUnitEnum::FIGHTER, 20);
+        $soldiers = WorldRegionStackableUnit::create($lostRegion, GameUnitEnum::SOLDIER, 50);
+
+        $this->createRegionOf($defender, 6, 5);
+        $farAirfield = $this->createRegionOf($defender, 9, 5);
+        WorldRegionLeveledUnit::create($farAirfield, GameUnitEnum::AIRFIELD, 5, 30000);
+        $nearAirfield = $this->createRegionOf($defender, 7, 5);
+        WorldRegionLeveledUnit::create($nearAirfield, GameUnitEnum::AIRFIELD, 1, 6000);
+        $enemyAirfield = $this->createRegionOf(new Player(), 4, 5);
+        WorldRegionLeveledUnit::create($enemyAirfield, GameUnitEnum::AIRFIELD, 5, 30000);
+
+        $aircraftRetreats = $this->createService()->findAircraftRetreats($lostRegion, [$fighters, $soldiers], time());
+
+        self::assertCount(1, $aircraftRetreats);
+        self::assertSame($nearAirfield, $aircraftRetreats[0]->getWorldRegion());
+        self::assertSame([$fighters], $aircraftRetreats[0]->getGameUnits());
+        self::assertSame(60, $aircraftRetreats[0]->getMorale());
+    }
+
+    public function testAircraftRetreatToHighestAirfieldAtTheSameDistance(): void
+    {
+        $defender = new Player();
+        $lostRegion = $this->createRegionOf($defender, 5, 5);
+        $bombers = WorldRegionStackableUnit::create($lostRegion, GameUnitEnum::BOMBER, 5);
+        $lowAirfield = $this->createRegionOf($defender, 7, 5);
+        WorldRegionLeveledUnit::create($lowAirfield, GameUnitEnum::AIRFIELD, 1, 6000);
+        $highAirfield = $this->createRegionOf($defender, 3, 5);
+        WorldRegionLeveledUnit::create($highAirfield, GameUnitEnum::AIRFIELD, 3, 18000);
+
+        $aircraftRetreats = $this->createService()->findAircraftRetreats($lostRegion, [$bombers], time());
+
+        self::assertSame($highAirfield, $aircraftRetreats[0]->getWorldRegion());
+    }
+
+    public function testAircraftOnlyRetreatToAirfieldsWithinTheirMaxTravelDistance(): void
+    {
+        $defender = new Player();
+        $lostRegion = $this->createRegionOf($defender, 5, 5);
+        $fighters = WorldRegionStackableUnit::create($lostRegion, GameUnitEnum::FIGHTER, 20);
+        $strategicBombers = WorldRegionStackableUnit::create($lostRegion, GameUnitEnum::STRATEGIC_BOMBER, 4);
+        $neighbour = $this->createRegionOf($defender, 6, 5);
+        // 5 regions away: beyond the 4 of fighters, within the 10 of strategic bombers
+        $airfield = $this->createRegionOf($defender, 10, 5);
+        WorldRegionLeveledUnit::create($airfield, GameUnitEnum::AIRFIELD, 1, 6000);
+
+        $aircraftRetreats = $this->createService()->findAircraftRetreats(
+            $lostRegion,
+            [$fighters, $strategicBombers],
+            time()
+        );
+
+        self::assertCount(2, $aircraftRetreats);
+        self::assertSame($neighbour, $aircraftRetreats[0]->getWorldRegion());
+        self::assertSame([$fighters], $aircraftRetreats[0]->getGameUnits());
+        self::assertSame($airfield, $aircraftRetreats[1]->getWorldRegion());
+        self::assertSame([$strategicBombers], $aircraftRetreats[1]->getGameUnits());
+    }
+
+    public function testAircraftWithoutAirfieldRetreatToNeighbouringLandRegion(): void
+    {
+        $defender = new Player();
+        $lostRegion = $this->createRegionOf($defender, 5, 5);
+        $bombers = WorldRegionStackableUnit::create($lostRegion, GameUnitEnum::BOMBER, 5);
+        $this->createRegionOf($defender, 8, 5);
+        $waterRegion = $this->createRegionOf($defender, 4, 5);
+        $waterRegion->setType(WorldRegion::TYPE_WATER);
+        $neighbour = $this->createRegionOf($defender, 6, 5);
+
+        $aircraftRetreats = $this->createService()->findAircraftRetreats($lostRegion, [$bombers], time());
+
+        self::assertSame($neighbour, $aircraftRetreats[0]->getWorldRegion());
+    }
+
+    public function testAircraftHaveNowhereToRetreatWithoutAirfieldInRangeOrNeighbouringRegion(): void
+    {
+        $defender = new Player();
+        $lostRegion = $this->createRegionOf($defender, 5, 5);
+        $fighters = WorldRegionStackableUnit::create($lostRegion, GameUnitEnum::FIGHTER, 20);
+        $airfield = $this->createRegionOf($defender, 10, 5);
+        WorldRegionLeveledUnit::create($airfield, GameUnitEnum::AIRFIELD, 1, 6000);
+
+        self::assertSame([], $this->createService()->findAircraftRetreats($lostRegion, [$fighters], time()));
+    }
+
+    public function testNoAircraftRetreatWithoutSurvivingAircraft(): void
+    {
+        $defender = new Player();
+        $lostRegion = $this->createRegionOf($defender, 5, 5);
+        $soldiers = WorldRegionStackableUnit::create($lostRegion, GameUnitEnum::SOLDIER, 50);
+        $airfield = $this->createRegionOf($defender, 6, 5);
+        WorldRegionLeveledUnit::create($airfield, GameUnitEnum::AIRFIELD, 1, 6000);
+
+        self::assertSame([], $this->createService()->findAircraftRetreats($lostRegion, [$soldiers], time()));
+    }
+
+    public function testBattleWonMovesRetreatingAircraftAndMergesTheirMorale(): void
+    {
+        $defender = new Player();
+        $target = $this->createRegionOf($defender);
+        $fighters = WorldRegionStackableUnit::create($target, GameUnitEnum::FIGHTER, 2);
+        $retreatRegion = $this->createRegionOf($defender);
+        $retreatRegion->setMorale(100);
+        $retreatRegion->setMoraleTimestamp(time());
+        $existingFighters = WorldRegionStackableUnit::create($retreatRegion, GameUnitEnum::FIGHTER, 2);
+
+        $fleet = new Fleet();
+        $fleet->setPlayer(new Player());
+        $fleet->setWorldRegion(new WorldRegion());
+        $fleet->setTargetWorldRegion($target);
+
+        $this->createServiceForFleet(
+            self::createStub(FleetRepository::class),
+            self::createStub(FleetUnitRepository::class)
+        )->updateBattleWon($fleet, [], [new AircraftRetreat($retreatRegion, [$fighters], 60)]);
+
+        self::assertSame(4, $existingFighters->getAmount());
+        // 2 Fighters at 100 and 2 retreating Fighters at 60
+        self::assertSame(80, $retreatRegion->getMorale());
+    }
+
     public function testBattleLostKeepsSurvivingAttackersInFleet(): void
     {
         $fleet = new Fleet();
@@ -275,6 +403,24 @@ class BattleUpdaterServiceTest extends TestCase
 
         $this->expectException(RuntimeException::class);
         $service->updateBattleLost($fleet, [], []);
+    }
+
+    private function createRegionOf(Player $player, int $x = 5, int $y = 5): WorldRegion
+    {
+        $region = new WorldRegion();
+        $region->setType(WorldRegion::TYPE_GRASSLAND);
+        $region->setPlayer($player);
+        $region->setWorld(new World());
+        $region->setX($x);
+        $region->setY($y);
+        $player->getWorldRegions()->add($region);
+
+        return $region;
+    }
+
+    private function createService(): BattleUpdaterService
+    {
+        return $this->createServiceForPlayers(self::createStub(PlayerRepository::class));
     }
 
     private function createOwnedRegion(): WorldRegion

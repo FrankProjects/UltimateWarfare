@@ -53,17 +53,19 @@ final class BattleLossCalculator
     /**
      * Units are keyed by game unit enum value with the amount lost; buildings with the level they had.
      * When the attacker won, the defender loses everything that was in the region, but reinforcements
-     * that survived return home.
+     * that survived return home and surviving aircraft that retreated are kept.
      *
      * @param FleetUnit[] $survivingAttackerGameUnits
      * @param array<WorldRegionStackableUnit|WorldRegionLeveledUnit> $survivingDefenderGameUnits
+     * @param WorldRegionStackableUnit[] $retreatedGameUnits
      *
      * @return LostUnits
      */
     public function calculate(
         array $survivingAttackerGameUnits,
         array $survivingDefenderGameUnits,
-        bool $attackerWon
+        bool $attackerWon,
+        array $retreatedGameUnits = []
     ): array {
         $lostUnits = ['attacker' => [], 'defender' => [], 'defenderBuildings' => []];
 
@@ -78,7 +80,7 @@ final class BattleLossCalculator
 
         foreach ($this->defenders as [$defenderGameUnit, $start, $isReinforcement]) {
             $survived = in_array($defenderGameUnit, $survivingDefenderGameUnits, true)
-                && ($isReinforcement || !$attackerWon);
+                && ($isReinforcement || !$attackerWon || in_array($defenderGameUnit, $retreatedGameUnits, true));
 
             if ($defenderGameUnit instanceof WorldRegionLeveledUnit) {
                 if (!$survived) {
