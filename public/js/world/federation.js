@@ -457,7 +457,8 @@
 
         const fed = cachedStatus.federation;
         const playerRes = cachedStatus.playerResources;
-        const canWithdraw = cachedStatus.hierarchy >= 5;
+        // Captain and up, like FederationBankActionService::withdraw()
+        const canWithdraw = cachedStatus.hierarchy >= 3;
 
         let html = '<div class="fed-bank-tabs">';
         html += '<button class="uw-btn" id="fedBankDepositTab">Deposit</button>';
