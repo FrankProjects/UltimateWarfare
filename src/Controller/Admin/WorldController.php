@@ -87,8 +87,13 @@ final class WorldController extends AbstractController
         );
     }
 
-    public function remove(int $worldId): RedirectResponse
+    public function remove(Request $request, int $worldId): RedirectResponse
     {
+        if (!$this->isCsrfTokenValid('admin_world_remove_' . $worldId, (string) $request->request->get('_token'))) {
+            $this->addFlash('error', 'Invalid CSRF token');
+            return $this->redirectToRoute('Admin/World/List', [], 302);
+        }
+
         try {
             $this->worldActionService->remove($worldId);
             $this->addFlash('success', 'World removed!');
@@ -99,8 +104,13 @@ final class WorldController extends AbstractController
         return $this->redirectToRoute('Admin/World/List', [], 302);
     }
 
-    public function reset(int $worldId): RedirectResponse
+    public function reset(Request $request, int $worldId): RedirectResponse
     {
+        if (!$this->isCsrfTokenValid('admin_world_reset_' . $worldId, (string) $request->request->get('_token'))) {
+            $this->addFlash('error', 'Invalid CSRF token');
+            return $this->redirectToRoute('Admin/World/List', [], 302);
+        }
+
         try {
             $this->worldActionService->reset($worldId);
             $this->addFlash('success', 'World reset!');

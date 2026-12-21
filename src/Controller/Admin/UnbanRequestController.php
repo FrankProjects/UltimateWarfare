@@ -8,6 +8,7 @@ use FrankProjects\UltimateWarfare\Repository\UnbanRequestRepository;
 use FrankProjects\UltimateWarfare\Service\Action\UserActionService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 final class UnbanRequestController extends AbstractController
@@ -33,8 +34,14 @@ final class UnbanRequestController extends AbstractController
         );
     }
 
-    public function remove(int $unbanRequestId): RedirectResponse
+    public function remove(Request $request, int $unbanRequestId): RedirectResponse
     {
+        $token = (string) $request->request->get('_token');
+        if (!$this->isCsrfTokenValid('admin_unban_request_remove_' . $unbanRequestId, $token)) {
+            $this->addFlash('error', 'Invalid CSRF token');
+            return $this->redirectToRoute('Admin/UnbanRequest/List', [], 302);
+        }
+
         $unbanRequest = $this->unbanRequestRepository->find($unbanRequestId);
         if ($unbanRequest === null) {
             $this->addFlash('error', 'UnbanRequest does not exist');
@@ -46,8 +53,14 @@ final class UnbanRequestController extends AbstractController
         return $this->redirectToRoute('Admin/UnbanRequest/List', [], 302);
     }
 
-    public function unban(int $unbanRequestId): RedirectResponse
+    public function unban(Request $request, int $unbanRequestId): RedirectResponse
     {
+        $token = (string) $request->request->get('_token');
+        if (!$this->isCsrfTokenValid('admin_unban_request_unban_' . $unbanRequestId, $token)) {
+            $this->addFlash('error', 'Invalid CSRF token');
+            return $this->redirectToRoute('Admin/UnbanRequest/List', [], 302);
+        }
+
         $unbanRequest = $this->unbanRequestRepository->find($unbanRequestId);
         if ($unbanRequest === null) {
             $this->addFlash('error', 'UnbanRequest does not exist');
