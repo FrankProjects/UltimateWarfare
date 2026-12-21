@@ -1,0 +1,29 @@
+{#
+ # Another player's profile (ProfileController::playerProfileApi()), loaded by player-profile.js through panel.js
+ #}
+<div data-slot="content">
+    <table class="uw-table">
+        <tr>
+            <td><strong>Player</strong></td>
+            <td>{{ profilePlayer.name }}</td>
+        </tr>
+        <tr>
+            <td><strong>Joined</strong></td>
+            <td><time data-timestamp="{{ profilePlayer.timestampJoined }}">{{ profilePlayer.timestampJoined|date('Y-m-d H:i:s') }}</time></td>
+        </tr>
+        <tr>
+            <td><strong>Regions</strong></td>
+            <td>{{ profilePlayer.worldRegions|length }}</td>
+        </tr>
+        <tr>
+            <td><strong>Net Worth</strong></td>
+            <td>{{ profilePlayer.netWorth|number_format }}</td>
+        </tr>
+        {% if profilePlayer.federation is not null %}
+            <tr>
+                <td><strong>Federation</strong></td>
+                <td>{{ profilePlayer.federation.name }}</td>
+            </tr>
+        {% endif %}
+    </table>
+</div>

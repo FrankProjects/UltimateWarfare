@@ -262,9 +262,13 @@ Game/Api/Profile/Surrender:
     methods: [POST]
 
 Game/Api/Worlds:
-    path:      /game/api/worlds
+    path:      /game/api/worlds/{tab}
     controller: FrankProjects\UltimateWarfare\Controller\Game\WorldController::worldsApi
     methods: [GET]
+    defaults:
+        tab: ''
+    requirements:
+        tab: '[a-z]*'
 
 Game/Account/Delete:
     path:      /game/account/delete
@@ -420,20 +424,14 @@ Game/Api/Statistics:
     controller: FrankProjects\UltimateWarfare\Controller\Game\StatisticsController::statisticsApi
     methods: [GET]
 
-Game/Api/Market/BuyList:
-    path:      /game/api/market/buy-list
-    controller: FrankProjects\UltimateWarfare\Controller\Game\MarketController::marketBuyListApi
+Game/Api/Market/Panel:
+    path:      /game/api/market/panel/{tab}
+    controller: FrankProjects\UltimateWarfare\Controller\Game\MarketController::panelApi
     methods: [GET]
-
-Game/Api/Market/SellList:
-    path:      /game/api/market/sell-list
-    controller: FrankProjects\UltimateWarfare\Controller\Game\MarketController::marketSellListApi
-    methods: [GET]
-
-Game/Api/Market/MyOrders:
-    path:      /game/api/market/my-orders
-    controller: FrankProjects\UltimateWarfare\Controller\Game\MarketController::marketMyOrdersApi
-    methods: [GET]
+    defaults:
+        tab: ''
+    requirements:
+        tab: '[a-z]*'
 
 Game/Api/Market/Action:
     path:      /game/api/market/{action}/{marketItemId}

@@ -21,6 +21,13 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 final class UserController extends BaseGameController
 {
+    private const array PROFILE_TABS = [
+        'info' => 'Account Info',
+        'password' => 'Password',
+        'data' => 'Your Data',
+        'surrender' => 'Surrender',
+    ];
+
     private UserRepository $userRepository;
     private UnbanRequestRepository $unbanRequestRepository;
     private UserActionService $userActionService;
@@ -121,24 +128,23 @@ final class UserController extends BaseGameController
         );
     }
 
-    public function profileApi(): JsonResponse
+    /**
+     * The profile panel (templates/v2/game/world/profile/): ?tab=info|password|data|surrender
+     */
+    public function profileApi(Request $request): Response
     {
         $user = $this->getGameUser();
         $player = $this->getPlayer();
-        $isFederationGeneral = $player->getFederation() !== null
-            && $player->getFederationHierarchy() === Player::FEDERATION_HIERARCHY_GENERAL;
+        $tab = $request->query->getString('tab', 'info');
 
-        return new JsonResponse([
-            'success' => true,
-            'data' => [
-                'username' => $user->getUsername(),
-                'email' => $user->getEmail(),
-                'signedUpAt' => $user->getSignedUpAt()->format('Y-m-d H:i:s'),
-                'accountType' => $this->getAccountType(),
-                'banned' => $user->isBanned(),
-                'canSurrender' => $player->canSurrender(),
-                'isFederationGeneral' => $isFederationGeneral,
-            ]
+        return $this->render('v2/game/world/profile/panel.html.twig', [
+            'tabs' => self::PROFILE_TABS,
+            'tab' => array_key_exists($tab, self::PROFILE_TABS) ? $tab : 'info',
+            'user' => $user,
+            'accountType' => $this->getAccountType(),
+            'canSurrender' => $player->canSurrender(),
+            'isFederationGeneral' => $player->getFederation() !== null
+                && $player->getFederationHierarchy() === Player::FEDERATION_HIERARCHY_GENERAL,
         ]);
     }
 

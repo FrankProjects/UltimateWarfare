@@ -1,0 +1,36 @@
+{#
+ # The reports panel of the world map (ReportController::reportsApi()), loaded by reports.js through panel.js.
+ # Buttons work through their data-action attribute.
+ #}
+<div data-slot="tabs">
+    {%- for id, label in categories -%}
+        <div class="build-tab{{ id == type ? ' active' }}" data-action="tab" data-type="{{ id }}">{{ label }}</div>
+    {%- endfor -%}
+</div>
+<div data-slot="content" data-type="{{ type }}">
+    {%- if reports is empty -%}
+        <div class="build-loading">No reports found</div>
+    {%- else -%}
+        <table class="uw-table uw-table-relaxed">
+            <tr class="uw-table-head">
+                <th class="text-start reports-col-date">Date</th>
+                <th class="text-start">Report</th>
+                <th class="reports-col-actions"></th>
+            </tr>
+            {% for report in reports %}
+                <tr>
+                    <td class="uw-cell-meta"><time data-timestamp="{{ report.timestamp }}">{{ report.timestamp|date('M d, Y H:i') }}</time></td>
+                    <td>{{ report.report }}</td>
+                    <td class="reports-col-actions">
+                        {%- if report.battleSummary is not null -%}
+                            <button class="uw-btn" data-action="battle-summary" data-id="{{ report.battleSummary.id }}">View battle</button>
+                        {%- endif -%}
+                    </td>
+                </tr>
+            {% endfor %}
+        </table>
+    {%- endif -%}
+</div>
+<div data-slot="pagination">
+    {{- include('v2/game/world/_pagination.html.twig', {label: pagination.totalReports ~ ' reports'}) -}}
+</div>

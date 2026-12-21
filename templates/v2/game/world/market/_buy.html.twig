@@ -1,0 +1,26 @@
+{# Sell orders of other players, which the player can buy; the Sell tab uses it with buy orders #}
+{% set action = action|default('buy') %}
+<table class="uw-table">
+    <tr class="uw-table-head">
+        <th class="text-center">Resource</th>
+        <th class="text-center">Amount</th>
+        <th class="text-center">Price</th>
+        <th class="text-center">{{ action == 'buy' ? 'Seller' : 'Buyer' }}</th>
+        <th class="text-center">Action</th>
+    </tr>
+    {% for item in items %}
+        <tr>
+            <td class="text-center">{{ item.gameResource }}</td>
+            <td class="text-center">{{ item.amount|number_format }}</td>
+            <td class="text-center">${{ item.price|number_format }}</td>
+            <td class="text-center">{{ item.player.name }}</td>
+            <td class="text-center">
+                {%- if item.player.id == player.id -%}
+                    <span class="text-faded">Your order</span>
+                {%- else -%}
+                    <button class="uw-btn" data-action="order" data-order-action="{{ action }}" data-id="{{ item.id }}">{{ action|capitalize }}</button>
+                {%- endif -%}
+            </td>
+        </tr>
+    {% endfor %}
+</table>

@@ -1,0 +1,14 @@
+{#
+ # The battle summary of a report (BattleController::battleSummaryApi()), loaded by reports.js through panel.js
+ #}
+{% set winner = attackerWon ? battleSummary.attacker.name : battleSummary.defender.name %}
+<div data-slot="content">
+    {{ include('v2/game/world/battle/_report.html.twig', {
+        hasWon: hasWon,
+        summary: battleSummary.attacker.name ~ ' attacked ' ~ battleSummary.defender.name ~ ' on ' ~ battleSummary.timestamp|date('M d, Y H:i') ~ '. ' ~ winner ~ ' won the battle.',
+        attackerWon: attackerWon,
+        lostUnits: lostUnits,
+        battleLog: battleSummary.battleLogLines,
+        fullLog: true,
+    }) }}
+</div>

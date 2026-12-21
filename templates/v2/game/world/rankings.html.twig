@@ -1,0 +1,35 @@
+{#
+ # The rankings panel of the world map (RankingController::rankingApi()), loaded by rankings.js through panel.js.
+ # A sortable header loads the rankings sorted by its column: descending first, then the other way around.
+ #}
+{% macro sortHeader(column, label, sortColumn, ascending) %}
+    {%- set isSorted = column == sortColumn -%}
+    <th class="text-center uw-sortable" data-action="sort" data-sort="{{ column }}" data-order="{{ isSorted and not ascending ? 'asc' : 'desc' }}">
+        {{- label }}{% if isSorted %} {{ ascending ? '↑' : '↓' }}{% endif -%}
+    </th>
+{% endmacro %}
+<div data-slot="content">
+    {%- if rankings is empty -%}
+        <div class="build-loading">No players found</div>
+    {%- else -%}
+        <table class="uw-table">
+            <tr class="uw-table-head">
+                <th class="text-center rankings-col-rank">Rank</th>
+                <th class="text-start">Player</th>
+                {{ _self.sortHeader('regions', 'Regions', sortColumn, ascending) }}
+                {{ _self.sortHeader('netWorth', 'Net Worth', sortColumn, ascending) }}
+            </tr>
+            {% for ranking in rankings %}
+                <tr>
+                    <td class="text-center">{{ loop.index }}</td>
+                    <td class="text-start">
+                        <a href="#" class="player-link uw-link text-light-uw" data-action="player" data-player="{{ ranking.name }}">{{ ranking.name }}</a>
+                        {%- if ranking.federation is not null %} <i class="text-muted-uw">({{ ranking.federation }})</i>{% endif %}
+                    </td>
+                    <td class="text-center">{{ ranking.regions }}</td>
+                    <td class="text-center">{{ ranking.netWorth|number_format }}</td>
+                </tr>
+            {% endfor %}
+        </table>
+    {%- endif -%}
+</div>

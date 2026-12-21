@@ -1,0 +1,5 @@
+<div data-slot="tabs">
+    {%- for id, label in {inbox: 'Inbox', outbox: 'Outbox'} -%}
+        <div class="build-tab{{ id == tab ? ' active' }}" data-action="tab" data-tab="{{ id }}">{{ label }}</div>
+    {%- endfor -%}
+</div>

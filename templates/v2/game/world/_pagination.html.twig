@@ -1,0 +1,13 @@
+{#
+ # Previous/next buttons for a panel list: pagination = {currentPage, totalPages}, label = e.g. "12 messages".
+ # The buttons use data-action="page" with the page to load in data-page.
+ #}
+{%- if pagination.totalPages > 1 -%}
+    <div class="messages-pagination mx-auto">
+        <button type="button" class="uw-btn me-2" data-action="page" data-page="{{ pagination.currentPage - 1 }}"
+            {{- pagination.currentPage <= 1 ? ' disabled' }}>&larr; Previous</button>
+        <span>Page {{ pagination.currentPage }} of {{ pagination.totalPages }} ({{ label }})</span>
+        <button type="button" class="uw-btn ms-2" data-action="page" data-page="{{ pagination.currentPage + 1 }}"
+            {{- pagination.currentPage >= pagination.totalPages ? ' disabled' }}>Next &rarr;</button>
+    </div>
+{%- endif -%}

@@ -1,0 +1,80 @@
+{#
+ # The statistics panel of the world map (StatisticsController::statisticsApi()), loaded by statistics.js through
+ # panel.js
+ #}
+{% macro unitGroups(groups) %}
+    {%- for group in groups %}
+        <h3 class="stats-heading">{{ group.category }}</h3>
+        {%- if group.units is empty %}
+            <p class="text-faint">You don't have any {{ group.category }}</p>
+        {%- else %}
+            <table class="uw-table uw-table-compact uw-table-plain">
+                {%- for unit in group.units %}
+                    <tr><td class="uw-table-label">{{ unit.name }}</td><td>{{ unit.amount|number_format }}</td></tr>
+                {%- endfor %}
+            </table>
+        {%- endif %}
+    {%- endfor %}
+{% endmacro %}
+{% macro net(value) %}<td class="{{ value < 0 ? 'text-negative' : 'text-positive' }}">{{ value >= 0 ? '+' }}{{ value|number_format }}</td>{% endmacro %}
+<div data-slot="tabs">
+    {%- for id, label in tabs -%}
+        <div class="build-tab{{ id == tab ? ' active' }}" data-action="tab" data-tab="{{ id }}">{{ label }}</div>
+    {%- endfor -%}
+</div>
+<div data-slot="content">
+    {%- if tab == 'overview' -%}
+        {% set status = data.status %}
+        {% for warning in data.warnings %}
+            <div class="stats-warning">
+                {%- if warning.type == 'food' -%}
+                    {%- if warning.seconds == 0 -%}
+                        <strong>You don't have enough food to feed your Population</strong><br>
+                        You will lose 30% of your population every hour!
+                    {%- else -%}
+                        You don't have enough food to feed your Population in <strong>{{ warning.seconds|number_format }} seconds from now!</strong><br>
+                        Once you hit 0 food, you will lose 30% of your population every hour!
+                    {%- endif -%}
+                {%- elseif warning.seconds == 0 -%}
+                    <strong>You don't have enough cash to pay your army</strong><br>
+                    Your cash stays at 0 until your income exceeds your upkeep!
+                {%- else -%}
+                    You don't have enough cash to pay your army in <strong>{{ warning.seconds|number_format }} seconds from now!</strong><br>
+                    Once you hit 0 cash, your cash stays at 0 until your income exceeds your upkeep!
+                {%- endif -%}
+            </div>
+        {% endfor %}
+        <table class="uw-table uw-table-plain">
+            <tr><td class="uw-table-label">Cash</td><td>$ {{ status.cash|number_format }}</td></tr>
+            <tr><td class="uw-table-label">Wood</td><td>{{ status.wood|number_format }}</td></tr>
+            <tr><td class="uw-table-label">Steel</td><td>{{ status.steel|number_format }}</td></tr>
+            <tr><td class="uw-table-label">Food</td><td>{{ status.food|number_format }}</td></tr>
+            <tr><td class="uw-table-label">Population</td><td>{{ status.population|number_format }} / {{ status.maxPopulation|number_format }}</td></tr>
+            <tr><td class="uw-table-label">Regions</td><td>{{ status.regions|number_format }}</td></tr>
+            <tr><td class="uw-table-label">Net Worth</td><td>{{ status.netWorth|number_format }}</td></tr>
+        </table>
+    {%- elseif tab == 'income' -%}
+        {% set income = data.income %}
+        <h3 class="stats-heading">Cash Income</h3>
+        <table class="uw-table uw-table-compact uw-table-plain">
+            <tr><td class="uw-table-label">Income</td><td>{{ income.cashIncome|number_format }}</td></tr>
+            <tr><td class="uw-table-label">Upkeep</td><td>-{{ income.cashUpkeep|number_format }}</td></tr>
+            <tr><td class="uw-table-label">Net Income</td>{{ _self.net(income.cashNet) }}</tr>
+        </table>
+        <h3 class="stats-heading">Food Production</h3>
+        <table class="uw-table uw-table-compact uw-table-plain">
+            <tr><td class="uw-table-label">Production</td><td>{{ income.foodProduction|number_format }}</td></tr>
+            <tr><td class="uw-table-label">Consumption</td><td>-{{ income.foodConsumption|number_format }}</td></tr>
+            <tr><td class="uw-table-label">Net</td>{{ _self.net(income.foodNet) }}</tr>
+        </table>
+        <h3 class="stats-heading">Resources</h3>
+        <table class="uw-table uw-table-compact uw-table-plain">
+            <tr><td class="uw-table-label">Steel</td><td>{{ income.steelIncome|number_format }}</td></tr>
+            <tr><td class="uw-table-label">Wood</td><td>{{ income.woodIncome|number_format }}</td></tr>
+        </table>
+    {%- elseif tab == 'army' -%}
+        {{ _self.unitGroups(data.army) }}
+    {%- else -%}
+        {{ _self.unitGroups(data.infrastructure) }}
+    {%- endif -%}
+</div>

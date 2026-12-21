@@ -693,41 +693,7 @@ class FleetManager {
     }
 
     /**
-     * Render the units and buildings each side lost in a battle; also used by the battle summary in reports
-     */
-    static renderBattleLosses(lostUnits, attackerWon) {
-        if (!lostUnits) {
-            return '';
-        }
-
-        const renderList = (units, buildings) => {
-            const items = [
-                ...units.map(unit => html`<li>${unit.amount} ${unit.name}</li>`),
-                ...buildings.map(building => html`<li>${building.name} (level ${building.level}) destroyed</li>`)
-            ];
-
-            return items.length > 0 ? items : html`<li class="text-muted-uw">No losses</li>`;
-        };
-
-        return html`
-            <div class="battle-losses">
-                <h4>Losses${attackerWon ? html` &mdash; region captured` : ''}</h4>
-                <div class="battle-losses-columns">
-                    <div>
-                        <h5>Attacker</h5>
-                        <ul>${renderList(lostUnits.attacker, [])}</ul>
-                    </div>
-                    <div>
-                        <h5>Defender</h5>
-                        <ul>${renderList(lostUnits.defender, lostUnits.defenderBuildings)}</ul>
-                    </div>
-                </div>
-            </div>
-        `;
-    }
-
-    /**
-     * Show battle report in a modal
+     * Show the battle report in a modal; the server renders it with Twig (BattleController::battleApi())
      */
     showBattleReportModal(result) {
         const modal = document.getElementById('battleReportModal');
@@ -736,24 +702,9 @@ class FleetManager {
             modal.dataset.bound = 'true';
         }
 
-        // Build battle report content
-        const resultClass = result.hasWon ? 'text-positive' : 'text-negative';
-        const resultIcon = result.hasWon ? '🏆' : '💀';
-
-        const battleLogHtml = result.battleLog && result.battleLog.length > 0
-            ? html`<div class="battle-log">${result.battleLog.map(line => html`<p>${line}</p>`)}</div>`
-            : '';
-
-        const body = modal.querySelector('#battleReportBody');
-        body.innerHTML = html`
-            <div class="battle-result">
-                <span class="battle-result-icon">${resultIcon}</span>
-                <h3 class="battle-result-title ${resultClass}">${result.hasWon ? 'VICTORY!' : 'DEFEAT'}</h3>
-                <p>${result.message}</p>
-            </div>
-            ${FleetManager.renderBattleLosses(result.lostUnits, result.hasWon)}
-            ${battleLogHtml}
-        `;
+        const template = document.createElement('template');
+        template.innerHTML = result.reportHtml;
+        modal.querySelector('#battleReportBody').replaceChildren(template.content);
 
         bootstrap.Modal.getOrCreateInstance(modal).show();
     }

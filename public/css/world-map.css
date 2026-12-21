@@ -354,8 +354,12 @@ body {
 }
 
 .reports-pagination {
-    display: none;
     justify-content: center;
+}
+
+/* Filled by the reports panel when there is more than one page */
+.reports-pagination:empty {
+    display: none;
 }
 
 .reports-pagination span,

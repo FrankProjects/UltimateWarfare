@@ -19,7 +19,6 @@ use FrankProjects\UltimateWarfare\Service\RadarService;
 use FrankProjects\UltimateWarfare\Service\WorldGeneratorService;
 use FrankProjects\UltimateWarfare\Util\HexGrid;
 use FrankProjects\UltimateWarfare\Util\NameValidator;
-use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
@@ -77,37 +76,23 @@ final class WorldController extends BaseGameController
         return $this->redirectToRoute('Game/SelectWorld', [], 302);
     }
 
-    public function worldsApi(): JsonResponse
+    /**
+     * The worlds panel (templates/v2/game/world/worlds.html.twig): the user's players and the worlds they can join
+     */
+    public function worldsApi(string $tab): Response
     {
         $user = $this->getGameUser();
 
-        $myWorlds = [];
-        foreach ($user->getPlayers() as $player) {
-            $world = $player->getWorld();
-            $myWorlds[] = [
-                'playerId' => $player->getId(),
-                'playerName' => $player->getName(),
-                'worldName' => $world->getName(),
-            ];
-        }
-
         $joinableWorlds = [];
-        $worlds = $this->worldRepository->findByPublic(true);
-        foreach ($worlds as $world) {
+        foreach ($this->worldRepository->findByPublic(true) as $world) {
             if ($world->isJoinableForUser($user)) {
-                $joinableWorlds[] = [
-                    'worldId' => $world->getId(),
-                    'worldName' => $world->getName(),
-                    'description' => $world->getDescription(),
-                    'maxPlayers' => $world->getMaxPlayers(),
-                    'currentPlayers' => $world->getPlayers()->count(),
-                ];
+                $joinableWorlds[] = $world;
             }
         }
 
-        return new JsonResponse([
-            'success' => true,
-            'myWorlds' => $myWorlds,
+        return $this->render('v2/game/world/worlds.html.twig', [
+            'tab' => $tab === 'join' ? 'join' : 'mine',
+            'players' => $user->getPlayers(),
             'joinableWorlds' => $joinableWorlds,
         ]);
     }

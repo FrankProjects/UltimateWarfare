@@ -1,0 +1,27 @@
+{# Form for a new buy or sell order; market.js posts it to /game/api/market/create-order #}
+<div class="uw-form">
+    <div class="uw-field">
+        <label class="uw-label" for="marketOrderType">What do you want to do?</label>
+        <select id="marketOrderType" class="form-select">
+            <option value="buy">Buy</option>
+            <option value="sell">Sell</option>
+        </select>
+    </div>
+    <div class="uw-field">
+        <label class="uw-label" for="marketOrderResource">Resource</label>
+        <select id="marketOrderResource" class="form-select">
+            <option value="wood">Wood</option>
+            <option value="food">Food</option>
+            <option value="steel">Steel</option>
+        </select>
+    </div>
+    <div class="uw-field">
+        <label class="uw-label" for="marketOrderAmount">Amount</label>
+        <input type="number" id="marketOrderAmount" min="1" value="1" required class="form-control">
+    </div>
+    <div class="uw-field">
+        <label class="uw-label" for="marketOrderPrice">Price (cash)</label>
+        <input type="number" id="marketOrderPrice" min="1" value="1" required class="form-control">
+    </div>
+    <button class="uw-btn uw-btn-block" data-action="place-order">Place Order</button>
+</div>

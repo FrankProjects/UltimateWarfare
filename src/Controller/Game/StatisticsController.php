@@ -14,9 +14,18 @@ use FrankProjects\UltimateWarfare\Service\PlayerStateUpdaterService;
 use FrankProjects\UltimateWarfare\Service\PopulationUpdaterService;
 use FrankProjects\UltimateWarfare\Util\ResourceAccrualCalculator;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 final class StatisticsController extends BaseGameController
 {
+    private const array TABS = [
+        'overview' => 'Overview',
+        'income' => 'Income',
+        'army' => 'Army',
+        'infrastructure' => 'Infrastructure',
+    ];
+
     private WorldRegionStackableUnitRepository $worldRegionStackableUnitRepository;
     private GameUnitRegistry $gameUnitRegistry;
     private ResourceAccrualCalculator $resourceAccrualCalculator;
@@ -71,9 +80,13 @@ final class StatisticsController extends BaseGameController
         ]);
     }
 
-    public function statisticsApi(): JsonResponse
+    /**
+     * The statistics panel (templates/v2/game/world/statistics.html.twig): ?tab=overview|income|army|infrastructure
+     */
+    public function statisticsApi(Request $request): Response
     {
         $player = $this->getPlayer();
+        $tab = $request->query->getString('tab', 'overview');
 
         $income = $player->getIncome();
         $upkeep = $player->getUpkeep();
@@ -169,8 +182,9 @@ final class StatisticsController extends BaseGameController
             ];
         }
 
-        return new JsonResponse([
-            'success' => true,
+        return $this->render('v2/game/world/statistics.html.twig', [
+            'tabs' => self::TABS,
+            'tab' => array_key_exists($tab, self::TABS) ? $tab : 'overview',
             'data' => [
                 'status' => [
                     'cash' => $resources->getCash(),

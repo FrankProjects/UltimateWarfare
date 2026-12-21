@@ -1,0 +1,40 @@
+{#
+ # The worlds panel of the world map (WorldController::worldsApi()), loaded by worlds.js through panel.js
+ #}
+<div data-slot="tabs">
+    {%- for id, label in {mine: 'My Worlds', join: 'Join World'} -%}
+        <div class="build-tab{{ id == tab ? ' active' }}" data-action="tab" data-tab="{{ id }}">{{ label }}</div>
+    {%- endfor -%}
+</div>
+<div data-slot="content">
+    {%- if tab == 'mine' -%}
+        {%- if players is empty -%}
+            <div class="uw-empty">You are not playing in any worlds yet.</div>
+        {%- else -%}
+            <table class="uw-table worlds-table">
+                <tr class="uw-table-head"><th>World</th><th>Player Name</th><th class="text-end"></th></tr>
+                {% for player in players %}
+                    <tr>
+                        <td>{{ player.world.name }}</td>
+                        <td>{{ player.name }}</td>
+                        <td class="text-end"><a href="{{ path('Game/Login/Player', {playerId: player.id}) }}" class="world-action-btn">Play</a></td>
+                    </tr>
+                {% endfor %}
+            </table>
+        {%- endif -%}
+    {%- elseif joinableWorlds is empty -%}
+        <div class="uw-empty">No worlds available to join at this time.</div>
+    {%- else -%}
+        <table class="uw-table worlds-table">
+            <tr class="uw-table-head"><th>World</th><th>Players</th><th>Description</th><th class="text-end"></th></tr>
+            {% for world in joinableWorlds %}
+                <tr>
+                    <td>{{ world.name }}</td>
+                    <td>{{ world.players|length }} / {{ world.maxPlayers }}</td>
+                    <td class="uw-cell-meta">{{ world.description }}</td>
+                    <td class="text-end"><a href="{{ path('Game/SelectName', {worldId: world.id}) }}" class="world-action-btn world-join-btn">Join</a></td>
+                </tr>
+            {% endfor %}
+        </table>
+    {%- endif -%}
+</div>

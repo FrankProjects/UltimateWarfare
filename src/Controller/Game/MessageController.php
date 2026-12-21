@@ -9,6 +9,7 @@ use FrankProjects\UltimateWarfare\Repository\MessageRepository;
 use FrankProjects\UltimateWarfare\Service\Action\MessageActionService;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
 final class MessageController extends BaseGameController
@@ -54,79 +55,63 @@ final class MessageController extends BaseGameController
         }
     }
 
-    public function inboxApi(Request $request): JsonResponse
+    /**
+     * The inbox panel (templates/v2/game/world/messages/), a page past the last shows the last page
+     */
+    public function inboxApi(Request $request): Response
     {
         $player = $this->getPlayer();
-        $page = max(1, $request->query->getInt('page', 1));
-
-        $offset = ($page - 1) * self::MESSAGES_PER_PAGE;
-        $messages = $this->messageRepository->findNonDeletedMessagesToPlayer($player, self::MESSAGES_PER_PAGE, $offset);
         $totalMessages = $this->messageRepository->countNonDeletedMessagesToPlayer($player);
+        $pagination = $this->getPagination($request, $totalMessages);
+        $messages = $this->messageRepository->findNonDeletedMessagesToPlayer(
+            $player,
+            self::MESSAGES_PER_PAGE,
+            ($pagination['currentPage'] - 1) * self::MESSAGES_PER_PAGE
+        );
 
-        $messagesData = [];
-        foreach ($messages as $message) {
-            $messagesData[] = [
-                'id' => $message->getId(),
-                'from' => $message->getFromPlayer()->getName(),
-                'subject' => $message->getSubject(),
-                'date' => date('M d, Y H:i', $message->getTimestamp()),
-                'timestamp' => $message->getTimestamp(),
-                'isNew' => $message->getStatus() === Message::MESSAGE_STATUS_NEW,
-                'isAdmin' => $message->getAdminMessage(),
-            ];
-        }
-
-        return new JsonResponse([
-            'success' => true,
-            'messages' => $messagesData,
-            'pagination' => $this->getPagination($page, $totalMessages),
+        return $this->render('v2/game/world/messages/list.html.twig', [
+            'tab' => 'inbox',
+            'messages' => $messages,
+            'pagination' => $pagination,
         ]);
     }
 
-    public function outboxApi(Request $request): JsonResponse
+    public function outboxApi(Request $request): Response
     {
         $player = $this->getPlayer();
-        $page = max(1, $request->query->getInt('page', 1));
-        $offset = ($page - 1) * self::MESSAGES_PER_PAGE;
+        $totalMessages = $this->messageRepository->countNonDeletedMessagesFromPlayer($player);
+        $pagination = $this->getPagination($request, $totalMessages);
         $messages = $this->messageRepository->findNonDeletedMessagesFromPlayer(
             $player,
             self::MESSAGES_PER_PAGE,
-            $offset
+            ($pagination['currentPage'] - 1) * self::MESSAGES_PER_PAGE
         );
-        $totalMessages = $this->messageRepository->countNonDeletedMessagesFromPlayer($player);
 
-        $messagesData = [];
-        foreach ($messages as $message) {
-            $messagesData[] = [
-                'id' => $message->getId(),
-                'to' => $message->getToPlayer()->getName(),
-                'subject' => $message->getSubject(),
-                'date' => date('M d, Y H:i', $message->getTimestamp()),
-                'timestamp' => $message->getTimestamp(),
-            ];
-        }
-
-        return new JsonResponse([
-            'success' => true,
-            'messages' => $messagesData,
-            'pagination' => $this->getPagination($page, $totalMessages),
+        return $this->render('v2/game/world/messages/list.html.twig', [
+            'tab' => 'outbox',
+            'messages' => $messages,
+            'pagination' => $pagination,
         ]);
     }
 
     /**
-     * @return array{currentPage: int, totalPages: int, totalMessages: int, perPage: int}
+     * @return array{currentPage: int, totalPages: int, totalMessages: int}
      */
-    private function getPagination(int $page, int $totalMessages): array
+    private function getPagination(Request $request, int $totalMessages): array
     {
+        $totalPages = max(1, (int) ceil($totalMessages / self::MESSAGES_PER_PAGE));
+
         return [
-            'currentPage' => $page,
-            'totalPages' => (int) ceil($totalMessages / self::MESSAGES_PER_PAGE),
+            'currentPage' => min(max(1, $request->query->getInt('page', 1)), $totalPages),
+            'totalPages' => $totalPages,
             'totalMessages' => $totalMessages,
-            'perPage' => self::MESSAGES_PER_PAGE,
         ];
     }
 
-    public function readMessageApi(int $messageId): JsonResponse
+    /**
+     * Reading a new message marks it as read; the panel passes the new unread count to the badge
+     */
+    public function readMessageApi(int $messageId): Response
     {
         try {
             $player = $this->getPlayer();
@@ -137,16 +122,9 @@ final class MessageController extends BaseGameController
                 $this->messageRepository->save($message);
             }
 
-            return new JsonResponse([
-                'success' => true,
-                'message' => [
-                    'id' => $message->getId(),
-                    'from' => $message->getFromPlayer()->getName(),
-                    'subject' => $message->getSubject(),
-                    'body' => $message->getMessage(),
-                    'date' => date('M d, Y H:i', $message->getTimestamp()),
-                    'isAdmin' => $message->getAdminMessage(),
-                ],
+            return $this->render('v2/game/world/messages/read.html.twig', [
+                'tab' => 'inbox',
+                'message' => $message,
                 'unreadMessages' => $this->messageRepository->countUnreadMessagesToPlayer($player),
             ]);
         } catch (Throwable $e) {
@@ -157,21 +135,15 @@ final class MessageController extends BaseGameController
         }
     }
 
-    public function readOutboxMessageApi(int $messageId): JsonResponse
+    public function readOutboxMessageApi(int $messageId): Response
     {
         try {
-            $player = $this->getPlayer();
-            $message = $this->messageActionService->getMessageByIdAndFromPlayer($messageId, $player);
+            $message = $this->messageActionService->getMessageByIdAndFromPlayer($messageId, $this->getPlayer());
 
-            return new JsonResponse([
-                'success' => true,
-                'message' => [
-                    'id' => $message->getId(),
-                    'to' => $message->getToPlayer()->getName(),
-                    'subject' => $message->getSubject(),
-                    'body' => $message->getMessage(),
-                    'date' => date('M d, Y H:i', $message->getTimestamp()),
-                ],
+            return $this->render('v2/game/world/messages/read.html.twig', [
+                'tab' => 'outbox',
+                'message' => $message,
+                'unreadMessages' => null,
             ]);
         } catch (Throwable $e) {
             return new JsonResponse([
