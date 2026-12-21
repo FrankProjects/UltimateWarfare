@@ -36,6 +36,15 @@ final class PostActionService
         $this->postRepository->save($post);
     }
 
+    /**
+     * Call before binding a form to the post: a rejected edit must never reach the stored post
+     */
+    public function ensureCanEdit(Post $post, User $user): void
+    {
+        $this->forumHelper->ensureNotForumBanned($user);
+        $this->ensurePostPermissions($user, $post);
+    }
+
     public function edit(Post $post, User $user): void
     {
         $this->forumHelper->ensureNotForumBanned($user);

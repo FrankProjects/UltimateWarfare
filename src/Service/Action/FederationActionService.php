@@ -79,6 +79,11 @@ final class FederationActionService
             throw new RuntimeException("Aid player does not exist!");
         }
 
+        // Only settle and lock players of the own Federation
+        if ($aidPlayer->getFederation()?->getId() !== $federation->getId()) {
+            throw new RuntimeException("Player is not in your Federation!");
+        }
+
         // The sender is locked for the whole request; settle and lock the receiver as well
         $this->playerStateUpdaterService->updateStateForPlayer($aidPlayer, time());
 

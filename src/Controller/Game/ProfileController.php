@@ -18,7 +18,7 @@ final class ProfileController extends BaseGameController
             return new JsonResponse([
                 'success' => false,
                 'message' => 'Player not found',
-            ]);
+            ], 404);
         }
 
         return new JsonResponse([

@@ -28,7 +28,7 @@ final class MarketController extends BaseGameController
     {
         $player = $this->getPlayer();
         if (!$player->getWorld()->getMarket()) {
-            return new JsonResponse(['success' => false, 'message' => 'Market not enabled']);
+            return new JsonResponse(['success' => false, 'message' => 'Market not enabled'], 400);
         }
 
         $marketItems = $this->marketItemRepository->findByWorldMarketItemType(
@@ -55,7 +55,7 @@ final class MarketController extends BaseGameController
     {
         $player = $this->getPlayer();
         if (!$player->getWorld()->getMarket()) {
-            return new JsonResponse(['success' => false, 'message' => 'Market not enabled']);
+            return new JsonResponse(['success' => false, 'message' => 'Market not enabled'], 400);
         }
 
         $marketItems = $this->marketItemRepository->findByWorldMarketItemType(
@@ -82,7 +82,7 @@ final class MarketController extends BaseGameController
     {
         $player = $this->getPlayer();
         if (!$player->getWorld()->getMarket()) {
-            return new JsonResponse(['success' => false, 'message' => 'Market not enabled']);
+            return new JsonResponse(['success' => false, 'message' => 'Market not enabled'], 400);
         }
 
         $items = [];
@@ -111,7 +111,7 @@ final class MarketController extends BaseGameController
 
             return new JsonResponse(['success' => true, 'message' => 'Order processed successfully']);
         } catch (Throwable $e) {
-            return new JsonResponse(['success' => false, 'message' => $e->getMessage()]);
+            return new JsonResponse(['success' => false, 'message' => $e->getMessage()], 400);
         }
     }
 
@@ -131,7 +131,7 @@ final class MarketController extends BaseGameController
 
             return new JsonResponse(['success' => true, 'message' => 'Order created successfully']);
         } catch (Throwable $e) {
-            return new JsonResponse(['success' => false, 'message' => $e->getMessage()]);
+            return new JsonResponse(['success' => false, 'message' => $e->getMessage()], 400);
         }
     }
 }

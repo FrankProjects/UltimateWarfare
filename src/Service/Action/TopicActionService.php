@@ -40,6 +40,15 @@ final class TopicActionService
         $this->topicRepository->save($topic);
     }
 
+    /**
+     * Call before binding a form to the topic: a rejected edit must never reach the stored topic
+     */
+    public function ensureCanEdit(Topic $topic, User $user): void
+    {
+        $this->forumHelper->ensureNotForumBanned($user);
+        $this->ensureTopicPermissions($user, $topic);
+    }
+
     public function edit(Topic $topic, User $user): void
     {
         $this->forumHelper->ensureNotForumBanned($user);

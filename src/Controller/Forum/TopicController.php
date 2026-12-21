@@ -111,7 +111,7 @@ class TopicController extends BaseForumController
         );
     }
 
-    public function remove(int $topicId): RedirectResponse
+    public function remove(Request $request, int $topicId): RedirectResponse
     {
         try {
             $this->ensureForumEnabled();
@@ -131,6 +131,11 @@ class TopicController extends BaseForumController
         if ($user === null) {
             $this->addFlash('error', 'Not logged in!');
             return $this->redirectToRoute('Forum');
+        }
+
+        if (!$this->isCsrfTokenValid('forum_topic_remove_' . $topicId, (string) $request->request->get('_token'))) {
+            $this->addFlash('error', 'Invalid request, please try again.');
+            return $this->redirectToRoute('Forum/Topic', ['topicId' => $topic->getId()]);
         }
 
         try {
@@ -164,6 +169,14 @@ class TopicController extends BaseForumController
             return $this->redirectToRoute('Forum/Topic', ['topicId' => $topic->getId()]);
         }
 
+        // Before the form is bound, as binding changes the topic itself
+        try {
+            $this->topicActionService->ensureCanEdit($topic, $user);
+        } catch (Throwable $e) {
+            $this->addFlash('error', $e->getMessage());
+            return $this->redirectToRoute('Forum/Topic', ['topicId' => $topic->getId()]);
+        }
+
         $form = $this->createForm(TopicType::class, $topic);
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
@@ -187,7 +200,7 @@ class TopicController extends BaseForumController
         );
     }
 
-    public function sticky(int $topicId): RedirectResponse
+    public function sticky(Request $request, int $topicId): RedirectResponse
     {
         try {
             $this->ensureForumEnabled();
@@ -208,6 +221,11 @@ class TopicController extends BaseForumController
             return $this->redirectToRoute('Forum/Topic', ['topicId' => $topic->getId()]);
         }
 
+        if (!$this->isCsrfTokenValid('forum_topic_sticky_' . $topicId, (string) $request->request->get('_token'))) {
+            $this->addFlash('error', 'Invalid request, please try again.');
+            return $this->redirectToRoute('Forum/Topic', ['topicId' => $topic->getId()]);
+        }
+
         try {
             $this->topicActionService->sticky($topic, $user);
             $this->addFlash('success', 'Successfully changed topic to sticky');
@@ -218,7 +236,7 @@ class TopicController extends BaseForumController
         return $this->redirectToRoute('Forum/Topic', ['topicId' => $topicId]);
     }
 
-    public function unsticky(int $topicId): RedirectResponse
+    public function unsticky(Request $request, int $topicId): RedirectResponse
     {
         try {
             $this->ensureForumEnabled();
@@ -236,6 +254,11 @@ class TopicController extends BaseForumController
         $user = $this->getGameUser();
         if ($user === null) {
             $this->addFlash('error', 'Not logged in!');
+            return $this->redirectToRoute('Forum/Topic', ['topicId' => $topic->getId()]);
+        }
+
+        if (!$this->isCsrfTokenValid('forum_topic_unsticky_' . $topicId, (string) $request->request->get('_token'))) {
+            $this->addFlash('error', 'Invalid request, please try again.');
             return $this->redirectToRoute('Forum/Topic', ['topicId' => $topic->getId()]);
         }
 

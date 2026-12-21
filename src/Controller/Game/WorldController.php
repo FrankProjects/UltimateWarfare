@@ -133,6 +133,10 @@ final class WorldController extends BaseGameController
     public function selectName(int $worldId): Response
     {
         $world = $this->worldRepository->find($worldId);
+        if ($world === null || !$world->isJoinableForUser($this->getGameUser())) {
+            $this->addFlash('error', 'You can not join this world!');
+            return $this->redirectToRoute('Game/SelectWorld');
+        }
 
         return $this->render(
             'game/selectName.html.twig',
@@ -162,6 +166,11 @@ final class WorldController extends BaseGameController
                 $this->addFlash('error', 'You are already playing in this world!');
                 return $this->redirectToRoute('Game/SelectName', ['worldId' => $worldId], 302);
             }
+        }
+
+        if (!$world->isJoinableForUser($user)) {
+            $this->addFlash('error', 'You can not join this world!');
+            return $this->redirectToRoute('Game/SelectWorld', [], 302);
         }
 
         if ($this->playerRepository->findByNameAndWorld($name, $world) !== null) {

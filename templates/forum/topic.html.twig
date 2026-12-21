@@ -10,10 +10,12 @@
     {% if is_granted('ROLE_ADMIN') %}
         {% if topic.sticky %}
             <form method="POST" action="{{ path('Forum/Topic/Unsticky', {'topicId': topic.id}) }}" class="d-inline">
+                <input type="hidden" name="_token" value="{{ csrf_token('forum_topic_unsticky_' ~ topic.id) }}">
                 <button type="submit" class="btn btn-primary">{{ 'action.topic.unsticky'|trans }}</button>
             </form>
         {% else %}
             <form method="POST" action="{{ path('Forum/Topic/Sticky', {'topicId': topic.id}) }}" class="d-inline">
+                <input type="hidden" name="_token" value="{{ csrf_token('forum_topic_sticky_' ~ topic.id) }}">
                 <button type="submit" class="btn btn-primary">{{ 'action.topic.sticky'|trans }}</button>
             </form>
         {% endif %}
@@ -50,6 +52,7 @@
                         <br />
                         <br />
                         <form method="POST" action="{{ path('Forum/Topic/Remove', {'topicId': topic.id}) }}" class="d-inline">
+                            <input type="hidden" name="_token" value="{{ csrf_token('forum_topic_remove_' ~ topic.id) }}">
                             <button type="submit" class="btn btn-primary">{{ 'action.topic.delete'|trans }}</button>
                         </form> -
                         <a class="btn btn-primary" href="{{ path('Forum/Topic/Edit', {'topicId': topic.id}) }}">{{ 'action.topic.edit'|trans }}</a>

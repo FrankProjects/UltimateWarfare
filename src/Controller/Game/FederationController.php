@@ -101,7 +101,7 @@ final class FederationController extends BaseGameController
         $federation = $this->federationRepository->findByIdAndWorld($federationId, $player->getWorld());
 
         if ($federation === null) {
-            return new JsonResponse(['success' => false, 'message' => 'Federation not found']);
+            return new JsonResponse(['success' => false, 'message' => 'Federation not found'], 404);
         }
 
         $members = [];
@@ -131,7 +131,7 @@ final class FederationController extends BaseGameController
         $player = $this->getPlayer();
 
         if ($player->getFederation() === null) {
-            return new JsonResponse(['success' => false, 'message' => 'Not in a federation']);
+            return new JsonResponse(['success' => false, 'message' => 'Not in a federation'], 400);
         }
 
         $newsItems = $this->federationNewsRepository->findByFederationSortedByTimestamp(
@@ -154,7 +154,7 @@ final class FederationController extends BaseGameController
         $player = $this->getPlayer();
 
         if (!$player->getWorld()->getFederation()) {
-            return new JsonResponse(['success' => false, 'message' => 'Federations not enabled']);
+            return new JsonResponse(['success' => false, 'message' => 'Federations not enabled'], 400);
         }
 
         $federations = $this->federationRepository->findByWorldSortedByRegion($player->getWorld());
@@ -189,7 +189,7 @@ final class FederationController extends BaseGameController
 
             return new JsonResponse(['success' => true, 'message' => 'Federation created successfully']);
         } catch (Throwable $e) {
-            return new JsonResponse(['success' => false, 'message' => $e->getMessage()]);
+            return new JsonResponse(['success' => false, 'message' => $e->getMessage()], 400);
         }
     }
 
@@ -205,7 +205,7 @@ final class FederationController extends BaseGameController
 
             return new JsonResponse(['success' => true, 'message' => 'Aid sent successfully']);
         } catch (Throwable $e) {
-            return new JsonResponse(['success' => false, 'message' => $e->getMessage()]);
+            return new JsonResponse(['success' => false, 'message' => $e->getMessage()], 400);
         }
     }
 
@@ -216,7 +216,7 @@ final class FederationController extends BaseGameController
 
             return new JsonResponse(['success' => true, 'message' => 'Federation removed']);
         } catch (Throwable $e) {
-            return new JsonResponse(['success' => false, 'message' => $e->getMessage()]);
+            return new JsonResponse(['success' => false, 'message' => $e->getMessage()], 400);
         }
     }
 
@@ -230,7 +230,7 @@ final class FederationController extends BaseGameController
 
             return new JsonResponse(['success' => true, 'message' => 'Federation name changed']);
         } catch (Throwable $e) {
-            return new JsonResponse(['success' => false, 'message' => $e->getMessage()]);
+            return new JsonResponse(['success' => false, 'message' => $e->getMessage()], 400);
         }
     }
 
@@ -241,7 +241,7 @@ final class FederationController extends BaseGameController
 
             return new JsonResponse(['success' => true, 'message' => 'You have left the federation']);
         } catch (Throwable $e) {
-            return new JsonResponse(['success' => false, 'message' => $e->getMessage()]);
+            return new JsonResponse(['success' => false, 'message' => $e->getMessage()], 400);
         }
     }
 
@@ -252,7 +252,7 @@ final class FederationController extends BaseGameController
 
             return new JsonResponse(['success' => true, 'message' => 'Player kicked']);
         } catch (Throwable $e) {
-            return new JsonResponse(['success' => false, 'message' => $e->getMessage()]);
+            return new JsonResponse(['success' => false, 'message' => $e->getMessage()], 400);
         }
     }
 
@@ -266,7 +266,7 @@ final class FederationController extends BaseGameController
 
             return new JsonResponse(['success' => true, 'message' => 'Leadership message updated']);
         } catch (Throwable $e) {
-            return new JsonResponse(['success' => false, 'message' => $e->getMessage()]);
+            return new JsonResponse(['success' => false, 'message' => $e->getMessage()], 400);
         }
     }
 
@@ -281,7 +281,7 @@ final class FederationController extends BaseGameController
 
             return new JsonResponse(['success' => true, 'message' => 'Player rank updated']);
         } catch (Throwable $e) {
-            return new JsonResponse(['success' => false, 'message' => $e->getMessage()]);
+            return new JsonResponse(['success' => false, 'message' => $e->getMessage()], 400);
         }
     }
 }
