@@ -10,7 +10,7 @@ use FrankProjects\UltimateWarfare\Repository\GameUnitRegistry;
 use FrankProjects\UltimateWarfare\Repository\OperationRegistry;
 use FrankProjects\UltimateWarfare\Service\Action\RegionActionService;
 use FrankProjects\UltimateWarfare\Service\OperationService;
-use FrankProjects\UltimateWarfare\Util\DistanceCalculator;
+use FrankProjects\UltimateWarfare\Util\HexGrid;
 use FrankProjects\UltimateWarfare\Util\ResourceAccrualCalculator;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -22,7 +22,6 @@ final class OperationController extends BaseGameController
     private GameUnitRegistry $gameUnitRegistry;
     private RegionActionService $regionActionService;
     private OperationService $operationService;
-    private DistanceCalculator $distanceCalculator;
     private BombardmentCooldownRepository $bombardmentCooldownRepository;
     private ResourceAccrualCalculator $resourceAccrualCalculator;
 
@@ -31,7 +30,6 @@ final class OperationController extends BaseGameController
         GameUnitRegistry $gameUnitRegistry,
         RegionActionService $regionActionService,
         OperationService $operationService,
-        DistanceCalculator $distanceCalculator,
         BombardmentCooldownRepository $bombardmentCooldownRepository,
         ResourceAccrualCalculator $resourceAccrualCalculator
     ) {
@@ -39,7 +37,6 @@ final class OperationController extends BaseGameController
         $this->gameUnitRegistry = $gameUnitRegistry;
         $this->regionActionService = $regionActionService;
         $this->operationService = $operationService;
-        $this->distanceCalculator = $distanceCalculator;
         $this->bombardmentCooldownRepository = $bombardmentCooldownRepository;
         $this->resourceAccrualCalculator = $resourceAccrualCalculator;
     }
@@ -76,7 +73,7 @@ final class OperationController extends BaseGameController
                 'totalCost' => $operation->calculateCost($worldRegion, 1),
                 'description' => $operation->getDescription(),
                 'difficulty' => $operation->getDifficulty(),
-                'maxDistance' => $operation->getMaxDistance(),
+                'maxDistance' => $this->operationRegistry->getMaxDistance($operation),
                 'unitName' => $gameUnit?->getName(),
                 'unitImage' => $gameUnit?->getImage(),
             ];
@@ -112,11 +109,11 @@ final class OperationController extends BaseGameController
         }
 
         $requiredGameUnitId = $operation->getGameUnit();
-        $maxDistance = $operation->getMaxDistance();
+        $maxDistance = $this->operationRegistry->getMaxDistance($operation);
 
         $eligibleRegions = [];
         foreach ($player->getWorldRegions() as $playerRegion) {
-            $distance = $this->distanceCalculator->calculateDistance(
+            $distance = HexGrid::distance(
                 $playerRegion->getX(),
                 $playerRegion->getY(),
                 $worldRegion->getX(),

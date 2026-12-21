@@ -47,7 +47,7 @@ final class StrategicBomber extends GameUnit
                     defence: 6000,
                     defenceSpeed: 50,
                 ),
-                maxTravelDistance: 10,
+                maxTravelDistance: 5,
             ),
             population: 10,
         );

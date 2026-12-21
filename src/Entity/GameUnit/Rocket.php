@@ -29,7 +29,7 @@ final class Rocket extends GameUnit
             cost: new Cost(cash: 200, food: 0, wood: 1, steel: 5),
             income: new Income(cash: 0, food: 0, wood: 0, steel: 0),
             upkeep: new Upkeep(cash: 0, food: 0, wood: 0, steel: 0),
-            battleStats: new BattleStats(health: 0, armor: 0),
+            battleStats: new BattleStats(health: 0, armor: 0, maxTravelDistance: 2),
         );
     }
 

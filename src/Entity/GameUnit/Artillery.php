@@ -36,6 +36,7 @@ final class Artillery extends GameUnit
                 armor: 3,
                 travelSpeed: 200,
                 groundBattleStats: new GroundBattleStats(attack: 300, attackSpeed: 90, defence: 150, defenceSpeed: 90),
+                maxTravelDistance: 1,
             ),
             population: 4,
         );

@@ -41,7 +41,7 @@ final class Fighter extends GameUnit
                 travelSpeed: 500,
                 airBattleStats: new AirBattleStats(attack: 1200, attackSpeed: 300, defence: 1300, defenceSpeed: 310),
                 groundBattleStats: new GroundBattleStats(attack: 40, attackSpeed: 100, defence: 20, defenceSpeed: 100),
-                maxTravelDistance: 4,
+                maxTravelDistance: 2,
             ),
             population: 1,
         );

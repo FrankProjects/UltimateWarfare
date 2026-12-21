@@ -22,7 +22,6 @@ final readonly class MissileAttackOperation extends Operation
                 . " The enemy always receives a report and sees your name.",
             enabled: true,
             difficulty: 0.5,
-            maxDistance: 3,
             researchClass: BallisticMissileTechnologyResearch::class,
             gameUnit: GameUnitEnum::ROCKET,
         );

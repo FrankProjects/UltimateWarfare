@@ -121,9 +121,12 @@ class OperationTest extends TestCase
         self::assertGreaterThan(0, $operation->getCost());
         self::assertGreaterThanOrEqual(0.0, $operation->getDifficulty());
         self::assertLessThanOrEqual(1.0, $operation->getDifficulty());
-        self::assertGreaterThan(0, $operation->getMaxDistance());
         if ($operation->getGameUnit() !== null) {
             self::assertGreaterThan(0, $operation->getGameUnit()->value);
+            // The range of an operation of a unit is the unit's max travel distance
+            self::assertNull($operation->getMaxDistance());
+        } else {
+            self::assertGreaterThan(0, $operation->getMaxDistance());
         }
     }
 
@@ -149,7 +152,7 @@ class OperationTest extends TestCase
         self::assertSame('Spy Operation', $operation->getName());
         self::assertSame(5000, $operation->getCost());
         self::assertSame(0.1, $operation->getDifficulty());
-        self::assertSame(3, $operation->getMaxDistance());
+        self::assertSame(2, $operation->getMaxDistance());
         self::assertNull($operation->getGameUnit());
         self::assertTrue($operation->isEnabled());
         self::assertSame(1, $operation->getResearchMinLevel());

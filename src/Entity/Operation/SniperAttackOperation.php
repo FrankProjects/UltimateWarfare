@@ -23,7 +23,6 @@ final readonly class SniperAttackOperation extends Operation
                 . " The enemy always receives a report; your name is hidden on success.",
             enabled: true,
             difficulty: 0.5,
-            maxDistance: 2,
             researchClass: AdvancedOpticsResearch::class,
             gameUnit: GameUnitEnum::SNIPER,
         );

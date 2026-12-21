@@ -20,7 +20,7 @@ final readonly class SpyOperation extends Operation
                 . " and defense layout. On failure, the enemy is alerted.",
             enabled: true,
             difficulty: 0.1,
-            maxDistance: 3,
+            maxDistance: 2,
             researchClass: SpyTechnologyResearch::class,
             gameUnit: null,
         );

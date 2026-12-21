@@ -64,7 +64,9 @@ final class GuideController extends BaseController
         $operations = $operationRegistry->findEnabled();
 
         $gameUnitNames = [];
+        $maxDistances = [];
         foreach ($operations as $operation) {
+            $maxDistances[$operation->getSlug()] = $operationRegistry->getMaxDistance($operation);
             $gameUnit = $operation->getGameUnit();
             if ($gameUnit !== null && !isset($gameUnitNames[$gameUnit->value])) {
                 $gameUnitNames[$gameUnit->value] = $gameUnitRegistry->find($gameUnit)->getName();
@@ -76,6 +78,7 @@ final class GuideController extends BaseController
             [
                 'operations' => $operations,
                 'gameUnitNames' => $gameUnitNames,
+                'maxDistances' => $maxDistances,
             ]
         );
     }

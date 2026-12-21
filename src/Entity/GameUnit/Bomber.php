@@ -46,7 +46,7 @@ final class Bomber extends GameUnit
                     defence: 1250,
                     defenceSpeed: 60,
                 ),
-                maxTravelDistance: 4,
+                maxTravelDistance: 2,
             ),
             population: 4,
         );

@@ -37,6 +37,7 @@ final class Submarine extends GameUnit
                 armor: 8,
                 travelSpeed: 100,
                 seaBattleStats: new SeaBattleStats(attack: 15000, attackSpeed: 200, defence: 8000, defenceSpeed: 200),
+                maxTravelDistance: 2,
             ),
             researchClass: SubmarineTechnologyResearch::class,
             population: 50,

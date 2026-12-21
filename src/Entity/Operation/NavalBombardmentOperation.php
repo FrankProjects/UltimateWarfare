@@ -23,7 +23,6 @@ final readonly class NavalBombardmentOperation extends Operation
                 . " The enemy always receives a report.",
             enabled: true,
             difficulty: 0,
-            maxDistance: 3,
             researchClass: NavalBombardmentResearch::class,
             gameUnit: GameUnitEnum::CRUISER,
         );

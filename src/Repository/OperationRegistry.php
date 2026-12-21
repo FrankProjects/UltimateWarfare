@@ -22,8 +22,12 @@ final class OperationRegistry
     /** @var array<string, Operation> */
     private array $operations;
 
-    public function __construct()
+    private GameUnitRegistry $gameUnitRegistry;
+
+    public function __construct(GameUnitRegistry $gameUnitRegistry)
     {
+        $this->gameUnitRegistry = $gameUnitRegistry;
+
         $operationList = [
             new ArtilleryBombardmentOperation(),
             new MissileAttackOperation(),
@@ -41,6 +45,20 @@ final class OperationRegistry
         foreach ($operationList as $operation) {
             $this->operations[$operation->getSlug()] = $operation;
         }
+    }
+
+    /**
+     * How far, in regions, an operation reaches: the max travel distance of its unit, or its own range when it
+     * has no unit
+     */
+    public function getMaxDistance(Operation $operation): int
+    {
+        $gameUnit = $operation->getGameUnit();
+        if ($gameUnit === null) {
+            return $operation->getMaxDistance() ?? 0;
+        }
+
+        return $this->gameUnitRegistry->find($gameUnit)->getBattleStats()->getMaxTravelDistance();
     }
 
     public function find(string $slug): ?Operation

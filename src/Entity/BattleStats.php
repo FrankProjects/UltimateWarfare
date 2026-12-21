@@ -52,7 +52,8 @@ class BattleStats
     }
 
     /**
-     * The farthest, in regions, a unit can fly on its own, like when it retreats; 0 when it has no range
+     * The farthest, in regions, a unit reaches on its own: the range of its operations and of an aircraft
+     * retreat; 0 when it has no range
      */
     public function getMaxTravelDistance(): int
     {
