@@ -44,7 +44,7 @@
             const result = await response.json();
 
             if (!result.success) {
-                operationsContainer.innerHTML = '<div class="build-loading text-negative">' + escapeHtml(result.message) + '</div>';
+                operationsContainer.innerHTML = html`<div class="build-loading text-negative">${result.message}</div>`;
                 return;
             }
 
@@ -61,29 +61,24 @@
     }
 
     function renderOperationsList(operations) {
-        let html = '';
-        operations.forEach(function (op) {
-            html += '<div class="operation-card" data-operation-slug="' + op.slug + '">';
-            html += '<div class="operation-card-header">';
-            html += '<div class="operation-card-info">';
-            html += '<div class="operation-card-name">' + escapeHtml(op.name) + '</div>';
-            html += '<div class="operation-card-desc">' + escapeHtml(op.description) + '</div>';
-            html += '</div>';
-            html += '</div>';
-            html += '<div class="operation-card-stats">';
-            if (op.unitName) {
-                html += '<span>Cost: $' + op.cost.toLocaleString('en-US') + '/unit</span>';
-                html += '<span>Range: ' + op.maxDistance + '</span>';
-                html += '<span>Unit: ' + escapeHtml(op.unitName) + '</span>';
-            } else {
-                html += '<span>Cost: $' + op.totalCost.toLocaleString('en-US') + '</span>';
-                html += '<span>Range: ' + op.maxDistance + '</span>';
-            }
-            html += '</div>';
-            html += '</div>';
-        });
+        operationsContainer.innerHTML = html`${operations.map(function (op) {
+            const stats = op.unitName
+                ? html`<span>Cost: $${op.cost.toLocaleString('en-US')}/unit</span>
+                    <span>Range: ${op.maxDistance}</span>
+                    <span>Unit: ${op.unitName}</span>`
+                : html`<span>Cost: $${op.totalCost.toLocaleString('en-US')}</span>
+                    <span>Range: ${op.maxDistance}</span>`;
 
-        operationsContainer.innerHTML = html;
+            return html`<div class="operation-card" data-operation-slug="${op.slug}">
+                <div class="operation-card-header">
+                    <div class="operation-card-info">
+                        <div class="operation-card-name">${op.name}</div>
+                        <div class="operation-card-desc">${op.description}</div>
+                    </div>
+                </div>
+                <div class="operation-card-stats">${stats}</div>
+            </div>`;
+        })}`;
 
         operationsContainer.querySelectorAll('.operation-card').forEach(function (card) {
             card.onclick = function () {
@@ -187,10 +182,9 @@
         currentOperationSource = sourceRegion;
 
         document.getElementById('operationUnitsName').textContent = selectedOperation.name;
-        document.getElementById('operationUnitsInfo').innerHTML =
-            '<strong>Launching from:</strong> ' + sourceRegion.x + ', ' + sourceRegion.y +
-            ' &rarr; <strong>Target:</strong> ' + operationTargetRegion.x + ', ' + operationTargetRegion.y +
-            ' (' + escapeHtml(operationTargetRegion.ownerName) + ')';
+        document.getElementById('operationUnitsInfo').innerHTML = html`<strong>Launching from:</strong> ${sourceRegion.x}, ${sourceRegion.y}
+            &rarr; <strong>Target:</strong> ${operationTargetRegion.x}, ${operationTargetRegion.y}
+            (${operationTargetRegion.ownerName})`;
 
         const container = document.getElementById('operationUnitsContainer');
         container.innerHTML = '<div class="build-loading">Loading...</div>';
@@ -205,7 +199,7 @@
             const result = await response.json();
 
             if (!result.success) {
-                container.innerHTML = '<div class="build-loading text-negative">' + escapeHtml(result.message) + '</div>';
+                container.innerHTML = html`<div class="build-loading text-negative">${result.message}</div>`;
                 return;
             }
 
@@ -220,33 +214,28 @@
         const container = document.getElementById('operationUnitsContainer');
 
         if (!data.unitName) {
-            let html = '<div class="operation-unit-select">';
-            html += '<p>Cost: <strong>$' + data.totalCost.toLocaleString('en-US') + '</strong></p>';
-            html += '<input type="hidden" id="operationAmount" value="1">';
-            html += '</div>';
-            container.innerHTML = html;
+            container.innerHTML = html`<div class="operation-unit-select">
+                <p>Cost: <strong>$${data.totalCost.toLocaleString('en-US')}</strong></p>
+                <input type="hidden" id="operationAmount" value="1">
+            </div>`;
             return;
         }
 
         const maxAffordable = data.costPerUnit > 0 ? Math.floor(data.playerCash / data.costPerUnit) : data.available;
         const maxSend = Math.min(data.available, maxAffordable);
 
-        let html = '<div class="operation-unit-select">';
-        html += '<p><strong>' + escapeHtml(data.unitName) + '</strong></p>';
-        html += '<p>Available: <strong>' + data.available + '</strong></p>';
-        html += '<p>Cost: $' + data.costPerUnit.toLocaleString('en-US') + ' per unit</p>';
-        html += '<p>Your cash: $' + data.playerCash.toLocaleString('en-US') + '</p>';
-        if (maxAffordable < data.available) {
-            html += '<p class="text-orange uw-hint">You can afford up to ' + maxAffordable + ' units</p>';
-        }
-        html += '<div class="message-form-group uw-actions">';
-        html += '<label for="operationAmount">Amount (max ' + maxSend + ')</label>';
-        html += '<input type="number" id="operationAmount" class="form-control" min="1" max="' + maxSend + '" value="1">';
-        html += '</div>';
-        html += '<p id="operationTotalCost" class="operation-total-cost">Total cost: $' + data.costPerUnit.toLocaleString('en-US') + '</p>';
-        html += '</div>';
-
-        container.innerHTML = html;
+        container.innerHTML = html`<div class="operation-unit-select">
+            <p><strong>${data.unitName}</strong></p>
+            <p>Available: <strong>${data.available}</strong></p>
+            <p>Cost: $${data.costPerUnit.toLocaleString('en-US')} per unit</p>
+            <p>Your cash: $${data.playerCash.toLocaleString('en-US')}</p>
+            ${maxAffordable < data.available && html`<p class="text-orange uw-hint">You can afford up to ${maxAffordable} units</p>`}
+            <div class="message-form-group uw-actions">
+                <label for="operationAmount">Amount (max ${maxSend})</label>
+                <input type="number" id="operationAmount" class="form-control" min="1" max="${maxSend}" value="1">
+            </div>
+            <p id="operationTotalCost" class="operation-total-cost">Total cost: $${data.costPerUnit.toLocaleString('en-US')}</p>
+        </div>`;
 
         const amountInput = document.getElementById('operationAmount');
         const totalCostEl = document.getElementById('operationTotalCost');

@@ -94,9 +94,8 @@
         document.getElementById('attackUnitsTarget').textContent =
             targetRegion.x + ',' + targetRegion.y + ' (' + targetRegion.ownerName + ')';
 
-        document.getElementById('attackUnitsInfo').innerHTML =
-            '<strong>Attacking from:</strong> ' + sourceRegion.x + ', ' + sourceRegion.y +
-            ' → <strong>Target:</strong> ' + targetRegion.x + ', ' + targetRegion.y;
+        document.getElementById('attackUnitsInfo').innerHTML = html`<strong>Attacking from:</strong> ${sourceRegion.x}, ${sourceRegion.y}
+            → <strong>Target:</strong> ${targetRegion.x}, ${targetRegion.y}`;
 
         const container = document.getElementById('attackUnitsContainer');
         container.innerHTML = '<div class="build-loading">Loading available units...</div>';
@@ -107,7 +106,7 @@
             const result = await response.json();
 
             if (!result.success) {
-                container.innerHTML = '<div class="build-loading text-negative">' + escapeHtml(result.message) + '</div>';
+                container.innerHTML = html`<div class="build-loading text-negative">${result.message}</div>`;
                 return;
             }
             if (result.units.length === 0) {
@@ -129,18 +128,18 @@
         units.forEach(function (unit) {
             const card = document.createElement('div');
             card.className = 'build-unit-card';
-            card.innerHTML =
-                '<div class="build-unit-header">' +
-                    '<img src="' + imgBase + '/' + unit.imageDir + unit.image + '" alt="' + unit.name + '" class="build-unit-image">' +
-                    '<div>' +
-                        '<div class="build-unit-name">' + unit.name + '</div>' +
-                        '<div class="build-unit-owned">Available: <strong>' + unit.amount + '</strong></div>' +
-                        '<div class="unit-card-category">' + unit.category + '</div>' +
-                    '</div>' +
-                '</div>' +
-                '<div class="build-unit-input">' +
-                    '<input type="number" min="0" max="' + unit.amount + '" value="0" data-unit-id="' + unit.gameUnitId + '" class="form-control form-control-sm attack-quantity-input" placeholder="0 / ' + unit.amount + '">' +
-                '</div>';
+            card.innerHTML = html`
+                <div class="build-unit-header">
+                    <img src="${imgBase}/${unit.imageDir}${unit.image}" alt="${unit.name}" class="build-unit-image">
+                    <div>
+                        <div class="build-unit-name">${unit.name}</div>
+                        <div class="build-unit-owned">Available: <strong>${unit.amount}</strong></div>
+                        <div class="unit-card-category">${unit.category}</div>
+                    </div>
+                </div>
+                <div class="build-unit-input">
+                    <input type="number" min="0" max="${unit.amount}" value="0" data-unit-id="${unit.gameUnitId}" class="form-control form-control-sm attack-quantity-input" placeholder="0 / ${unit.amount}">
+                </div>`;
             container.appendChild(card);
         });
 

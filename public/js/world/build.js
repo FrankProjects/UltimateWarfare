@@ -28,14 +28,14 @@
     };
 
     function costRowHtml(items) {
-        return '<div class="build-unit-costs">' + items.map(function (item) {
+        return html`<div class="build-unit-costs">${items.map(function (item) {
             const type = item[0];
             const value = item[1];
             const display = typeof value === 'number' ? value.toLocaleString() : value;
-            return '<div class="build-unit-cost-item build-cost-' + type + '">' +
-                '<img class="build-cost-img" src="' + WorldApp.imageBasePath + '/icons/' + COST_ICON_FILE[type] + '" alt="">' +
-                '<span>' + display + '</span></div>';
-        }).join('') + '</div>';
+            return html`<div class="build-unit-cost-item build-cost-${type}">
+                <img class="build-cost-img" src="${WorldApp.imageBasePath}/icons/${COST_ICON_FILE[type]}" alt="">
+                <span>${display}</span></div>`;
+        })}</div>`;
     }
 
     function getCachedData(regionId) {
@@ -115,15 +115,20 @@
         currentTooltipEvent = event;
         const imgBase = WorldApp.imageBasePath;
 
-        let tooltipHtml = '<div class="unit-info-header">' +
-            '<img src="' + imgBase + '/' + unit.imageDir + unit.image + '" alt="' + unit.name + '" class="unit-info-image">' +
-            '<div class="unit-info-title"><div class="unit-info-name">' + unit.name + '</div></div></div>';
+        // One section of label/value items; sign is '+' or '-' for income and upkeep
+        const infoSection = function (title, items, valueClass, sign) {
+            const shown = items.filter(function (item) { return unit[item.key] > 0; });
+            if (shown.length === 0) return '';
 
-        if (unit.description) {
-            tooltipHtml += '<div class="unit-info-description">' + unit.description + '</div>';
-        }
-
-        tooltipHtml += '<div class="unit-info-section"><div class="unit-info-section-title">Build Cost</div><div class="unit-info-grid">';
+            return html`<div class="unit-info-section"><div class="unit-info-section-title">${title}</div><div class="unit-info-grid">
+                ${shown.map(function (item) {
+                    return html`<div class="unit-info-item">
+                        <img src="${imgBase}/icons/${item.icon}" class="unit-info-icon">
+                        <span class="unit-info-label">${item.label}:</span>
+                        <span class="unit-info-value ${valueClass}">${sign}${unit[item.key].toLocaleString()}</span></div>`;
+                })}
+            </div></div>`;
+        };
 
         const costItems = [
             { key: 'costCash', icon: 'resource_cash.svg', label: 'Cash' },
@@ -132,69 +137,37 @@
             { key: 'costFood', icon: 'resource_grain_wheat.svg', label: 'Food' },
             { key: 'costPopulation', icon: 'population.svg', label: 'People' }
         ];
-        costItems.forEach(function (item) {
-            if (unit[item.key] > 0) {
-                tooltipHtml += '<div class="unit-info-item">' +
-                    '<img src="' + imgBase + '/icons/' + item.icon + '" class="unit-info-icon">' +
-                    '<span class="unit-info-label">' + item.label + ':</span>' +
-                    '<span class="unit-info-value">' + unit[item.key].toLocaleString() + '</span></div>';
-            }
-        });
-        tooltipHtml += '</div></div>';
-
         const incomeItems = [
             { key: 'incomeCash', icon: 'resource_cash.svg', label: 'Cash' },
             { key: 'incomeWood', icon: 'resource_wood.svg', label: 'Wood' },
             { key: 'incomeSteel', icon: 'resource_steel.svg', label: 'Steel' },
             { key: 'incomeFood', icon: 'resource_grain_wheat.svg', label: 'Food' }
         ];
-        const hasIncome = incomeItems.some(function (i) { return unit[i.key] > 0; });
-        if (hasIncome) {
-            tooltipHtml += '<div class="unit-info-section"><div class="unit-info-section-title">Income (per hour)</div><div class="unit-info-grid">';
-            incomeItems.forEach(function (item) {
-                if (unit[item.key] > 0) {
-                    tooltipHtml += '<div class="unit-info-item">' +
-                        '<img src="' + imgBase + '/icons/' + item.icon + '" class="unit-info-icon">' +
-                        '<span class="unit-info-label">' + item.label + ':</span>' +
-                        '<span class="unit-info-value positive">+' + unit[item.key].toLocaleString() + '</span></div>';
-                }
-            });
-            tooltipHtml += '</div></div>';
-        }
-
         const upkeepItems = [
             { key: 'upkeepCash', icon: 'resource_cash.svg', label: 'Cash' },
             { key: 'upkeepWood', icon: 'resource_wood.svg', label: 'Wood' },
             { key: 'upkeepSteel', icon: 'resource_steel.svg', label: 'Steel' },
             { key: 'upkeepFood', icon: 'resource_grain_wheat.svg', label: 'Food' }
         ];
-        const hasUpkeep = upkeepItems.some(function (i) { return unit[i.key] > 0; });
-        if (hasUpkeep) {
-            tooltipHtml += '<div class="unit-info-section"><div class="unit-info-section-title">Upkeep (per hour)</div><div class="unit-info-grid">';
-            upkeepItems.forEach(function (item) {
-                if (unit[item.key] > 0) {
-                    tooltipHtml += '<div class="unit-info-item">' +
-                        '<img src="' + imgBase + '/icons/' + item.icon + '" class="unit-info-icon">' +
-                        '<span class="unit-info-label">' + item.label + ':</span>' +
-                        '<span class="unit-info-value negative">-' + unit[item.key].toLocaleString() + '</span></div>';
-                }
-            });
-            tooltipHtml += '</div></div>';
-        }
 
         const hours = Math.floor(unit.timestamp / 3600);
         const minutes = Math.floor((unit.timestamp % 3600) / 60);
         const seconds = unit.timestamp % 60;
         const timeStr = String(hours).padStart(2, '0') + ':' + String(minutes).padStart(2, '0') + ':' + String(seconds).padStart(2, '0');
 
-        tooltipHtml += '<div class="unit-info-section"><div class="unit-info-grid">' +
-            '<div class="unit-info-item"><span class="unit-info-label">Net Worth:</span>' +
-            '<span class="unit-info-value">' + unit.netWorth.toLocaleString() + '</span></div>' +
-            '<div class="unit-info-item"><img src="' + imgBase + '/icons/time.svg" class="unit-info-icon">' +
-            '<span class="unit-info-label">Build Time:</span>' +
-            '<span class="unit-info-value">' + timeStr + '</span></div></div></div>';
-
-        unitInfoTooltip.innerHTML = tooltipHtml;
+        unitInfoTooltip.innerHTML = html`<div class="unit-info-header">
+                <img src="${imgBase}/${unit.imageDir}${unit.image}" alt="${unit.name}" class="unit-info-image">
+                <div class="unit-info-title"><div class="unit-info-name">${unit.name}</div></div></div>
+            ${unit.description && html`<div class="unit-info-description">${unit.description}</div>`}
+            ${infoSection('Build Cost', costItems, '', '')}
+            ${infoSection('Income (per hour)', incomeItems, 'positive', '+')}
+            ${infoSection('Upkeep (per hour)', upkeepItems, 'negative', '-')}
+            <div class="unit-info-section"><div class="unit-info-grid">
+                <div class="unit-info-item"><span class="unit-info-label">Net Worth:</span>
+                <span class="unit-info-value">${unit.netWorth.toLocaleString()}</span></div>
+                <div class="unit-info-item"><img src="${imgBase}/icons/time.svg" class="unit-info-icon">
+                <span class="unit-info-label">Build Time:</span>
+                <span class="unit-info-value">${timeStr}</span></div></div></div>`;
         unitInfoTooltip.style.display = 'block';
         updateUnitInfoTooltipPosition(event);
     }
@@ -292,7 +265,7 @@
             if (result.success) {
                 renderFromCache(result);
             } else {
-                container.innerHTML = '<div class="build-loading text-negative">' + escapeHtml(result.message) + '</div>';
+                container.innerHTML = html`<div class="build-loading text-negative">${result.message}</div>`;
             }
         } catch (error) {
             console.error('Error loading build data:', error);
@@ -330,11 +303,11 @@
 
         if (data.gameUnitCategory.id === 1) {
             spaceInfo.style.display = 'block';
-            spaceInfo.innerHTML = 'You have <span class="text-positive">' + data.spaceLeft + '</span> building space left on this region.';
+            spaceInfo.innerHTML = html`You have <span class="text-positive">${data.spaceLeft}</span> building space left on this region.`;
         } else if (data.units.some(function (unit) { return unit.costPopulation > 0; })) {
             // Units are crewed by people from this region's population
             spaceInfo.style.display = 'block';
-            spaceInfo.innerHTML = 'You have <span class="text-positive">' + data.population.toLocaleString() + '</span> people available to train on this region.';
+            spaceInfo.innerHTML = html`You have <span class="text-positive">${data.population.toLocaleString()}</span> people available to train on this region.`;
         } else {
             spaceInfo.style.display = 'none';
         }
@@ -366,74 +339,73 @@
             if (unit.isLeveled) {
                 const inProgress = unit.inConstruction > 0;
                 const levelText = unit.level > 0 ? ('Level ' + unit.level) : 'Not built';
-                statusHtml = '<div class="build-unit-owned">' + levelText + '</div>';
+                const statusParts = [html`<div class="build-unit-owned">${levelText}</div>`];
 
                 // Show a live "under construction" countdown while a build/upgrade is queued.
                 if (inProgress) {
                     const timeLeft = Math.max(0, unit.constructionTimeLeft - data.ageSeconds);
-                    statusHtml +=
-                        '<div class="build-unit-construction">' +
-                            '<span class="build-construction-label">Under construction</span>' +
-                            '<span class="build-unit-timer" data-timeleft="' + timeLeft + '">' + formatTime(timeLeft) + '</span>' +
-                        '</div>';
+                    statusParts.push(html`<div class="build-unit-construction">
+                            <span class="build-construction-label">Under construction</span>
+                            <span class="build-unit-timer" data-timeleft="${timeLeft}">${formatTime(timeLeft)}</span>
+                        </div>`);
                 }
 
                 // Show a color-coded health bar once the building exists.
                 if (unit.level > 0 && unit.maxHealth > 0) {
                     const pct = Math.max(0, Math.min(100, Math.round(unit.health / unit.maxHealth * 100)));
                     const tier = pct >= 66 ? 'health-high' : (pct >= 33 ? 'health-mid' : 'health-low');
-                    statusHtml +=
-                        '<div class="build-unit-health">' +
-                            '<div class="build-unit-health-bar">' +
-                                '<div class="build-unit-health-fill ' + tier + '" style="width:' + pct + '%"></div>' +
-                            '</div>' +
-                            '<span class="build-unit-health-label">HP ' + unit.health.toLocaleString() + ' / ' + unit.maxHealth.toLocaleString() + '</span>' +
-                        '</div>';
+                    statusParts.push(html`<div class="build-unit-health">
+                            <div class="build-unit-health-bar">
+                                <div class="build-unit-health-fill ${tier}" style="width:${pct}%"></div>
+                            </div>
+                            <span class="build-unit-health-label">HP ${unit.health.toLocaleString()} / ${unit.maxHealth.toLocaleString()}</span>
+                        </div>`);
                 }
+                statusHtml = statusParts;
 
-                let buttons = '';
+                const buttons = [];
                 if (inProgress) {
                     const inProgressLabel = unit.level === 0 ? 'Building…' : ('Upgrading to level ' + (unit.level + 1) + '…');
-                    buttons += '<button class="build-action-btn build-action-primary" disabled>' + inProgressLabel + '</button>';
+                    buttons.push(html`<button class="build-action-btn build-action-primary" disabled>${inProgressLabel}</button>`);
                 } else if (unit.canBuild) {
                     if (unit.level >= unit.maxLevel) {
-                        buttons += '<button class="build-action-btn build-action-primary" disabled>Max level</button>';
+                        buttons.push(html`<button class="build-action-btn build-action-primary" disabled>Max level</button>`);
                     } else {
                         const action = unit.level === 0 ? 'build' : 'upgrade';
                         const label = unit.level === 0 ? 'Build' : ('Upgrade to level ' + nextLevel);
-                        buttons += '<button class="build-action-btn build-action-primary" data-unit-id="' + unit.gameUnitEnum + '" data-action="' + action + '">' + label + '</button>';
+                        buttons.push(html`<button class="build-action-btn build-action-primary" data-unit-id="${unit.gameUnitEnum}" data-action="${action}">${label}</button>`);
                     }
                 }
                 if (unit.level > 0 && unit.health < unit.maxHealth) {
-                    buttons += '<button class="build-action-btn build-action-repair" data-unit-id="' + unit.gameUnitEnum + '" data-action="repair">Repair</button>';
+                    buttons.push(html`<button class="build-action-btn build-action-repair" data-unit-id="${unit.gameUnitEnum}" data-action="repair">Repair</button>`);
                 }
-                actionHtml = buttons ? ('<div class="build-unit-actions">' + buttons + '</div>') : '';
+                actionHtml = buttons.length > 0 ? html`<div class="build-unit-actions">${buttons}</div>` : '';
             } else {
                 const constructionText = unit.inConstruction > 0 ? ' (' + unit.inConstruction + ')' : '';
-                statusHtml = '<div class="build-unit-owned">You have: ' + unit.owned + constructionText + '</div>';
+                statusHtml = html`<div class="build-unit-owned">You have: ${unit.owned}${constructionText}</div>`;
                 // Locked units show their requirement instead of a quantity input
                 actionHtml = unit.canBuild
-                    ? '<div class="build-unit-input">' +
-                        '<input type="number" min="0" value="0" data-unit-id="' + unit.gameUnitEnum + '" class="form-control form-control-sm build-quantity-input">' +
-                    '</div>'
+                    ? html`<div class="build-unit-input">
+                        <input type="number" min="0" value="0" data-unit-id="${unit.gameUnitEnum}" class="form-control form-control-sm build-quantity-input">
+                    </div>`
                     : '';
             }
 
-            card.innerHTML =
-                '<div class="build-unit-header ' + (!unit.canBuild ? 'unit-locked' : '') + '">' +
-                    '<img src="' + imgBase + '/' + unit.imageDir + unit.image + '" alt="' + unit.name + '" class="build-unit-image ' + (!unit.canBuild ? 'grayscale' : '') + '">' +
-                    '<div>' +
-                        '<div class="build-unit-name">' + unit.name + (!unit.canBuild ? ' 🔒' : '') +
-                            ' <span class="build-unit-info-icon" data-unit-id="' + unit.gameUnitEnum + '">i</span></div>' +
-                        (!unit.canBuild
-                            ? '<div class="build-requirement">' + unit.buildRequirement + '</div>'
-                            : statusHtml) +
-                    '</div>' +
-                '</div>' +
-                costRowHtml([['cash', costCash], ['wood', costWood], ['steel', costSteel]]
-                    .concat(unit.costPopulation > 0 ? [['population', unit.costPopulation]] : [])
-                    .concat([['time', timeStr]])) +
-                actionHtml;
+            const costs = [['cash', costCash], ['wood', costWood], ['steel', costSteel]]
+                .concat(unit.costPopulation > 0 ? [['population', unit.costPopulation]] : [])
+                .concat([['time', timeStr]]);
+
+            card.innerHTML = html`
+                <div class="build-unit-header ${!unit.canBuild ? 'unit-locked' : ''}">
+                    <img src="${imgBase}/${unit.imageDir}${unit.image}" alt="${unit.name}" class="build-unit-image ${!unit.canBuild ? 'grayscale' : ''}">
+                    <div>
+                        <div class="build-unit-name">${unit.name}${!unit.canBuild ? ' 🔒' : ''}
+                            <span class="build-unit-info-icon" data-unit-id="${unit.gameUnitEnum}">i</span></div>
+                        ${!unit.canBuild ? html`<div class="build-requirement">${unit.buildRequirement}</div>` : statusHtml}
+                    </div>
+                </div>
+                ${costRowHtml(costs)}
+                ${actionHtml}`;
 
             container.appendChild(card);
 

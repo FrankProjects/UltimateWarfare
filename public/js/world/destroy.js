@@ -28,7 +28,7 @@
             if (result.success) {
                 renderCategories(result);
             } else {
-                container.innerHTML = '<div class="build-loading text-negative">' + escapeHtml(result.message) + '</div>';
+                container.innerHTML = html`<div class="build-loading text-negative">${result.message}</div>`;
             }
         } catch (error) {
             console.error('Error loading destroy data:', error);
@@ -89,17 +89,17 @@
             const card = document.createElement('div');
             card.className = 'build-unit-card';
 
-            card.innerHTML =
-                '<div class="build-unit-header">' +
-                    '<img src="' + imgBase + '/' + unit.imageDir + unit.image + '" alt="' + unit.name + '" class="build-unit-image">' +
-                    '<div>' +
-                        '<div class="build-unit-name">' + unit.name + '</div>' +
-                        '<div class="build-unit-owned">You have: ' + unit.owned + '</div>' +
-                    '</div>' +
-                '</div>' +
-                '<div class="build-unit-input">' +
-                    '<input type="number" min="0" max="' + unit.owned + '" value="0" data-unit-id="' + unit.gameUnitEnum + '" class="form-control form-control-sm destroy-quantity-input">' +
-                '</div>';
+            card.innerHTML = html`
+                <div class="build-unit-header">
+                    <img src="${imgBase}/${unit.imageDir}${unit.image}" alt="${unit.name}" class="build-unit-image">
+                    <div>
+                        <div class="build-unit-name">${unit.name}</div>
+                        <div class="build-unit-owned">You have: ${unit.owned}</div>
+                    </div>
+                </div>
+                <div class="build-unit-input">
+                    <input type="number" min="0" max="${unit.owned}" value="0" data-unit-id="${unit.gameUnitEnum}" class="form-control form-control-sm destroy-quantity-input">
+                </div>`;
 
             container.appendChild(card);
         });

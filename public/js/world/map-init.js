@@ -96,19 +96,16 @@
         const inConstruction = unit.inConstruction || 0;
 
         if (unit.level === undefined) {
-            const constructionText = inConstruction > 0
-                ? ' <span class="unit-construction">(+' + inConstruction + ')</span>'
-                : '';
-            return unit.amount + constructionText;
+            return html`${unit.amount}${inConstruction > 0 && html` <span class="unit-construction">(+${inConstruction})</span>`}`;
         }
 
         if (inConstruction === 0) {
-            return 'Level ' + unit.level;
+            return html`Level ${unit.level}`;
         }
         if (unit.level === 0) {
-            return '<span class="unit-construction">Under construction</span>';
+            return html`<span class="unit-construction">Under construction</span>`;
         }
-        return 'Level ' + unit.level + ' <span class="unit-construction">&rarr; ' + (unit.level + inConstruction) + '</span>';
+        return html`Level ${unit.level} <span class="unit-construction">&rarr; ${unit.level + inConstruction}</span>`;
     }
 
     let tooltipRAF = null;
@@ -147,31 +144,22 @@
                 const region = foundIcon.region;
                 const isMasked = region.units && region.units.masked;
 
-                let tooltipHtml = '<div class="tooltip-title" style="color: ' + fi.color + '">' + fi.label + '</div>';
+                const title = html`<div class="tooltip-title" style="color: ${fi.color}">${fi.label}</div>`;
 
                 if (isMasked) {
-                    tooltipHtml += '<div class="tooltip-item">' +
-                        '<span class="unit-name">Unknown composition</span>' +
-                        '<span class="unit-count">?</span></div>';
-                    tooltipHtml += '<div class="tooltip-total">Total: ?</div>';
+                    unitTooltip.innerHTML = html`${title}
+                        <div class="tooltip-item"><span class="unit-name">Unknown composition</span><span class="unit-count">?</span></div>
+                        <div class="tooltip-total">Total: ?</div>`;
                 } else {
-                    if (fi.details && fi.details.length > 0) {
-                        fi.details.forEach(function (unit) {
-                            tooltipHtml += '<div class="tooltip-item">' +
-                                '<span class="unit-name">' + unit.name + '</span>' +
-                                '<span class="unit-count">' + unitCountHtml(unit) + '</span></div>';
-                        });
-                    }
-                    const totalConstruction = fi.inConstruction > 0
-                        ? ' <span class="unit-construction">(+' + fi.inConstruction + ')</span>'
-                        : '';
-                    tooltipHtml += '<div class="tooltip-total">Total: ' + fi.count + totalConstruction + '</div>';
-                    if (fi.hasConstruction) {
-                        tooltipHtml += '<div class="tooltip-note">Orange: under construction</div>';
-                    }
+                    const details = (fi.details || []).map(function (unit) {
+                        return html`<div class="tooltip-item"><span class="unit-name">${unit.name}</span><span class="unit-count">${unitCountHtml(unit)}</span></div>`;
+                    });
+                    unitTooltip.innerHTML = html`${title}
+                        ${details}
+                        <div class="tooltip-total">Total: ${fi.count}${fi.inConstruction > 0 && html` <span class="unit-construction">(+${fi.inConstruction})</span>`}</div>
+                        ${fi.hasConstruction && html`<div class="tooltip-note">Orange: under construction</div>`}`;
                 }
 
-                unitTooltip.innerHTML = tooltipHtml;
                 unitTooltip.style.display = 'block';
                 unitTooltip.style.left = (evt.clientX + 15) + 'px';
                 unitTooltip.style.top = (evt.clientY + 10) + 'px';

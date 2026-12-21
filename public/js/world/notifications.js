@@ -2,18 +2,6 @@
  * Notification system for the world map.
  */
 
-const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
-
-/**
- * Escapes text for use in HTML strings, in element content and in quoted attributes alike;
- * use it for every value from the server, such as player names. Null and undefined become ''
- */
-function escapeHtml(text) {
-    return String(text ?? '').replace(/[&<>"']/g, function (character) {
-        return HTML_ESCAPES[character];
-    });
-}
-
 function showNotification(message, type) {
     type = type || 'info';
 

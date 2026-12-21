@@ -46,54 +46,52 @@
             return;
         }
 
-        let html = '<table class="uw-table">';
-        html += '<tr class="uw-table-head">';
-        html += '<th class="text-center">From</th>';
-        html += '<th class="text-center">To</th>';
-        html += '<th class="text-center">Owner</th>';
-        html += '<th class="text-start">Fleet</th>';
-        html += '<th class="text-center">Morale</th>';
-        html += '<th class="text-center">Time Left</th>';
-        html += '<th class="text-center">Actions</th>';
-        html += '</tr>';
+        const fleetRow = function (fleet) {
+            const unitsHtml = fleet.units.map(function (u, index) {
+                return html`${index > 0 && html`<br>`}${u.amount} ${u.name}`;
+            });
 
-        allFleets.forEach(function (fleet) {
-            const unitsHtml = fleet.units.map(function (u) {
-                return escapeHtml(u.amount + ' ' + u.name);
-            }).join('<br>');
+            const timeHtml = fleet.hasArrived
+                ? html`<b class="text-positive">Arrived!</b>`
+                : html`<span class="fleet-timer" data-timeleft="${fleet.timeLeft}">${formatTime(fleet.timeLeft)}</span>`;
 
-            let timeHtml;
-            if (fleet.hasArrived) {
-                timeHtml = '<b class="text-positive">Arrived!</b>';
-            } else {
-                timeHtml = '<span class="fleet-timer" data-timeleft="' + fleet.timeLeft + '">' + formatTime(fleet.timeLeft) + '</span>';
-            }
+            const recallButton = function (below) {
+                return html`<button class="fleet-action-btn recall${below ? ' fleet-action-btn-below' : ''}" data-id="${fleet.id}" data-action="recall">Recall</button>`;
+            };
 
-            let actionsHtml = '';
+            let actionsHtml;
             if (!fleet.hasArrived) {
-                actionsHtml = '<button class="fleet-action-btn recall" data-id="' + fleet.id + '" data-action="recall">Recall</button>';
+                actionsHtml = recallButton(false);
             } else if (fleet.targetIsYours || fleet.targetIsOpenSea) {
                 const reinforceLabel = fleet.targetIsOpenSea ? 'Occupy' : 'Reinforce';
-                actionsHtml = '<button class="fleet-action-btn reinforce" data-id="' + fleet.id + '" data-action="reinforce">' + reinforceLabel + '</button>';
-                actionsHtml += '<br><button class="fleet-action-btn recall fleet-action-btn-below" data-id="' + fleet.id + '" data-action="recall">Recall</button>';
+                actionsHtml = html`<button class="fleet-action-btn reinforce" data-id="${fleet.id}" data-action="reinforce">${reinforceLabel}</button><br>${recallButton(true)}`;
             } else {
-                actionsHtml = '<button class="fleet-action-btn attack" data-id="' + fleet.id + '" data-action="attack">Attack</button>';
-                actionsHtml += '<br><button class="fleet-action-btn recall fleet-action-btn-below" data-id="' + fleet.id + '" data-action="recall">Recall</button>';
+                actionsHtml = html`<button class="fleet-action-btn attack" data-id="${fleet.id}" data-action="attack">Attack</button><br>${recallButton(true)}`;
             }
 
-            html += '<tr>';
-            html += '<td class="text-center">' + fleet.sourceX + ', ' + fleet.sourceY + '</td>';
-            html += '<td class="text-center">' + fleet.targetX + ', ' + fleet.targetY + '</td>';
-            html += '<td class="text-center">' + (fleet.targetIsYours ? '<span class="text-own">You</span>' : escapeHtml(fleet.targetOwner || 'Nobody')) + '</td>';
-            html += '<td class="fleet-overview-units">' + unitsHtml + '</td>';
-            html += '<td class="text-center">' + fleet.morale + '%</td>';
-            html += '<td class="text-center">' + timeHtml + '</td>';
-            html += '<td class="text-center">' + actionsHtml + '</td>';
-            html += '</tr>';
-        });
+            return html`<tr>
+                <td class="text-center">${fleet.sourceX}, ${fleet.sourceY}</td>
+                <td class="text-center">${fleet.targetX}, ${fleet.targetY}</td>
+                <td class="text-center">${fleet.targetIsYours ? html`<span class="text-own">You</span>` : (fleet.targetOwner || 'Nobody')}</td>
+                <td class="fleet-overview-units">${unitsHtml}</td>
+                <td class="text-center">${fleet.morale}%</td>
+                <td class="text-center">${timeHtml}</td>
+                <td class="text-center">${actionsHtml}</td>
+            </tr>`;
+        };
 
-        html += '</table>';
-        fleetContainer.innerHTML = html;
+        fleetContainer.innerHTML = html`<table class="uw-table">
+            <tr class="uw-table-head">
+                <th class="text-center">From</th>
+                <th class="text-center">To</th>
+                <th class="text-center">Owner</th>
+                <th class="text-start">Fleet</th>
+                <th class="text-center">Morale</th>
+                <th class="text-center">Time Left</th>
+                <th class="text-center">Actions</th>
+            </tr>
+            ${allFleets.map(fleetRow)}
+        </table>`;
 
         fleetContainer.querySelectorAll('.fleet-action-btn').forEach(function (btn) {
             btn.onclick = function () {
