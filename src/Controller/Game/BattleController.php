@@ -45,7 +45,7 @@ final class BattleController extends BaseGameController
             return new JsonResponse([
                 'success' => false,
                 'message' => 'Fleet does not exist'
-            ], 404);
+            ], Response::HTTP_NOT_FOUND);
         }
 
         try {
@@ -105,8 +105,8 @@ final class BattleController extends BaseGameController
         } catch (Throwable $e) {
             return new JsonResponse([
                 'success' => false,
-                'message' => $e->getMessage()
-            ], 400);
+                'message' => $this->getErrorMessage($e)
+            ], Response::HTTP_BAD_REQUEST);
         }
     }
 
@@ -126,7 +126,7 @@ final class BattleController extends BaseGameController
             return new JsonResponse([
                 'success' => false,
                 'message' => 'Battle summary does not exist'
-            ], 404);
+            ], Response::HTTP_NOT_FOUND);
         }
 
         $isAttacker = $battleSummary->getAttacker()->getId() === $player->getId();

@@ -11,13 +11,13 @@ use FrankProjects\UltimateWarfare\Repository\UserRepository;
 use FrankProjects\UltimateWarfare\Service\MailService;
 use FrankProjects\UltimateWarfare\Util\TokenGenerator;
 use Psr\Log\LoggerInterface;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use FrankProjects\UltimateWarfare\Controller\BaseController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Throwable;
 
-final class ResetPasswordController extends AbstractController
+final class ResetPasswordController extends BaseController
 {
     /** A reset link is valid this long; a new one can only be requested after the previous one expired */
     private const int PASSWORD_RESET_TOKEN_LIFETIME_SECONDS = 60 * 60;

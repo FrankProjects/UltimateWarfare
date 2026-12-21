@@ -10,6 +10,7 @@ use FrankProjects\UltimateWarfare\Service\Action\MessageActionService;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Throwable;
 
 final class MessageController extends BaseGameController
@@ -27,10 +28,20 @@ final class MessageController extends BaseGameController
         $this->messageActionService = $messageActionService;
     }
 
-    public function sendMessageApi(Request $request): JsonResponse
+    /**
+     * A player can send message_send.limit messages per interval (config/packages/framework.yaml), against spam
+     */
+    public function sendMessageApi(Request $request, RateLimiterFactoryInterface $messageSendLimiter): JsonResponse
     {
         try {
             $player = $this->getPlayer();
+
+            if (!$messageSendLimiter->create('player_' . $player->getId())->consume()->isAccepted()) {
+                return new JsonResponse([
+                    'success' => false,
+                    'message' => 'You are sending messages too quickly, please wait a minute',
+                ], Response::HTTP_TOO_MANY_REQUESTS);
+            }
 
             /** @var array{toPlayerName?: string, subject?: string, message?: string} $data */
             $data = json_decode($request->getContent(), true) ?? [];
@@ -50,8 +61,8 @@ final class MessageController extends BaseGameController
         } catch (Throwable $e) {
             return new JsonResponse([
                 'success' => false,
-                'message' => $e->getMessage()
-            ], 400);
+                'message' => $this->getErrorMessage($e)
+            ], Response::HTTP_BAD_REQUEST);
         }
     }
 
@@ -130,8 +141,8 @@ final class MessageController extends BaseGameController
         } catch (Throwable $e) {
             return new JsonResponse([
                 'success' => false,
-                'message' => $e->getMessage()
-            ], 400);
+                'message' => $this->getErrorMessage($e)
+            ], Response::HTTP_BAD_REQUEST);
         }
     }
 
@@ -148,8 +159,8 @@ final class MessageController extends BaseGameController
         } catch (Throwable $e) {
             return new JsonResponse([
                 'success' => false,
-                'message' => $e->getMessage()
-            ], 400);
+                'message' => $this->getErrorMessage($e)
+            ], Response::HTTP_BAD_REQUEST);
         }
     }
 
@@ -167,8 +178,8 @@ final class MessageController extends BaseGameController
         } catch (Throwable $e) {
             return new JsonResponse([
                 'success' => false,
-                'message' => $e->getMessage()
-            ], 400);
+                'message' => $this->getErrorMessage($e)
+            ], Response::HTTP_BAD_REQUEST);
         }
     }
 
@@ -184,8 +195,8 @@ final class MessageController extends BaseGameController
         } catch (Throwable $e) {
             return new JsonResponse([
                 'success' => false,
-                'message' => $e->getMessage()
-            ], 400);
+                'message' => $this->getErrorMessage($e)
+            ], Response::HTTP_BAD_REQUEST);
         }
     }
 }

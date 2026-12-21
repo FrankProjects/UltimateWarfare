@@ -7,12 +7,12 @@ namespace FrankProjects\UltimateWarfare\Controller\Site;
 use FrankProjects\UltimateWarfare\Form\RegistrationType;
 use FrankProjects\UltimateWarfare\Entity\User;
 use FrankProjects\UltimateWarfare\Service\Action\RegisterActionService;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use FrankProjects\UltimateWarfare\Controller\BaseController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
-final class RegisterController extends AbstractController
+final class RegisterController extends BaseController
 {
     private RegisterActionService $registerActionService;
 
@@ -40,7 +40,7 @@ final class RegisterController extends AbstractController
                     . " An e-mail has been sent to {$user->getEmail()} with your email verification link..."
                 );
             } catch (Throwable $e) {
-                $this->addFlash('error', $e->getMessage());
+                $this->addFlash('error', $this->getErrorMessage($e));
             }
         }
 
@@ -58,7 +58,7 @@ final class RegisterController extends AbstractController
             $this->registerActionService->verifyEmail($token);
             $this->addFlash('success', 'You successfully verified your email address!');
         } catch (Throwable $e) {
-            $this->addFlash('error', $e->getMessage());
+            $this->addFlash('error', $this->getErrorMessage($e));
         }
 
         return $this->redirectToRoute('Site/Login');

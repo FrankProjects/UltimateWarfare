@@ -18,6 +18,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 
 final class UserController extends BaseGameController
 {
@@ -57,7 +58,7 @@ final class UserController extends BaseGameController
                 try {
                     $this->userActionService->deleteUser($user);
                 } catch (RuntimeException $e) {
-                    $error = $e->getMessage();
+                    $error = $this->getErrorMessage($e);
                 }
             }
 
@@ -179,18 +180,24 @@ final class UserController extends BaseGameController
             $password = $data['password'] ?? '';
 
             if ($password === '') {
-                return new JsonResponse(['success' => false, 'message' => 'Password is required.'], 400);
+                return new JsonResponse(
+                    ['success' => false, 'message' => 'Password is required.'],
+                    Response::HTTP_BAD_REQUEST
+                );
             }
 
             if (!$passwordHasher->isPasswordValid($user, $password)) {
-                return new JsonResponse(['success' => false, 'message' => 'Wrong password!'], 400);
+                return new JsonResponse(
+                    ['success' => false, 'message' => 'Wrong password!'],
+                    Response::HTTP_BAD_REQUEST
+                );
             }
 
             if (!$player->canSurrender()) {
                 return new JsonResponse([
                     'success' => false,
                     'message' => 'You cannot surrender for the first 48 hours!',
-                ], 400);
+                ], Response::HTTP_BAD_REQUEST);
             }
 
             if (
@@ -201,7 +208,7 @@ final class UserController extends BaseGameController
                     'success' => false,
                     'message' => 'You cannot surrender while you are a Federation General. '
                         . 'Please hand over or disband your Federation first.',
-                ], 400);
+                ], Response::HTTP_BAD_REQUEST);
             }
 
             $playerRepository->remove($player);
@@ -212,13 +219,21 @@ final class UserController extends BaseGameController
                 'redirect' => '/game/world/select',
             ]);
         } catch (\Throwable $e) {
-            return new JsonResponse(['success' => false, 'message' => 'An error occurred.'], 400);
+            return new JsonResponse(
+                ['success' => false, 'message' => 'An error occurred.'],
+                Response::HTTP_BAD_REQUEST
+            );
         }
     }
 
+    /**
+     * Checking the current password is limited to password_change.limit attempts per interval
+     * (config/packages/framework.yaml), so a stolen session can't be used to guess it
+     */
     public function changePasswordApi(
         Request $request,
-        UserPasswordHasherInterface $passwordHasher
+        UserPasswordHasherInterface $passwordHasher,
+        RateLimiterFactoryInterface $passwordChangeLimiter
     ): JsonResponse {
         $user = $this->getGameUser();
 
@@ -230,23 +245,42 @@ final class UserController extends BaseGameController
             $newPasswordRepeat = $data['newPasswordRepeat'] ?? '';
 
             if ($oldPassword === '' || $newPassword === '') {
-                return new JsonResponse(['success' => false, 'message' => 'All fields are required.'], 400);
+                return new JsonResponse(
+                    ['success' => false, 'message' => 'All fields are required.'],
+                    Response::HTTP_BAD_REQUEST
+                );
             }
 
-            if (strlen($newPassword) < 8) {
+            // The same rule as the registration (RegistrationType); the maximum keeps hashing cheap
+            if (strlen($newPassword) < 8 || strlen($newPassword) > 4096) {
                 return new JsonResponse([
                     'success' => false,
                     'message' => 'New password must be at least 8 characters.',
-                ], 400);
+                ], Response::HTTP_BAD_REQUEST);
             }
 
             if ($newPassword !== $newPasswordRepeat) {
-                return new JsonResponse(['success' => false, 'message' => 'New passwords do not match.'], 400);
+                return new JsonResponse(
+                    ['success' => false, 'message' => 'New passwords do not match.'],
+                    Response::HTTP_BAD_REQUEST
+                );
+            }
+
+            $limiter = $passwordChangeLimiter->create('user_' . $user->getId());
+            if (!$limiter->consume()->isAccepted()) {
+                return new JsonResponse([
+                    'success' => false,
+                    'message' => 'Too many attempts, please try again in 15 minutes.',
+                ], Response::HTTP_TOO_MANY_REQUESTS);
             }
 
             if (!$passwordHasher->isPasswordValid($user, $oldPassword)) {
-                return new JsonResponse(['success' => false, 'message' => 'Old password is invalid.'], 400);
+                return new JsonResponse(
+                    ['success' => false, 'message' => 'Old password is invalid.'],
+                    Response::HTTP_BAD_REQUEST
+                );
             }
+            $limiter->reset();
 
             $newEncodedPassword = $passwordHasher->hashPassword($user, $newPassword);
             $user->setPassword($newEncodedPassword);
@@ -254,7 +288,10 @@ final class UserController extends BaseGameController
 
             return new JsonResponse(['success' => true, 'message' => 'Password changed successfully!']);
         } catch (\Throwable $e) {
-            return new JsonResponse(['success' => false, 'message' => 'An error occurred.'], 400);
+            return new JsonResponse(
+                ['success' => false, 'message' => 'An error occurred.'],
+                Response::HTTP_BAD_REQUEST
+            );
         }
     }
 

@@ -6,6 +6,8 @@ namespace FrankProjects\UltimateWarfare\Entity;
 
 class FederationApplication
 {
+    public const int APPLICATION_MAX_LENGTH = 1000;
+
     private int $id;
     private string $application;
     private Federation $federation;

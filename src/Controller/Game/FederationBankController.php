@@ -7,6 +7,7 @@ namespace FrankProjects\UltimateWarfare\Controller\Game;
 use FrankProjects\UltimateWarfare\Service\Action\FederationBankActionService;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
 final class FederationBankController extends BaseGameController
@@ -30,7 +31,10 @@ final class FederationBankController extends BaseGameController
 
             return new JsonResponse(['success' => true, 'message' => 'Deposit successful']);
         } catch (Throwable $e) {
-            return new JsonResponse(['success' => false, 'message' => $e->getMessage()], 400);
+            return new JsonResponse(
+                ['success' => false, 'message' => $this->getErrorMessage($e)],
+                Response::HTTP_BAD_REQUEST
+            );
         }
     }
 
@@ -45,7 +49,10 @@ final class FederationBankController extends BaseGameController
 
             return new JsonResponse(['success' => true, 'message' => 'Withdrawal successful']);
         } catch (Throwable $e) {
-            return new JsonResponse(['success' => false, 'message' => $e->getMessage()], 400);
+            return new JsonResponse(
+                ['success' => false, 'message' => $this->getErrorMessage($e)],
+                Response::HTTP_BAD_REQUEST
+            );
         }
     }
 }

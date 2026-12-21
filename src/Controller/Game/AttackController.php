@@ -17,6 +17,7 @@ use FrankProjects\UltimateWarfare\Service\Action\RegionActionService;
 use FrankProjects\UltimateWarfare\Service\FleetRouteService;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
 final class AttackController extends BaseGameController
@@ -45,15 +46,24 @@ final class AttackController extends BaseGameController
         try {
             $targetRegion = $this->regionActionService->getWorldRegionByIdAndWorld($regionId, $player->getWorld());
         } catch (WorldRegionNotFoundException $e) {
-            return new JsonResponse(['success' => false, 'message' => $e->getMessage()], 404);
+            return new JsonResponse(
+                ['success' => false, 'message' => $this->getErrorMessage($e)],
+                Response::HTTP_NOT_FOUND
+            );
         }
 
         if ($targetRegion->getPlayer() === null) {
-            return new JsonResponse(['success' => false, 'message' => 'Cannot attack region without owner!'], 400);
+            return new JsonResponse(
+                ['success' => false, 'message' => 'Cannot attack region without owner!'],
+                Response::HTTP_BAD_REQUEST
+            );
         }
 
         if ($targetRegion->getPlayer()->getId() === $player->getId()) {
-            return new JsonResponse(['success' => false, 'message' => 'Cannot attack your own region!'], 400);
+            return new JsonResponse(
+                ['success' => false, 'message' => 'Cannot attack your own region!'],
+                Response::HTTP_BAD_REQUEST
+            );
         }
 
         $attackRoutes = $this->findAttackRoutes($targetRegion, $player);
@@ -103,15 +113,24 @@ final class AttackController extends BaseGameController
             $targetRegion = $this->regionActionService->getWorldRegionByIdAndWorld($regionId, $player->getWorld());
             $playerRegion = $this->regionActionService->getWorldRegionByIdAndPlayer($playerRegionId, $player);
         } catch (WorldRegionNotFoundException $e) {
-            return new JsonResponse(['success' => false, 'message' => $e->getMessage()], 404);
+            return new JsonResponse(
+                ['success' => false, 'message' => $this->getErrorMessage($e)],
+                Response::HTTP_NOT_FOUND
+            );
         }
 
         if ($targetRegion->getPlayer() === null) {
-            return new JsonResponse(['success' => false, 'message' => 'Cannot attack region without owner!'], 400);
+            return new JsonResponse(
+                ['success' => false, 'message' => 'Cannot attack region without owner!'],
+                Response::HTTP_BAD_REQUEST
+            );
         }
 
         if ($targetRegion->getPlayer()->getId() === $player->getId()) {
-            return new JsonResponse(['success' => false, 'message' => 'Cannot attack your own region!'], 400);
+            return new JsonResponse(
+                ['success' => false, 'message' => 'Cannot attack your own region!'],
+                Response::HTTP_BAD_REQUEST
+            );
         }
 
         $attackRoutes = $this->findAttackRoutes($targetRegion, $player);
@@ -179,15 +198,24 @@ final class AttackController extends BaseGameController
             $targetRegion = $this->regionActionService->getWorldRegionByIdAndWorld($regionId, $player->getWorld());
             $playerRegion = $this->regionActionService->getWorldRegionByIdAndPlayer($playerRegionId, $player);
         } catch (WorldRegionNotFoundException $e) {
-            return new JsonResponse(['success' => false, 'message' => $e->getMessage()], 404);
+            return new JsonResponse(
+                ['success' => false, 'message' => $this->getErrorMessage($e)],
+                Response::HTTP_NOT_FOUND
+            );
         }
 
         if ($targetRegion->getPlayer() === null) {
-            return new JsonResponse(['success' => false, 'message' => 'Cannot attack region without owner!'], 400);
+            return new JsonResponse(
+                ['success' => false, 'message' => 'Cannot attack region without owner!'],
+                Response::HTTP_BAD_REQUEST
+            );
         }
 
         if ($targetRegion->getPlayer()->getId() === $player->getId()) {
-            return new JsonResponse(['success' => false, 'message' => 'Cannot attack your own region!'], 400);
+            return new JsonResponse(
+                ['success' => false, 'message' => 'Cannot attack your own region!'],
+                Response::HTTP_BAD_REQUEST
+            );
         }
 
         /** @var array<string, mixed>|null $data */
@@ -196,7 +224,10 @@ final class AttackController extends BaseGameController
         $unitData = is_array($data) && isset($data['units']) && is_array($data['units']) ? $data['units'] : [];
 
         if ($unitData === []) {
-            return new JsonResponse(['success' => false, 'message' => 'No units selected!'], 400);
+            return new JsonResponse(
+                ['success' => false, 'message' => 'No units selected!'],
+                Response::HTTP_BAD_REQUEST
+            );
         }
 
         // Validate that all selected units can reach the target
@@ -230,7 +261,7 @@ final class AttackController extends BaseGameController
         if ($filteredUnits === []) {
             return new JsonResponse(
                 ['success' => false, 'message' => 'None of the selected units can reach the target!'],
-                400
+                Response::HTTP_BAD_REQUEST
             );
         }
 
@@ -242,7 +273,10 @@ final class AttackController extends BaseGameController
                 $filteredUnits
             );
         } catch (Throwable $e) {
-            return new JsonResponse(['success' => false, 'message' => $e->getMessage()], 400);
+            return new JsonResponse(
+                ['success' => false, 'message' => $this->getErrorMessage($e)],
+                Response::HTTP_BAD_REQUEST
+            );
         }
 
         // Build unit list for frontend

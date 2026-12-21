@@ -11,6 +11,7 @@ use FrankProjects\UltimateWarfare\Repository\ResearchRegistry;
 use FrankProjects\UltimateWarfare\Service\Action\ResearchActionService;
 use FrankProjects\UltimateWarfare\Util\ResourceAccrualCalculator;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
 final class ResearchController extends BaseGameController
@@ -72,8 +73,8 @@ final class ResearchController extends BaseGameController
         } catch (Throwable $e) {
             return new JsonResponse([
                 'success' => false,
-                'message' => $e->getMessage(),
-            ], 400);
+                'message' => $this->getErrorMessage($e),
+            ], Response::HTTP_BAD_REQUEST);
         }
     }
 
@@ -89,8 +90,8 @@ final class ResearchController extends BaseGameController
         } catch (Throwable $e) {
             return new JsonResponse([
                 'success' => false,
-                'message' => $e->getMessage(),
-            ], 400);
+                'message' => $this->getErrorMessage($e),
+            ], Response::HTTP_BAD_REQUEST);
         }
     }
 

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace FrankProjects\UltimateWarfare\Controller\Admin;
 
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use FrankProjects\UltimateWarfare\Controller\BaseController;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\HttpFoundation\Response;
 
-final class ServerLogsController extends AbstractController
+final class ServerLogsController extends BaseController
 {
     private const int MAX_ENTRIES_PER_FILE = 1000;
     private const int MAX_READ_BYTES = 2 * 1024 * 1024;

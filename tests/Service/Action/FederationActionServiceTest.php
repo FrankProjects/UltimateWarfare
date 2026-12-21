@@ -109,6 +109,21 @@ class FederationActionServiceTest extends TestCase
         self::assertSame(str_repeat('a', 25), $federation->getName());
     }
 
+    public function testLeadershipMessageLongerThanTheLimitIsRefused(): void
+    {
+        $federation = new Federation();
+        $player = $this->createPlayerInFederationWorld($federation);
+        $player->setFederationHierarchy(Player::FEDERATION_HIERARCHY_GENERAL);
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('The leadership message can have at most 2000 characters');
+
+        $this->createNameService()->updateLeadershipMessage(
+            $player,
+            str_repeat('a', Federation::LEADER_MESSAGE_MAX_LENGTH + 1)
+        );
+    }
+
     private function createPlayerInFederationWorld(?Federation $federation): Player
     {
         $world = new World();

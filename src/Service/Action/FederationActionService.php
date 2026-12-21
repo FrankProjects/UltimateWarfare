@@ -277,6 +277,12 @@ final class FederationActionService
             throw new RuntimeException("You don't have permission to update the leadership message!");
         }
 
+        if (mb_strlen($message) > Federation::LEADER_MESSAGE_MAX_LENGTH) {
+            throw new RuntimeException(
+                'The leadership message can have at most ' . Federation::LEADER_MESSAGE_MAX_LENGTH . ' characters'
+            );
+        }
+
         $federation->setLeaderMessage($message);
         $this->federationRepository->save($federation);
     }

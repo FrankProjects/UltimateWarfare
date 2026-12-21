@@ -6,6 +6,9 @@ namespace FrankProjects\UltimateWarfare\Entity;
 
 class Message
 {
+    public const int SUBJECT_MAX_LENGTH = 32;
+    public const int MESSAGE_MAX_LENGTH = 1000;
+
     public const int MESSAGE_STATUS_NEW = 0;
     public const int MESSAGE_STATUS_READ = 1;
 

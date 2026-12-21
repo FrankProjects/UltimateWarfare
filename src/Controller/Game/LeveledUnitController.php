@@ -11,6 +11,7 @@ use FrankProjects\UltimateWarfare\Service\Action\LeveledUnitActionService;
 use FrankProjects\UltimateWarfare\Service\Action\RegionActionService;
 use FrankProjects\UltimateWarfare\Service\RegionBuildDataService;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
 /**
@@ -57,12 +58,15 @@ final class LeveledUnitController extends BaseGameController
         try {
             $worldRegion = $this->regionActionService->getWorldRegionByIdAndPlayer($regionId, $this->getPlayer());
         } catch (WorldRegionNotFoundException $e) {
-            return new JsonResponse(['success' => false, 'message' => $e->getMessage()], 400);
+            return new JsonResponse(
+                ['success' => false, 'message' => $this->getErrorMessage($e)],
+                Response::HTTP_BAD_REQUEST
+            );
         }
 
         $gameUnitEnum = GameUnitEnum::tryFrom($gameUnitEnumId);
         if ($gameUnitEnum === null) {
-            return new JsonResponse(['success' => false, 'message' => 'Unknown GameUnit!'], 400);
+            return new JsonResponse(['success' => false, 'message' => 'Unknown GameUnit!'], Response::HTTP_BAD_REQUEST);
         }
 
         try {
@@ -84,7 +88,10 @@ final class LeveledUnitController extends BaseGameController
                 'buildData' => $this->regionBuildDataService->getBuildData($worldRegion, $player),
             ]);
         } catch (Throwable $e) {
-            return new JsonResponse(['success' => false, 'message' => $e->getMessage()], 400);
+            return new JsonResponse(
+                ['success' => false, 'message' => $this->getErrorMessage($e)],
+                Response::HTTP_BAD_REQUEST
+            );
         }
     }
 }

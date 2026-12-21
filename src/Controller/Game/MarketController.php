@@ -34,7 +34,10 @@ final class MarketController extends BaseGameController
     {
         $player = $this->getPlayer();
         if (!$player->getWorld()->getMarket()) {
-            return new JsonResponse(['success' => false, 'message' => 'Market not enabled'], 400);
+            return new JsonResponse(
+                ['success' => false, 'message' => 'Market not enabled'],
+                Response::HTTP_BAD_REQUEST
+            );
         }
 
         $tab = array_key_exists($tab, self::TABS) ? $tab : 'buy';
@@ -65,7 +68,10 @@ final class MarketController extends BaseGameController
 
             return new JsonResponse(['success' => true, 'message' => 'Order processed successfully']);
         } catch (Throwable $e) {
-            return new JsonResponse(['success' => false, 'message' => $e->getMessage()], 400);
+            return new JsonResponse(
+                ['success' => false, 'message' => $this->getErrorMessage($e)],
+                Response::HTTP_BAD_REQUEST
+            );
         }
     }
 
@@ -85,7 +91,10 @@ final class MarketController extends BaseGameController
 
             return new JsonResponse(['success' => true, 'message' => 'Order created successfully']);
         } catch (Throwable $e) {
-            return new JsonResponse(['success' => false, 'message' => $e->getMessage()], 400);
+            return new JsonResponse(
+                ['success' => false, 'message' => $this->getErrorMessage($e)],
+                Response::HTTP_BAD_REQUEST
+            );
         }
     }
 }

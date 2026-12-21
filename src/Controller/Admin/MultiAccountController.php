@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace FrankProjects\UltimateWarfare\Controller\Admin;
 
 use FrankProjects\UltimateWarfare\Service\MultiAccountDetectionService;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use FrankProjects\UltimateWarfare\Controller\BaseController;
 use Symfony\Component\HttpFoundation\Response;
 
-final class MultiAccountController extends AbstractController
+final class MultiAccountController extends BaseController
 {
     public function list(MultiAccountDetectionService $multiAccountDetectionService): Response
     {

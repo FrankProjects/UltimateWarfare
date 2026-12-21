@@ -58,7 +58,7 @@ class PostController extends BaseForumController
             $this->postActionService->remove($post, $user);
             $this->addFlash('success', 'Post removed');
         } catch (Throwable $e) {
-            $this->addFlash('error', $e->getMessage());
+            $this->addFlash('error', $this->getErrorMessage($e));
         }
 
         return $this->redirectToRoute('Forum/Topic', ['topicId' => $topic->getId()]);
@@ -90,7 +90,7 @@ class PostController extends BaseForumController
         try {
             $this->postActionService->ensureCanEdit($post, $user);
         } catch (Throwable $e) {
-            $this->addFlash('error', $e->getMessage());
+            $this->addFlash('error', $this->getErrorMessage($e));
             return $this->redirectToRoute('Forum/Topic', ['topicId' => $topic->getId()]);
         }
 
@@ -101,7 +101,7 @@ class PostController extends BaseForumController
                 $this->postActionService->edit($post, $user);
                 $this->addFlash('success', 'Successfully edited post');
             } catch (Throwable $e) {
-                $this->addFlash('error', $e->getMessage());
+                $this->addFlash('error', $this->getErrorMessage($e));
             }
 
             return $this->redirectToRoute('Forum/Topic', ['topicId' => $topic->getId()]);

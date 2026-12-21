@@ -10,14 +10,14 @@ use FrankProjects\UltimateWarfare\Form\Admin\WorldType;
 use FrankProjects\UltimateWarfare\Repository\WorldRepository;
 use FrankProjects\UltimateWarfare\Service\Action\WorldActionService;
 use FrankProjects\UltimateWarfare\Service\WorldGeneratorService;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use FrankProjects\UltimateWarfare\Controller\BaseController;
 use Symfony\Component\Form\ClickableInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
-final class WorldController extends AbstractController
+final class WorldController extends BaseController
 {
     private WorldRepository $worldRepository;
     private WorldActionService $worldActionService;
@@ -42,7 +42,7 @@ final class WorldController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $this->worldRepository->save($world);
             $this->addFlash('success', "You successfully created new world, now generate its map");
-            return $this->redirectToRoute('Admin/World/Generate', ['worldId' => $world->getId()], 302);
+            return $this->redirectToRoute('Admin/World/Generate', ['worldId' => $world->getId()]);
         }
 
         return $this->render(
@@ -68,7 +68,7 @@ final class WorldController extends AbstractController
         $world = $this->worldRepository->find($worldId);
         if ($world === null) {
             $this->addFlash('error', 'World does not exist');
-            return $this->redirectToRoute('Admin/World/List', [], 302);
+            return $this->redirectToRoute('Admin/World/List');
         }
 
         $form = $this->createForm(WorldType::class, $world);
@@ -76,7 +76,7 @@ final class WorldController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $this->worldRepository->save($world);
             $this->addFlash('success', "You successfully edited world");
-            return $this->redirectToRoute('Admin/World/List', [], 302);
+            return $this->redirectToRoute('Admin/World/List');
         }
 
         return $this->render(
@@ -91,34 +91,34 @@ final class WorldController extends AbstractController
     {
         if (!$this->isCsrfTokenValid('admin_world_remove_' . $worldId, (string) $request->request->get('_token'))) {
             $this->addFlash('error', 'Invalid CSRF token');
-            return $this->redirectToRoute('Admin/World/List', [], 302);
+            return $this->redirectToRoute('Admin/World/List');
         }
 
         try {
             $this->worldActionService->remove($worldId);
             $this->addFlash('success', 'World removed!');
         } catch (Throwable $e) {
-            $this->addFlash('error', $e->getMessage());
+            $this->addFlash('error', $this->getErrorMessage($e));
         }
 
-        return $this->redirectToRoute('Admin/World/List', [], 302);
+        return $this->redirectToRoute('Admin/World/List');
     }
 
     public function reset(Request $request, int $worldId): RedirectResponse
     {
         if (!$this->isCsrfTokenValid('admin_world_reset_' . $worldId, (string) $request->request->get('_token'))) {
             $this->addFlash('error', 'Invalid CSRF token');
-            return $this->redirectToRoute('Admin/World/List', [], 302);
+            return $this->redirectToRoute('Admin/World/List');
         }
 
         try {
             $this->worldActionService->reset($worldId);
             $this->addFlash('success', 'World reset!');
         } catch (Throwable $e) {
-            $this->addFlash('error', $e->getMessage());
+            $this->addFlash('error', $this->getErrorMessage($e));
         }
 
-        return $this->redirectToRoute('Admin/World/List', [], 302);
+        return $this->redirectToRoute('Admin/World/List');
     }
 
     public function generate(Request $request, int $worldId): Response
@@ -128,7 +128,7 @@ final class WorldController extends AbstractController
         $world = $this->worldRepository->find($worldId);
         if ($world === null) {
             $this->addFlash('error', 'World does not exist');
-            return $this->redirectToRoute('Admin/World/List', [], 302);
+            return $this->redirectToRoute('Admin/World/List');
         }
 
         $map = [];

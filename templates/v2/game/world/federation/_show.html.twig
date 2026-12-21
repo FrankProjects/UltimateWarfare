@@ -9,7 +9,7 @@
         <h3 class="uw-form-title">Apply to Join Federation</h3>
         <div class="uw-field">
             <label class="uw-label" for="fedApplicationText">Your application message:</label>
-            <textarea id="fedApplicationText" rows="5" class="form-control"></textarea>
+            <textarea id="fedApplicationText" rows="5" class="form-control" maxlength="{{ constant('FrankProjects\\UltimateWarfare\\Entity\\FederationApplication::APPLICATION_MAX_LENGTH') }}"></textarea>
         </div>
         <button class="uw-btn uw-btn-block" data-action="apply" data-id="{{ shownFederation.id }}">Send Application</button>
     </div>

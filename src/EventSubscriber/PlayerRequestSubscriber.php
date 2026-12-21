@@ -11,6 +11,7 @@ use FrankProjects\UltimateWarfare\Repository\PlayerRepository;
 use FrankProjects\UltimateWarfare\Service\PlayerStateUpdaterService;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;
@@ -82,7 +83,7 @@ final class PlayerRequestSubscriber extends AbstractUserSubscriber implements Ev
         }
         $this->transactionStarted = false;
 
-        if ($event->getResponse()->getStatusCode() >= 400) {
+        if ($event->getResponse()->getStatusCode() >= Response::HTTP_BAD_REQUEST) {
             $this->rollback();
             return;
         }

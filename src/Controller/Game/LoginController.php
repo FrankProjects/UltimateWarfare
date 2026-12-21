@@ -19,7 +19,7 @@ final class LoginController extends BaseGameController
         try {
             $user = $this->getLoginUser();
         } catch (Throwable $e) {
-            $this->addFlash('error', $e->getMessage());
+            $this->addFlash('error', $this->getErrorMessage($e));
             return $this->redirectToRoute('Site/Login');
         }
 
@@ -41,7 +41,7 @@ final class LoginController extends BaseGameController
         try {
             $user = $this->getLoginUser();
         } catch (Throwable $e) {
-            $this->addFlash('error', $e->getMessage());
+            $this->addFlash('error', $this->getErrorMessage($e));
             return $this->redirectToRoute('Site/Login');
         }
 

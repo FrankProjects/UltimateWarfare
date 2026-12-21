@@ -37,7 +37,10 @@ security:
             login_throttling:
                 max_attempts: 5
                 interval: '15 minutes'
-            logout:       true
+            # The logout links carry a CSRF token (Twig's logout_path()), so other sites can't log players out
+            logout:
+                path: /logout
+                enable_csrf: true
 
     access_control:
         - { path: ^/login$, role: PUBLIC_ACCESS }
