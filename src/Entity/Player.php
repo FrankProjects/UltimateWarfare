@@ -10,6 +10,7 @@ use FrankProjects\UltimateWarfare\Entity\Player\Income;
 use FrankProjects\UltimateWarfare\Entity\Player\Notifications;
 use FrankProjects\UltimateWarfare\Entity\Player\Resources;
 use FrankProjects\UltimateWarfare\Entity\Player\Upkeep;
+use FrankProjects\UltimateWarfare\Util\NameValidator;
 
 class Player
 {
@@ -18,6 +19,20 @@ class Player
     public const int FEDERATION_HIERARCHY_CAPTAIN = 3;
     public const int FEDERATION_HIERARCHY_STAFF_GENERAL = 9;
     public const int FEDERATION_HIERARCHY_GENERAL = 10;
+    public const array FEDERATION_HIERARCHY_NAMES = [
+        10 => 'General',
+        9 => 'Staff General',
+        8 => 'Lieutenant General',
+        7 => 'Major General',
+        6 => 'Brigadier General',
+        5 => 'Colonel',
+        4 => 'Major',
+        3 => 'Captain',
+        2 => 'Sergeant',
+        1 => 'Recruit',
+    ];
+    public const int NAME_MIN_LENGTH = 3;
+    public const int NAME_MAX_LENGTH = 20;
 
     private int $id;
     private string $name;
@@ -101,6 +116,11 @@ class Player
         $this->name = $name;
     }
 
+    public static function isValidName(string $name): bool
+    {
+        return NameValidator::isValid($name, self::NAME_MIN_LENGTH, self::NAME_MAX_LENGTH);
+    }
+
     public function getName(): string
     {
         return $this->name;
@@ -144,6 +164,11 @@ class Player
     public function getFederationHierarchy(): int
     {
         return $this->federationHierarchy;
+    }
+
+    public function getFederationHierarchyName(): string
+    {
+        return self::FEDERATION_HIERARCHY_NAMES[$this->federationHierarchy] ?? (string) $this->federationHierarchy;
     }
 
     /**

@@ -487,7 +487,7 @@ class FleetManager {
                 this.showNotification(result.message, 'success');
             } else {
                 // Show error in widget
-                buttonsDiv.innerHTML = `<div class="text-enemy">Error: ${result.message}</div>`;
+                buttonsDiv.innerHTML = `<div class="text-enemy">Error: ${FleetManager.escapeHtml(result.message)}</div>`;
                 setTimeout(() => {
                     this.map.render();
                 }, 3000);
@@ -525,7 +525,7 @@ class FleetManager {
                 this.showNotification(result.message, 'success');
             } else {
                 // Show error in widget
-                buttonsDiv.innerHTML = `<div class="text-enemy">Error: ${result.message}</div>`;
+                buttonsDiv.innerHTML = `<div class="text-enemy">Error: ${FleetManager.escapeHtml(result.message)}</div>`;
                 setTimeout(() => {
                     this.map.render();
                 }, 3000);
@@ -626,7 +626,7 @@ class FleetManager {
                 this.showBattleReportModal(result);
             } else {
                 // Show error in widget
-                buttonsDiv.innerHTML = `<div class="text-enemy">Error: ${result.message}</div>`;
+                buttonsDiv.innerHTML = `<div class="text-enemy">Error: ${FleetManager.escapeHtml(result.message)}</div>`;
                 setTimeout(() => {
                     this.map.render();
                 }, 3000);
@@ -698,6 +698,14 @@ class FleetManager {
     }
 
     /**
+     * Escape text for use in HTML strings (the demo map on the home page has no notifications.js)
+     */
+    static escapeHtml(text) {
+        const escapes = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+        return String(text ?? '').replace(/[&<>"']/g, (character) => escapes[character]);
+    }
+
+    /**
      * Render the units and buildings each side lost in a battle; also used by the battle summary in reports
      */
     static renderBattleLosses(lostUnits, attackerWon) {
@@ -705,11 +713,7 @@ class FleetManager {
             return '';
         }
 
-        const escape = (text) => {
-            const div = document.createElement('div');
-            div.appendChild(document.createTextNode(String(text)));
-            return div.innerHTML;
-        };
+        const escape = FleetManager.escapeHtml;
         const renderList = (units, buildings) => {
             let html = '';
             units.forEach(unit => {
@@ -757,7 +761,7 @@ class FleetManager {
         if (result.battleLog && result.battleLog.length > 0) {
             battleLogHtml = '<div class="battle-log">';
             result.battleLog.forEach(line => {
-                battleLogHtml += `<p>${line}</p>`;
+                battleLogHtml += `<p>${FleetManager.escapeHtml(line)}</p>`;
             });
             battleLogHtml += '</div>';
         }
@@ -767,7 +771,7 @@ class FleetManager {
             <div class="battle-result">
                 <span class="battle-result-icon">${resultIcon}</span>
                 <h3 class="battle-result-title ${resultClass}">${result.hasWon ? 'VICTORY!' : 'DEFEAT'}</h3>
-                <p>${result.message}</p>
+                <p>${FleetManager.escapeHtml(result.message)}</p>
             </div>
             ${FleetManager.renderBattleLosses(result.lostUnits, result.hasWon)}
             ${battleLogHtml}
@@ -783,7 +787,7 @@ class FleetManager {
         // Create notification element
         const notification = document.createElement('div');
         notification.className = `fleet-notification fleet-notification-${type}`;
-        notification.innerHTML = message;
+        notification.textContent = message;
 
         document.body.appendChild(notification);
 

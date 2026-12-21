@@ -266,12 +266,6 @@ const MessageBadge = {
         }
     }
 
-    function escapeHtml(text) {
-        const div = document.createElement('div');
-        div.appendChild(document.createTextNode(text));
-        return div.innerHTML;
-    }
-
     // Callback for reply - will be set by modals.js if send message modal exists
     function showSendMessageModalFromMessages(playerName, subject) {
         if (window.WorldMessages && window.WorldMessages.onReply) {

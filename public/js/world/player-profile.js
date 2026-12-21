@@ -58,12 +58,6 @@
         playerProfileContainer.innerHTML = html;
     }
 
-    function escapeHtml(text) {
-        const div = document.createElement('div');
-        div.appendChild(document.createTextNode(text));
-        return div.innerHTML;
-    }
-
     window.WorldPlayerProfile = {
         show: show
     };

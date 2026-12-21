@@ -7,9 +7,13 @@ namespace FrankProjects\UltimateWarfare\Entity;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use FrankProjects\UltimateWarfare\Entity\Federation\Resources;
+use FrankProjects\UltimateWarfare\Util\NameValidator;
 
 class Federation
 {
+    public const int NAME_MIN_LENGTH = 3;
+    public const int NAME_MAX_LENGTH = 25;
+
     private int $id;
     private string $name = '';
     private string $leaderMessage = '';
@@ -26,6 +30,11 @@ class Federation
     /** @var Collection<int, FederationNews> */
     private Collection $federationNews;
     private Resources $resources;
+
+    public static function isValidName(string $name): bool
+    {
+        return NameValidator::isValid($name, self::NAME_MIN_LENGTH, self::NAME_MAX_LENGTH);
+    }
 
     public function __construct()
     {

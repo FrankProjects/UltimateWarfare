@@ -1,0 +1,15 @@
+{% if applications is empty %}
+    <div class="build-loading">No applications at this time</div>
+{% else %}
+    {% for application in applications %}
+        <div class="uw-panel">
+            <p><strong class="text-light-uw">Player:</strong> {{ application.player.name }}</p>
+            <p><strong class="text-light-uw">Application:</strong></p>
+            <p class="fed-multiline">{{ application.application }}</p>
+            <div class="fed-application-actions">
+                <button class="uw-btn" data-action="accept" data-id="{{ application.id }}">Accept</button>
+                <button class="uw-btn uw-btn-danger" data-action="reject" data-id="{{ application.id }}">Reject</button>
+            </div>
+        </div>
+    {% endfor %}
+{% endif %}

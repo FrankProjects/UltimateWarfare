@@ -1,0 +1,21 @@
+{% if news is empty %}
+    <div class="build-loading">No federation news yet...</div>
+{% else %}
+    <table class="uw-table">
+        <tr class="uw-table-head">
+            <th class="text-center reports-col-date">Date</th>
+            <th class="text-start">Report</th>
+        </tr>
+        {% for item in news %}
+            <tr>
+                {# federation.js shows the timestamp in the player's local time #}
+                <td class="text-center">
+                    <time datetime="{{ item.timestamp|date('c', 'UTC') }}" data-timestamp="{{ item.timestamp }}">
+                        {{- item.timestamp|date('Y-m-d H:i', 'UTC') }} UTC
+                    </time>
+                </td>
+                <td class="text-start">{{ item.news }}</td>
+            </tr>
+        {% endfor %}
+    </table>
+{% endif %}

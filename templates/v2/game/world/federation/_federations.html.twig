@@ -1,0 +1,37 @@
+{% if federations is empty %}
+    <div class="build-loading">No federations in this world yet!</div>
+{% else %}
+    <table class="uw-table">
+        <tr class="uw-table-head">
+            <th class="text-center">#</th>
+            <th class="text-center">Name</th>
+            <th class="text-center">General</th>
+            <th class="text-center">Players</th>
+            <th class="text-center">Regions</th>
+            <th class="text-center">NetWorth</th>
+            {% if federation is null %}
+                <th class="text-center">Action</th>
+            {% endif %}
+        </tr>
+        {% for listedFederation in federations %}
+            <tr>
+                <td class="text-center">{{ loop.index }}</td>
+                <td class="text-center">
+                    <a href="#" class="uw-link text-own" data-action="view-federation" data-id="{{ listedFederation.id }}">
+                        {{- listedFederation.name -}}
+                    </a>
+                </td>
+                <td class="text-center">{{ listedFederation.general.name ?? '' }}</td>
+                <td class="text-center">{{ listedFederation.players|length }}</td>
+                <td class="text-center">{{ listedFederation.regions|number_format(0, '.', ',') }}</td>
+                <td class="text-center">{{ listedFederation.netWorth|number_format(0, '.', ',') }}</td>
+                {% if federation is null %}
+                    <td class="text-center">
+                        {# Opens the federation's page, which has the application form #}
+                        <button class="uw-btn" data-action="view-federation" data-id="{{ listedFederation.id }}">Apply</button>
+                    </td>
+                {% endif %}
+            </tr>
+        {% endfor %}
+    </table>
+{% endif %}

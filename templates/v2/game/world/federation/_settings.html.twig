@@ -1,0 +1,46 @@
+{% set nameMinLength = constant('FrankProjects\\UltimateWarfare\\Entity\\Federation::NAME_MIN_LENGTH') %}
+{% set nameMaxLength = constant('FrankProjects\\UltimateWarfare\\Entity\\Federation::NAME_MAX_LENGTH') %}
+{% set staffGeneral = constant('FrankProjects\\UltimateWarfare\\Entity\\Player::FEDERATION_HIERARCHY_STAFF_GENERAL') %}
+<div class="uw-form uw-form-wide">
+    <div class="uw-panel uw-panel-spaced">
+        <h4 class="uw-section-title">Change Federation Name</h4>
+        <div class="uw-row">
+            <input type="text" id="fedNewName" value="{{ federation.name }}" class="form-control" required
+                   minlength="{{ nameMinLength }}" maxlength="{{ nameMaxLength }}" pattern="{{ name_pattern() }}"
+                   aria-label="Federation name" aria-describedby="fedNewNameHelp">
+            <button class="uw-btn" data-action="change-name">Change</button>
+        </div>
+        <div id="fedNewNameHelp" class="form-text text-muted-uw">{{ name_rule(nameMinLength, nameMaxLength) }}</div>
+    </div>
+
+    <div class="uw-panel uw-panel-spaced">
+        <h4 class="uw-section-title">Leader Message</h4>
+        <textarea id="fedNewMessage" rows="4" class="form-control" aria-label="Leader message">{{ federation.leaderMessage }}</textarea>
+        <button class="uw-btn uw-btn-spaced" data-action="update-message">Update Message</button>
+    </div>
+
+    <div class="uw-panel uw-panel-spaced">
+        <h4 class="uw-section-title">Change Player Ranks</h4>
+        <div class="uw-row uw-row-spaced">
+            <select id="fedRolePlayer" class="form-select" aria-label="Player">
+                {% for member in federation.players|filter(member => member.id != player.id) %}
+                    <option value="{{ member.id }}">{{ member.name }}</option>
+                {% endfor %}
+            </select>
+            <select id="fedRoleRank" class="form-select" aria-label="Rank">
+                {% for rank, rankName in rankNames %}
+                    <option value="{{ rank }}">{{ rankName }}</option>
+                {% endfor %}
+            </select>
+            <button class="uw-btn" data-action="change-role"
+                    data-confirm-owner="Are you sure? By accepting this you will give the federation to another player, and your rank will be lowered to {{ rankNames[staffGeneral] }}!">
+                Change
+            </button>
+        </div>
+    </div>
+
+    <div class="uw-panel uw-panel-danger">
+        <h4 class="uw-section-title text-negative">Danger Zone</h4>
+        <button class="uw-btn uw-btn-danger" data-action="remove">Delete Federation</button>
+    </div>
+</div>

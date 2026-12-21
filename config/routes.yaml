@@ -288,27 +288,21 @@ Game/Api/Construction/Cancel:
     requirements:
         constructionId: '\d+'
 
-Game/Api/Federation/Status:
-    path:      /game/api/federation/status
-    controller: FrankProjects\UltimateWarfare\Controller\Game\FederationController::statusApi
+Game/Api/Federation/Panel:
+    path:      /game/api/federation/panel/{tab}
+    controller: FrankProjects\UltimateWarfare\Controller\Game\FederationController::panelApi
     methods: [GET]
+    defaults:
+        tab: ''
+    requirements:
+        tab: '[a-z]*'
 
-Game/Api/Federation/List:
-    path:      /game/api/federation/list
-    controller: FrankProjects\UltimateWarfare\Controller\Game\FederationController::listApi
-    methods: [GET]
-
-Game/Api/Federation/Show:
-    path:      /game/api/federation/show/{federationId}
-    controller: FrankProjects\UltimateWarfare\Controller\Game\FederationController::showApi
+Game/Api/Federation/Panel/Show:
+    path:      /game/api/federation/panel/federation/{federationId}
+    controller: FrankProjects\UltimateWarfare\Controller\Game\FederationController::panelShowApi
     methods: [GET]
     requirements:
         federationId: '\d+'
-
-Game/Api/Federation/News:
-    path:      /game/api/federation/news
-    controller: FrankProjects\UltimateWarfare\Controller\Game\FederationController::newsApi
-    methods: [GET]
 
 Game/Api/Federation/Create:
     path:      /game/api/federation/create
@@ -351,11 +345,6 @@ Game/Api/Federation/ChangeRole:
     path:      /game/api/federation/change-role
     controller: FrankProjects\UltimateWarfare\Controller\Game\FederationController::changeRoleApi
     methods: [POST]
-
-Game/Api/Federation/Applications:
-    path:      /game/api/federation/applications
-    controller: FrankProjects\UltimateWarfare\Controller\Game\FederationApplicationController::applicationsApi
-    methods: [GET]
 
 Game/Api/Federation/Application/Accept:
     path:      /game/api/federation/application/accept/{federationApplicationId}

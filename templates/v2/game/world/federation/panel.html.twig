@@ -1,0 +1,18 @@
+{#
+ # The federation panel of the world map (FederationController::panelApi()).
+ # public/js/world/federation.js moves the tab bar into #federationTabs and the content into #federationContainer;
+ # buttons work through their data-action attribute.
+ #}
+<div data-role="federation-tabs">
+    {%- for id, label in tabs -%}
+        <div class="build-tab{{ id == tab ? ' active' }}" data-action="tab" data-tab="{{ id }}">
+            {{- label -}}
+            {%- if id == 'applications' and applicationCount > 0 -%}
+                <span class="build-tab-badge">{{ applicationCount }}</span>
+            {%- endif -%}
+        </div>
+    {%- endfor -%}
+</div>
+<div data-role="federation-content" data-tab="{{ tab }}">
+    {{ include('v2/game/world/federation/_' ~ view ~ '.html.twig') }}
+</div>

@@ -14,6 +14,7 @@ use FrankProjects\UltimateWarfare\Repository\PlayerRepository;
 use FrankProjects\UltimateWarfare\Repository\ReportRepository;
 use FrankProjects\UltimateWarfare\Service\Action\FederationActionService;
 use FrankProjects\UltimateWarfare\Tests\Service\CreatesPlayerStateUpdaterService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -59,5 +60,75 @@ class FederationActionServiceTest extends TestCase
         $this->expectExceptionMessage('Player is not in your Federation!');
 
         $service->sendAid($player, 2, ['cash' => '100']);
+    }
+
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function invalidFederationNameProvider(): array
+    {
+        $message = 'Federation name must be 3 to 25 characters: letters, digits, "_" and "-"';
+
+        return [
+            'empty' => ['', $message],
+            'only spaces' => ['   ', $message],
+            'too long' => [str_repeat('a', 26), $message],
+            'html' => ['<b>x</b>', $message],
+        ];
+    }
+
+    #[DataProvider('invalidFederationNameProvider')]
+    public function testCreateFederationRejectsInvalidName(string $name, string $message): void
+    {
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage($message);
+
+        $this->createNameService()->createFederation($this->createPlayerInFederationWorld(null), $name);
+    }
+
+    #[DataProvider('invalidFederationNameProvider')]
+    public function testChangeFederationNameRejectsInvalidName(string $name, string $message): void
+    {
+        $player = $this->createPlayerInFederationWorld(new Federation());
+        $player->setFederationHierarchy(Player::FEDERATION_HIERARCHY_GENERAL);
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage($message);
+
+        $this->createNameService()->changeFederationName($player, $name);
+    }
+
+    public function testFederationNameIsSavedWithoutSurroundingSpaces(): void
+    {
+        $federation = new Federation();
+        $player = $this->createPlayerInFederationWorld($federation);
+        $player->setFederationHierarchy(Player::FEDERATION_HIERARCHY_GENERAL);
+
+        $this->createNameService()->changeFederationName($player, '  ' . str_repeat('a', 25) . '  ');
+
+        self::assertSame(str_repeat('a', 25), $federation->getName());
+    }
+
+    private function createPlayerInFederationWorld(?Federation $federation): Player
+    {
+        $world = new World();
+        $world->setFederation(true);
+
+        $player = new Player();
+        $player->setWorld($world);
+        $player->setFederation($federation);
+
+        return $player;
+    }
+
+    private function createNameService(): FederationActionService
+    {
+        return new FederationActionService(
+            self::createStub(FederationRepository::class),
+            self::createStub(FederationNewsRepository::class),
+            self::createStub(PlayerRepository::class),
+            self::createStub(ReportRepository::class),
+            $this->createPlayerStateUpdaterService()
+        );
     }
 }

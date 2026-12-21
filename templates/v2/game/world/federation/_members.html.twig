@@ -1,0 +1,27 @@
+{# Member table of a federation; with canKick, Generals get a Kick button for every member but themselves #}
+<table class="uw-table">
+    <tr class="uw-table-head">
+        <th class="text-center">Name</th>
+        <th class="text-center">Rank</th>
+        <th class="text-center">Regions</th>
+        <th class="text-center">NetWorth</th>
+        {% if canKick %}
+            <th class="text-center">Action</th>
+        {% endif %}
+    </tr>
+    {% for member in members %}
+        <tr>
+            <td class="text-center">{{ member.name }}</td>
+            <td class="text-center">{{ member.federationHierarchyName }}</td>
+            <td class="text-center">{{ member.worldRegions|length }}</td>
+            <td class="text-center">{{ member.netWorth|number_format(0, '.', ',') }}</td>
+            {% if canKick %}
+                <td class="text-center">
+                    {% if member.id != player.id %}
+                        <button class="uw-btn uw-btn-danger" data-action="kick" data-id="{{ member.id }}">Kick</button>
+                    {% endif %}
+                </td>
+            {% endif %}
+        </tr>
+    {% endfor %}
+</table>

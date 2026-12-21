@@ -14,6 +14,7 @@ use FrankProjects\UltimateWarfare\Repository\FederationRepository;
 use FrankProjects\UltimateWarfare\Repository\PlayerRepository;
 use FrankProjects\UltimateWarfare\Repository\ReportRepository;
 use FrankProjects\UltimateWarfare\Service\PlayerStateUpdaterService;
+use FrankProjects\UltimateWarfare\Util\NameValidator;
 use RuntimeException;
 
 final class FederationActionService
@@ -46,6 +47,7 @@ final class FederationActionService
             throw new RuntimeException("You are already in a Federation!");
         }
 
+        $federationName = $this->ensureValidFederationName($federationName);
         if ($this->federationRepository->findByNameAndWorld($federationName, $player->getWorld()) !== null) {
             throw new RuntimeException("Federation with this name already exist!");
         }
@@ -154,6 +156,22 @@ final class FederationActionService
         $this->federationRepository->remove($federation);
     }
 
+    /**
+     * @return string The name without leading and trailing spaces
+     */
+    private function ensureValidFederationName(string $federationName): string
+    {
+        $federationName = trim($federationName);
+        if (!Federation::isValidName($federationName)) {
+            throw new RuntimeException(
+                'Federation name must be '
+                . NameValidator::describe(Federation::NAME_MIN_LENGTH, Federation::NAME_MAX_LENGTH)
+            );
+        }
+
+        return $federationName;
+    }
+
     public function changeFederationName(Player $player, string $federationName): void
     {
         $this->ensureFederationEnabled($player);
@@ -166,9 +184,7 @@ final class FederationActionService
             throw new RuntimeException("You don't have permission to change the Federation name!");
         }
 
-        if ($federationName === '') {
-            throw new RuntimeException("Federation name can not be empty");
-        }
+        $federationName = $this->ensureValidFederationName($federationName);
 
         if ($this->federationRepository->findByNameAndWorld($federationName, $player->getWorld()) !== null) {
             throw new RuntimeException("Federation name already exist!");

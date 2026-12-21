@@ -107,7 +107,7 @@
             const result = await response.json();
 
             if (!result.success) {
-                container.innerHTML = '<div class="build-loading text-negative">' + result.message + '</div>';
+                container.innerHTML = '<div class="build-loading text-negative">' + escapeHtml(result.message) + '</div>';
                 return;
             }
             if (result.units.length === 0) {

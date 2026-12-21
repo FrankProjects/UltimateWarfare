@@ -1,12 +1,25 @@
 /**
  * Notification system for the world map.
  */
+
+const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+
+/**
+ * Escapes text for use in HTML strings, in element content and in quoted attributes alike;
+ * use it for every value from the server, such as player names. Null and undefined become ''
+ */
+function escapeHtml(text) {
+    return String(text ?? '').replace(/[&<>"']/g, function (character) {
+        return HTML_ESCAPES[character];
+    });
+}
+
 function showNotification(message, type) {
     type = type || 'info';
 
     const notification = document.createElement('div');
     notification.className = 'fleet-notification fleet-notification-' + type;
-    notification.innerHTML = message;
+    notification.textContent = message;
 
     document.body.appendChild(notification);
 

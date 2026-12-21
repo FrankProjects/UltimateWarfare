@@ -23,33 +23,6 @@ final class FederationApplicationController extends BaseGameController
         $this->federationApplicationActionService = $federationApplicationActionService;
     }
 
-    public function applicationsApi(): JsonResponse
-    {
-        $player = $this->getPlayer();
-
-        $federation = $player->getFederation();
-        if ($federation === null) {
-            return new JsonResponse(['success' => false, 'message' => 'Not in a federation'], 400);
-        }
-
-        try {
-            $this->federationApplicationActionService->ensureCanManageApplications($player);
-        } catch (Throwable $e) {
-            return new JsonResponse(['success' => false, 'message' => $e->getMessage()], 403);
-        }
-
-        $applications = [];
-        foreach ($federation->getFederationApplications() as $application) {
-            $applications[] = [
-                'id' => $application->getId(),
-                'playerName' => $application->getPlayer()->getName(),
-                'application' => $application->getApplication(),
-            ];
-        }
-
-        return new JsonResponse(['success' => true, 'applications' => $applications]);
-    }
-
     public function acceptApi(int $federationApplicationId): JsonResponse
     {
         try {

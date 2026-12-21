@@ -292,7 +292,7 @@
             if (result.success) {
                 renderFromCache(result);
             } else {
-                container.innerHTML = '<div class="build-loading text-negative">' + result.message + '</div>';
+                container.innerHTML = '<div class="build-loading text-negative">' + escapeHtml(result.message) + '</div>';
             }
         } catch (error) {
             console.error('Error loading build data:', error);

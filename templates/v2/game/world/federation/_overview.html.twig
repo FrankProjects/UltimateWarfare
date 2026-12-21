@@ -1,0 +1,17 @@
+<h3 class="uw-section-title">{{ federation.name }}</h3>
+
+{% if federation.leaderMessage is not empty %}
+    <div class="uw-panel">
+        <strong class="text-light-uw">Leader Message:</strong><br>
+        <div class="text-soft fed-multiline">{{ federation.leaderMessage }}</div>
+    </div>
+{% endif %}
+
+{# The General can't leave; they hand the federation over or delete it in Settings #}
+{% if not isGeneral %}
+    <div class="uw-field">
+        <button class="uw-btn uw-btn-danger" data-action="leave">Leave Federation</button>
+    </div>
+{% endif %}
+
+{{ include('v2/game/world/federation/_members.html.twig', {members: federation.players, canKick: isGeneral}) }}

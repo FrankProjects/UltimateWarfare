@@ -215,7 +215,7 @@
             '<div class="region-details">' +
             '<p><strong>Coordinates:</strong> ' + region.x + ', ' + region.y + '</p>' +
             '<p><strong>Type:</strong> ' + region.type + '</p>' +
-            '<p><strong>Owner:</strong> <a href="#" id="enemyOwnerLink" class="uw-link text-enemy">' + region.ownerName + '</a></p>' +
+            '<p><strong>Owner:</strong> <a href="#" id="enemyOwnerLink" class="uw-link text-enemy">' + escapeHtml(region.ownerName) + '</a></p>' +
             '</div></div>';
         bootstrap.Modal.getOrCreateInstance(enemyModal).show();
 

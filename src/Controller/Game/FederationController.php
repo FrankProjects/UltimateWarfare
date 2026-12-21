@@ -8,8 +8,12 @@ use FrankProjects\UltimateWarfare\Entity\Player;
 use FrankProjects\UltimateWarfare\Repository\FederationNewsRepository;
 use FrankProjects\UltimateWarfare\Repository\FederationRepository;
 use FrankProjects\UltimateWarfare\Service\Action\FederationActionService;
+use FrankProjects\UltimateWarfare\Service\Action\FederationApplicationActionService;
+use FrankProjects\UltimateWarfare\Service\FederationPanelService;
+use FrankProjects\UltimateWarfare\Util\ResourceAccrualCalculator;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
 final class FederationController extends BaseGameController
@@ -17,166 +21,125 @@ final class FederationController extends BaseGameController
     private FederationRepository $federationRepository;
     private FederationNewsRepository $federationNewsRepository;
     private FederationActionService $federationActionService;
+    private FederationApplicationActionService $federationApplicationActionService;
+    private FederationPanelService $federationPanelService;
+    private ResourceAccrualCalculator $resourceAccrualCalculator;
 
     public function __construct(
         FederationRepository $federationRepository,
         FederationNewsRepository $federationNewsRepository,
-        FederationActionService $federationActionService
+        FederationActionService $federationActionService,
+        FederationApplicationActionService $federationApplicationActionService,
+        FederationPanelService $federationPanelService,
+        ResourceAccrualCalculator $resourceAccrualCalculator
     ) {
         $this->federationRepository = $federationRepository;
         $this->federationNewsRepository = $federationNewsRepository;
         $this->federationActionService = $federationActionService;
+        $this->federationApplicationActionService = $federationApplicationActionService;
+        $this->federationPanelService = $federationPanelService;
+        $this->resourceAccrualCalculator = $resourceAccrualCalculator;
     }
 
-    public function statusApi(): JsonResponse
+    /**
+     * The federation panel of the world map: tab bar and the content of one tab, rendered by Twig
+     */
+    public function panelApi(string $tab): Response
     {
         $player = $this->getPlayer();
-
-        if (!$player->getWorld()->getFederation()) {
-            return new JsonResponse([
-                'success' => true,
-                'hasFederation' => false,
-                'federationEnabled' => false,
-            ]);
+        $resolvedTab = $this->federationPanelService->resolveTab($player, $tab);
+        if ($resolvedTab === null) {
+            return $this->renderPanel($player, null, 'disabled');
         }
 
-        $federation = $player->getFederation();
-        if ($federation === null) {
-            return new JsonResponse([
-                'success' => true,
-                'hasFederation' => false,
-                'federationEnabled' => true,
-            ]);
-        }
-
-        $members = [];
-        foreach ($federation->getPlayers() as $federationPlayer) {
-            $members[] = [
-                'id' => $federationPlayer->getId(),
-                'name' => $federationPlayer->getName(),
-                'hierarchy' => $federationPlayer->getFederationHierarchy(),
-                'regions' => count($federationPlayer->getWorldRegions()),
-                'netWorth' => $federationPlayer->getNetWorth(),
-            ];
-        }
-
-        $applicationCount = 0;
-        if ($player->getFederationHierarchy() >= Player::FEDERATION_HIERARCHY_GENERAL) {
-            $applicationCount = $federation->getFederationApplications()->count();
-        }
-
-        return new JsonResponse([
-            'success' => true,
-            'hasFederation' => true,
-            'federationEnabled' => true,
-            'playerId' => $player->getId(),
-            'hierarchy' => $player->getFederationHierarchy(),
-            'applicationCount' => $applicationCount,
-            'federation' => [
-                'id' => $federation->getId(),
-                'name' => $federation->getName(),
-                'leaderMessage' => $federation->getLeaderMessage(),
-                'regions' => $federation->getRegions(),
-                'netWorth' => $federation->getNetWorth(),
-                'bank' => [
-                    'cash' => $federation->getResources()->getCash(),
-                    'wood' => $federation->getResources()->getWood(),
-                    'steel' => $federation->getResources()->getSteel(),
-                    'food' => $federation->getResources()->getFood(),
-                ],
-                'members' => $members,
-            ],
-            'playerResources' => [
-                'cash' => $player->getResources()->getCash(),
-                'wood' => $player->getResources()->getWood(),
-                'steel' => $player->getResources()->getSteel(),
-                'food' => $player->getResources()->getFood(),
-            ],
-        ]);
+        return $this->renderPanel($player, $resolvedTab, $resolvedTab, $this->getTabData($player, $resolvedTab));
     }
 
-    public function showApi(int $federationId): JsonResponse
+    /**
+     * Another federation of this world, opened from the federation list
+     */
+    public function panelShowApi(int $federationId): Response
     {
         $player = $this->getPlayer();
+        $tab = $this->federationPanelService->resolveTab($player, 'federations');
+        if ($tab === null) {
+            return $this->renderPanel($player, null, 'disabled');
+        }
+
         $federation = $this->federationRepository->findByIdAndWorld($federationId, $player->getWorld());
-
         if ($federation === null) {
-            return new JsonResponse(['success' => false, 'message' => 'Federation not found'], 404);
+            return $this->renderPanel(
+                $player,
+                $tab,
+                'error',
+                ['message' => 'Federation not found'],
+                Response::HTTP_NOT_FOUND
+            );
         }
 
-        $members = [];
-        foreach ($federation->getPlayers() as $federationPlayer) {
-            $members[] = [
-                'name' => $federationPlayer->getName(),
-                'hierarchy' => $federationPlayer->getFederationHierarchy(),
-                'regions' => count($federationPlayer->getWorldRegions()),
-                'netWorth' => $federationPlayer->getNetWorth(),
-            ];
-        }
-
-        return new JsonResponse([
-            'success' => true,
-            'federation' => [
-                'id' => $federation->getId(),
-                'name' => $federation->getName(),
-                'regions' => $federation->getRegions(),
-                'netWorth' => $federation->getNetWorth(),
-            ],
-            'members' => $members,
-        ]);
+        return $this->renderPanel($player, $tab, 'show', ['shownFederation' => $federation]);
     }
 
-    public function newsApi(): JsonResponse
+    /**
+     * @return array<string, mixed>
+     */
+    private function getTabData(Player $player, string $tab): array
     {
-        $player = $this->getPlayer();
+        $federation = $player->getFederation();
 
-        if ($player->getFederation() === null) {
-            return new JsonResponse(['success' => false, 'message' => 'Not in a federation'], 400);
-        }
+        return match ($tab) {
+            'federations' => ['federations' => $this->federationRepository->findByWorldSortedByRegion(
+                $player->getWorld()
+            )],
+            'news' => ['news' => $federation !== null
+                ? $this->federationNewsRepository->findByFederationSortedByTimestamp($federation)
+                : []],
+            'bank', 'aid' => ['resources' => $this->resourceAccrualCalculator->project($player, time())],
+            'applications' => $this->getApplicationsTabData($player),
+            default => [],
+        };
+    }
 
-        $newsItems = $this->federationNewsRepository->findByFederationSortedByTimestamp(
-            $player->getFederation()
+    /**
+     * @return array<string, mixed>
+     */
+    private function getApplicationsTabData(Player $player): array
+    {
+        // Only Generals get this tab; checked again in case the tabs change
+        $this->federationApplicationActionService->ensureCanManageApplications($player);
+
+        return ['applications' => $player->getFederation()?->getFederationApplications() ?? []];
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    private function renderPanel(
+        Player $player,
+        ?string $tab,
+        string $view,
+        array $data = [],
+        int $status = Response::HTTP_OK
+    ): Response {
+        $federation = $player->getFederation();
+        $isGeneral = $player->getFederationHierarchy() >= Player::FEDERATION_HIERARCHY_GENERAL;
+
+        return $this->render(
+            'v2/game/world/federation/panel.html.twig',
+            [
+                'player' => $player,
+                'federation' => $federation,
+                'isGeneral' => $federation !== null && $isGeneral,
+                'tabs' => $this->federationPanelService->getTabs($player),
+                'tab' => $tab,
+                'view' => $view,
+                'applicationCount' => $federation !== null && $isGeneral
+                    ? $federation->getFederationApplications()->count()
+                    : 0,
+                'rankNames' => Player::FEDERATION_HIERARCHY_NAMES,
+            ] + $data,
+            new Response('', $status)
         );
-
-        $news = [];
-        foreach ($newsItems as $item) {
-            $news[] = [
-                'timestamp' => $item->getTimestamp(),
-                'news' => $item->getNews(),
-            ];
-        }
-
-        return new JsonResponse(['success' => true, 'news' => $news]);
-    }
-
-    public function listApi(): JsonResponse
-    {
-        $player = $this->getPlayer();
-
-        if (!$player->getWorld()->getFederation()) {
-            return new JsonResponse(['success' => false, 'message' => 'Federations not enabled'], 400);
-        }
-
-        $federations = $this->federationRepository->findByWorldSortedByRegion($player->getWorld());
-
-        $items = [];
-        foreach ($federations as $federation) {
-            $general = $federation->getGeneral();
-            $items[] = [
-                'id' => $federation->getId(),
-                'name' => $federation->getName(),
-                'general' => $general !== null ? $general->getName() : '',
-                'players' => count($federation->getPlayers()),
-                'regions' => $federation->getRegions(),
-                'netWorth' => $federation->getNetWorth(),
-            ];
-        }
-
-        return new JsonResponse([
-            'success' => true,
-            'federations' => $items,
-            'hasFederation' => $player->getFederation() !== null,
-        ]);
     }
 
     public function createApi(Request $request): JsonResponse

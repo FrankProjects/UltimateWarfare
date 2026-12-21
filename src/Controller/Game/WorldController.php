@@ -18,6 +18,7 @@ use FrankProjects\UltimateWarfare\Service\PlayerSetupService;
 use FrankProjects\UltimateWarfare\Service\RadarService;
 use FrankProjects\UltimateWarfare\Service\WorldGeneratorService;
 use FrankProjects\UltimateWarfare\Util\HexGrid;
+use FrankProjects\UltimateWarfare\Util\NameValidator;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -153,7 +154,7 @@ final class WorldController extends BaseGameController
         PlayerSetupService $playerSetupService,
         RequestStack $requestStack
     ): Response {
-        $name = (string) $request->request->get('name');
+        $name = trim((string) $request->request->get('name'));
 
         $user = $this->getGameUser();
         $world = $this->worldRepository->find($worldId);
@@ -171,6 +172,14 @@ final class WorldController extends BaseGameController
         if (!$world->isJoinableForUser($user)) {
             $this->addFlash('error', 'You can not join this world!');
             return $this->redirectToRoute('Game/SelectWorld', [], 302);
+        }
+
+        if (!Player::isValidName($name)) {
+            $this->addFlash(
+                'error',
+                'Your name must be ' . NameValidator::describe(Player::NAME_MIN_LENGTH, Player::NAME_MAX_LENGTH)
+            );
+            return $this->redirectToRoute('Game/SelectName', ['worldId' => $worldId], 302);
         }
 
         if ($this->playerRepository->findByNameAndWorld($name, $world) !== null) {

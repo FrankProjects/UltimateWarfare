@@ -164,12 +164,6 @@
         battleSummaryContainer.innerHTML = html;
     }
 
-    function escapeHtml(text) {
-        const div = document.createElement('div');
-        div.appendChild(document.createTextNode(text));
-        return div.innerHTML;
-    }
-
     function updateReportsPagination(pagination) {
         if (pagination.totalPages <= 1) {
             reportsPagination.style.display = 'none';

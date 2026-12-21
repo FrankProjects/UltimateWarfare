@@ -190,7 +190,7 @@
         document.getElementById('operationUnitsInfo').innerHTML =
             '<strong>Launching from:</strong> ' + sourceRegion.x + ', ' + sourceRegion.y +
             ' &rarr; <strong>Target:</strong> ' + operationTargetRegion.x + ', ' + operationTargetRegion.y +
-            ' (' + operationTargetRegion.ownerName + ')';
+            ' (' + escapeHtml(operationTargetRegion.ownerName) + ')';
 
         const container = document.getElementById('operationUnitsContainer');
         container.innerHTML = '<div class="build-loading">Loading...</div>';
@@ -417,12 +417,6 @@
         operationResultsContainer.innerHTML = '';
         operationResultsContainer.appendChild(root);
         bootstrap.Modal.getOrCreateInstance(operationResultsModal).show();
-    }
-
-    function escapeHtml(text) {
-        const div = document.createElement('div');
-        div.appendChild(document.createTextNode(text));
-        return div.innerHTML;
     }
 
     // Escape key handler
