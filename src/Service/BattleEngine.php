@@ -9,6 +9,7 @@ use FrankProjects\UltimateWarfare\Entity\Enum\GameUnitCategory;
 use FrankProjects\UltimateWarfare\Entity\Fleet;
 use FrankProjects\UltimateWarfare\Entity\FleetUnit;
 use FrankProjects\UltimateWarfare\Entity\Player;
+use FrankProjects\UltimateWarfare\Entity\WorldRegion;
 use FrankProjects\UltimateWarfare\Entity\WorldRegionLeveledUnit;
 use FrankProjects\UltimateWarfare\Entity\WorldRegionStackableUnit;
 use FrankProjects\UltimateWarfare\Repository\BattleSummaryRepository;
@@ -129,7 +130,7 @@ final class BattleEngine
         );
 
         $battlePhaseResults = [];
-        foreach ($this->getBattlePhases() as $battlePhaseName) {
+        foreach ($this->getBattlePhases($targetWorldRegion) as $battlePhaseName) {
             $battlePhase = BattlePhase::factory(
                 $battlePhaseName,
                 $attackerGameUnits,
@@ -170,6 +171,11 @@ final class BattleEngine
             $battleResults->addAftermathLog(
                 $this->getAircraftRetreatBattleLog($survivingRegionDefenders, $aircraftRetreats)
             );
+            if (!$this->battleUpdaterService->canOccupy($targetWorldRegion, $attackerGameUnits)) {
+                $battleResults->addAftermathLog(
+                    ['The attacker has no ships to occupy the region: it is open sea again']
+                );
+            }
         } else {
             $battleResults->addAftermathLog($this->getDefeatBattleLog($battleResults));
         }
@@ -389,10 +395,19 @@ final class BattleEngine
     }
 
     /**
+     * A water region has no ground to fight on: the battle is decided by the sea phase
+     *
      * @return array<int, string>
      */
-    private function getBattlePhases(): array
+    private function getBattlePhases(WorldRegion $targetWorldRegion): array
     {
+        if ($targetWorldRegion->isWater()) {
+            return [
+                BattlePhase::AIR_PHASE,
+                BattlePhase::SEA_PHASE
+            ];
+        }
+
         return [
             BattlePhase::AIR_PHASE,
             BattlePhase::SEA_PHASE,
@@ -466,6 +481,28 @@ final class BattleEngine
         if ($targetPlayer->getTimestampJoined() + 172800 > time()) {
             throw new RuntimeException("You can not attack this player in the first 48 hours");
         }
+
+        if (
+            $fleet->getTargetWorldRegion()->isWater()
+            && $fleet->getWorldRegion()->getPlayer() !== $fleet->getPlayer()
+            && $this->hasAircraft($fleet)
+        ) {
+            throw new RuntimeException(
+                "Your aircraft can't attack at sea: they lost the region they have to fly back to"
+            );
+        }
+    }
+
+    private function hasAircraft(Fleet $fleet): bool
+    {
+        foreach ($fleet->getFleetUnits() as $fleetUnit) {
+            $category = $this->gameUnitRegistry->find($fleetUnit->getGameUnit())->getGameUnitCategory();
+            if ($category === GameUnitCategory::AIR_UNITS) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

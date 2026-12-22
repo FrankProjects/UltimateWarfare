@@ -43,7 +43,7 @@ class SeaBattlePhaseTest extends TestCase
                 'Defending Sea Mine (level 10) has 125 mine health left',
                 'Attacking Patrol boats fire with 3200 attack power',
                 'defending Sea Mine (level 10) was destroyed',
-                'No targets for attacking Cruisers',
+                'No targets for attacking Cruisers, Fighters',
             ],
             $battlePhase->getBattleLog()
         );
@@ -107,6 +107,19 @@ class SeaBattlePhaseTest extends TestCase
         // Soldiers do not fight at sea, so the patrol boats' sea attack does not reach them
         self::assertSame(100, $defendingSoldiers->getAmount());
         self::assertSame([$defendingSoldiers], array_values($battlePhase->getDefenderGameUnits()));
+    }
+
+    public function testAircraftSinkShipsWithoutBeingHit(): void
+    {
+        $attackingBombers = $this->createFleetUnit(GameUnitEnum::BOMBER, 16);
+        $defendingDestroyers = $this->createStackableUnit(GameUnitEnum::DESTROYER, 5);
+
+        $battlePhase = $this->startSeaPhase([$attackingBombers], [$defendingDestroyers]);
+
+        // 16 x 1500 = 24000 power against 8000 per Destroyer
+        self::assertSame(2, $defendingDestroyers->getAmount());
+        self::assertSame(16, $attackingBombers->getAmount());
+        self::assertContains('No targets for defending Destroyers', $battlePhase->getBattleLog());
     }
 
     /**

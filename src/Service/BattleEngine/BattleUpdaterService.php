@@ -162,6 +162,20 @@ final class BattleUpdaterService
     }
 
     /**
+     * Only ships can hold a water region: a fleet without ships doesn't occupy it, but leaves open sea behind
+     *
+     * @param array<FleetUnit> $attackerGameUnits
+     */
+    public function canOccupy(WorldRegion $worldRegion, array $attackerGameUnits): bool
+    {
+        return !$worldRegion->isWater() || array_any(
+            $attackerGameUnits,
+            fn (FleetUnit $fleetUnit): bool => $this->gameUnitRegistry->find($fleetUnit->getGameUnit())
+                ->getGameUnitCategory() === GameUnitCategory::NAVAL_UNITS
+        );
+    }
+
+    /**
      * @param Fleet $fleet
      * @param array<FleetUnit> $attackerGameUnits
      * @param AircraftRetreat[] $aircraftRetreats
@@ -173,15 +187,19 @@ final class BattleUpdaterService
     ): void {
         $targetWorldRegion = $fleet->getTargetWorldRegion();
         // Notify before the region changes owner, so the defender is still known
-        $this->notifyDefender($this->getDefender($targetWorldRegion));
+        $defender = $this->getDefender($targetWorldRegion);
+        $this->notifyDefender($defender);
 
         $now = time();
         foreach ($aircraftRetreats as $aircraftRetreat) {
             $this->retreatAircraft($aircraftRetreat, $now);
         }
 
-        $targetWorldRegion->setPlayer($fleet->getPlayer());
-        $this->worldRegionRepository->save($targetWorldRegion);
+        $isOccupied = $this->canOccupy($targetWorldRegion, $attackerGameUnits);
+        if ($isOccupied) {
+            $targetWorldRegion->setPlayer($fleet->getPlayer());
+            $this->worldRegionRepository->save($targetWorldRegion);
+        }
 
         // All defenders are lost, as is the construction queue of the previous owner
         $this->removeDeadDefenders($targetWorldRegion, []);
@@ -189,8 +207,12 @@ final class BattleUpdaterService
             $this->constructionRepository->remove($construction);
         }
 
-        // The conquered region only holds the attacking units now, so it takes over their morale
-        $this->moraleUpdaterService->setRegionMorale($targetWorldRegion, $fleet->getMorale(), $now);
+        if ($isOccupied) {
+            // The conquered region only holds the attacking units now, so it takes over their morale
+            $this->moraleUpdaterService->setRegionMorale($targetWorldRegion, $fleet->getMorale(), $now);
+        } else {
+            $this->waterRegionUpdaterService->release($targetWorldRegion, $defender);
+        }
 
         // Aircraft never stay on the conquered region, they fly back to the source region when it is still yours
         $sourceWorldRegion = $fleet->getWorldRegion();

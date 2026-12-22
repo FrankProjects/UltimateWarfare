@@ -13,6 +13,7 @@ use FrankProjects\UltimateWarfare\Entity\GameResources\Income;
 use FrankProjects\UltimateWarfare\Entity\GameResources\Upkeep;
 use FrankProjects\UltimateWarfare\Entity\BattleStats\AirBattleStats;
 use FrankProjects\UltimateWarfare\Entity\BattleStats\GroundBattleStats;
+use FrankProjects\UltimateWarfare\Entity\BattleStats\SeaBattleStats;
 use FrankProjects\UltimateWarfare\Service\GameUnit\Behavior\AirUnitBehavior;
 
 final class StrategicBomber extends GameUnit
@@ -41,6 +42,7 @@ final class StrategicBomber extends GameUnit
                 armor: 5,
                 travelSpeed: 500,
                 airBattleStats: new AirBattleStats(attack: 200, attackSpeed: 100, defence: 250, defenceSpeed: 100),
+                seaBattleStats: new SeaBattleStats(attack: 12000, attackSpeed: 50),
                 groundBattleStats: new GroundBattleStats(
                     attack: 12000,
                     attackSpeed: 50,

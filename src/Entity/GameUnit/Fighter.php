@@ -13,6 +13,7 @@ use FrankProjects\UltimateWarfare\Entity\GameResources\Income;
 use FrankProjects\UltimateWarfare\Entity\GameResources\Upkeep;
 use FrankProjects\UltimateWarfare\Entity\BattleStats\AirBattleStats;
 use FrankProjects\UltimateWarfare\Entity\BattleStats\GroundBattleStats;
+use FrankProjects\UltimateWarfare\Entity\BattleStats\SeaBattleStats;
 use FrankProjects\UltimateWarfare\Service\GameUnit\Behavior\AirUnitBehavior;
 
 final class Fighter extends GameUnit
@@ -40,6 +41,7 @@ final class Fighter extends GameUnit
                 armor: 5,
                 travelSpeed: 500,
                 airBattleStats: new AirBattleStats(attack: 1200, attackSpeed: 310, defence: 1300, defenceSpeed: 310),
+                seaBattleStats: new SeaBattleStats(attack: 40, attackSpeed: 100),
                 groundBattleStats: new GroundBattleStats(attack: 40, attackSpeed: 100, defence: 20, defenceSpeed: 100),
                 maxTravelDistance: 2,
             ),

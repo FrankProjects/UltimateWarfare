@@ -378,6 +378,54 @@ class FleetActionServiceTest extends TestCase
         self::assertSame($enemyRegion, $fleet->getTargetWorldRegion());
     }
 
+    public function testAircraftAttackWaterRegionOfEnemy(): void
+    {
+        $source = $this->createAirfieldRegion(0, 0);
+        WorldRegionStackableUnit::create($source, GameUnitEnum::BOMBER, 2);
+        $enemySea = $this->createRegion(WorldRegion::TYPE_WATER, 2, 0, $this->createEnemy());
+
+        $fleet = $this->createService()->sendGameUnits(
+            $source,
+            $enemySea,
+            $this->player,
+            [GameUnitEnum::BOMBER->value => '2']
+        );
+
+        self::assertSame($enemySea, $fleet->getTargetWorldRegion());
+    }
+
+    public function testSendRejectsAircraftToOpenSea(): void
+    {
+        $source = $this->createAirfieldRegion(0, 0);
+        WorldRegionStackableUnit::create($source, GameUnitEnum::BOMBER, 2);
+        $openSea = $this->createRegion(WorldRegion::TYPE_WATER, 1, 0, null);
+
+        $this->expectExceptionMessage('Only naval units can be sent to water!');
+
+        $this->createService()->sendGameUnits(
+            $source,
+            $openSea,
+            $this->player,
+            [GameUnitEnum::BOMBER->value => '2']
+        );
+    }
+
+    public function testSendRejectsTroopsAttackingWaterRegion(): void
+    {
+        $source = $this->createRegion(WorldRegion::TYPE_SAND, 0, 0, $this->player);
+        WorldRegionStackableUnit::create($source, GameUnitEnum::SOLDIER, 2);
+        $enemySea = $this->createRegion(WorldRegion::TYPE_WATER, 1, 0, $this->createEnemy());
+
+        $this->expectExceptionMessage('Only naval units and aircraft can attack a water region!');
+
+        $this->createService()->sendGameUnits(
+            $source,
+            $enemySea,
+            $this->player,
+            [GameUnitEnum::SOLDIER->value => '2']
+        );
+    }
+
     public function testReinforceRejectsAircraftWhenTargetLostItsAirfield(): void
     {
         $source = $this->createAirfieldRegion(0, 0);

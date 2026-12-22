@@ -636,7 +636,8 @@ class FleetManager {
     }
 
     /**
-     * Update the map after a battle. A won battle makes the region yours with your surviving units,
+     * Update the map after a battle. A won battle makes the region yours with your surviving units (or open
+     * sea, when aircraft cleared a water region without ships to occupy it),
      * a lost battle only changes the (masked) defending units and keeps the survivors in the fleet.
      */
     applyBattleResult(fleetId, result) {
@@ -661,7 +662,7 @@ class FleetManager {
 
             // Other fleets heading to the conquered region can now reinforce it
             this.fleets.forEach(f => {
-                if (f.targetRegionId === result.regionId) {
+                if (result.regionHasOwner && f.targetRegionId === result.regionId) {
                     f.targetIsYours = true;
                     f.targetIsOpenSea = false;
                 }
@@ -681,10 +682,10 @@ class FleetManager {
             WorldBuild.invalidateCache(result.regionId);
         }
 
-        if (result.hasWon && window.WorldModals) {
+        if (result.hasWon && result.regionHasOwner && window.WorldModals) {
             WorldModals.applyRegionOwnership(result.regionId, result.regionUnits, result.newlyVisibleEnemyUnits);
         } else if (result.regionHasOwner === false && window.WorldModals) {
-            // All defenders of a water region died, so the region is open sea now
+            // All defenders of a water region died and nobody occupies it, so the region is open sea now
             WorldModals.applyRegionRelease(result.regionId);
         } else {
             this.updateRegionUnits(result.regionId, result.regionUnits);
