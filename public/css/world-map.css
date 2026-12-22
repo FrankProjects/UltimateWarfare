@@ -857,7 +857,7 @@ a.uw-btn:hover {
     color: #fff;
     font-weight: bold;
     text-align: center;
-    z-index: 10001;
+    z-index: 1040; /* above the map, below modals (1050+): it would cover their footer buttons */
     font-size: 14px;
     box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.5);
 }
