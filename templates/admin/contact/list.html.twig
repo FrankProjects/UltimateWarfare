@@ -6,42 +6,44 @@
     <div class="uw-card">
         <div class="uw-card-header">Contact</div>
         <div class="uw-card-body">
-            <table class="table text-center">
-                <tr>
-                    <td>Name</td>
-                    <td>Email</td>
-                    <td>Subject</td>
-                    <td>Date</td>
-                    <td>Action</td>
-                </tr>
-                {% for contact in contacts %}
+            <div class="table-responsive">
+                <table class="table text-center">
                     <tr>
-                        <td class="text-break">
-                            {{ contact.name }}
-                        </td>
-                        <td class="text-break">
-                            {{ contact.email }}
-                        </td>
-                        <td class="text-break">
-                            {{ contact.subject }}
-                        </td>
-                        <td>
-                            {{ contact.createDateTime|date("Y-m-d H:i:s") }}
-                        </td>
-                        <td>
-                            <a class="btn btn-primary btn-sm mb-1" href="{{ path('Admin/Contact/Read', {'contactId': contact.id}) }}"><b>Read</b></a><br />
-                            <form method="POST" action="{{ path('Admin/Contact/Remove', {'contactId': contact.id}) }}" class="d-inline">
-                                <input type="hidden" name="_token" value="{{ csrf_token('admin_contact_remove_' ~ contact.id) }}">
-                                <button type="submit" class="btn btn-danger btn-sm"><b>Remove</b></button>
-                            </form>
-                        </td>
+                        <td>Name</td>
+                        <td>Email</td>
+                        <td>Subject</td>
+                        <td>Date</td>
+                        <td>Action</td>
                     </tr>
-                {% else %}
-                    <tr>
-                        <td colspan="5">No contact forms....</td>
-                    </tr>
-                {% endfor %}
-            </table>
+                    {% for contact in contacts %}
+                        <tr>
+                            <td class="text-break">
+                                {{ contact.name }}
+                            </td>
+                            <td class="text-break">
+                                {{ contact.email }}
+                            </td>
+                            <td class="text-break">
+                                {{ contact.subject }}
+                            </td>
+                            <td>
+                                {{ contact.createDateTime|date("Y-m-d H:i:s") }}
+                            </td>
+                            <td>
+                                <a class="btn btn-primary btn-sm mb-1" href="{{ path('Admin/Contact/Read', {'contactId': contact.id}) }}"><b>Read</b></a><br />
+                                <form method="POST" action="{{ path('Admin/Contact/Remove', {'contactId': contact.id}) }}" class="d-inline">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('admin_contact_remove_' ~ contact.id) }}">
+                                    <button type="submit" class="btn btn-danger btn-sm"><b>Remove</b></button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="5">No contact forms....</td>
+                        </tr>
+                    {% endfor %}
+                </table>
+            </div>
         </div>
     </div>
 {% endblock %}

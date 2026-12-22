@@ -28,16 +28,18 @@ final class AntiAircraftGun extends GameUnit
             timestamp: 14400,
             description: 'Anti aircraft guns defend this region against air, sea and ground '
                 . 'attacks. Against aircraft they fire flak before the battle starts, which ignores the '
-                . 'armor of bombers and escorts, while agile fighters take only half of it. Each level adds '
-                . 'more guns, increasing both defence and durability.',
+                . 'armor of bombers and escorts, while agile fighters take only half of it. Aircraft can\'t '
+                . 'knock them out: only the ground fight can. They also contest the skies, weakening attacking '
+                . 'aircraft in the ground fight. Each level adds more guns than the last, increasing both '
+                . 'defence and durability.',
             gameUnitCategory: GameUnitCategory::DEFENSE_BUILDINGS,
             behaviorClass: null,
             cost: new Cost(cash: 25000, food: 0, wood: 150, steel: 350),
             income: new Income(cash: 0, food: 0, wood: 0, steel: 0),
             upkeep: new Upkeep(cash: 0, food: 0, wood: 0, steel: 0),
             battleStats: new BattleStats(
-                health: 1500,
-                armor: 2,
+                health: 2000,
+                armor: 4,
                 airBattleStats: new AirBattleStats(defence: 1200, defenceSpeed: 900),
                 seaBattleStats: new SeaBattleStats(defence: 80, defenceSpeed: 70),
                 groundBattleStats: new GroundBattleStats(defence: 70, defenceSpeed: 40),

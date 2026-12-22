@@ -93,7 +93,8 @@ final class BattleController extends BaseGameController
                 'regionId' => $targetRegion->getId(),
                 'regionUnits' => $regionUnits,
                 'newlyVisibleEnemyUnits' => $newlyVisibleEnemyUnits,
-                // A lost battle can leave a water region without defenders, which releases it
+                // A water region is released when a lost battle leaves it without defenders, or when aircraft
+                // win without ships to occupy it
                 'regionHasOwner' => $targetRegion->getPlayer() !== null,
                 'fleetUnits' => $fleetUnits,
                 // Aircraft of a won battle fly back to the source region

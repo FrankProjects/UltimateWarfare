@@ -269,19 +269,29 @@ final class FleetActionService
     }
 
     /**
-     * Only ships sail onto water; open sea (unowned water) must be next to one of the player's regions
+     * Only ships sail onto water, aircraft can attack a water region of another player; open sea (unowned
+     * water) must be next to one of the player's regions
      *
      * @param non-empty-list<array{gameUnit: GameUnit, amount: int}> $gameUnitsToSend
      */
     private function validateWaterTarget(WorldRegion $targetRegion, Player $player, array $gameUnitsToSend): void
     {
+        $targetPlayer = $targetRegion->getPlayer();
+        $isAttack = $targetPlayer !== null && $targetPlayer->getId() !== $player->getId();
         foreach ($gameUnitsToSend as $gameUnitData) {
-            if ($gameUnitData['gameUnit']->getGameUnitCategory() !== GameUnitCategory::NAVAL_UNITS) {
-                throw new RuntimeException('Only naval units can be sent to water!');
+            $category = $gameUnitData['gameUnit']->getGameUnitCategory();
+            if ($isAttack && $category === GameUnitCategory::AIR_UNITS) {
+                continue;
+            }
+
+            if ($category !== GameUnitCategory::NAVAL_UNITS) {
+                throw new RuntimeException($isAttack
+                    ? 'Only naval units and aircraft can attack a water region!'
+                    : 'Only naval units can be sent to water!');
             }
         }
 
-        if ($targetRegion->getPlayer() !== null) {
+        if ($targetPlayer !== null) {
             return;
         }
 

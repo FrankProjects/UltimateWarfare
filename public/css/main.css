@@ -828,6 +828,11 @@ a:hover {
     border-color: #3a3a3a;
 }
 
+/* Without a minimum, .text-break columns shrink to a few characters instead of letting the table scroll */
+.table-responsive .text-break {
+    min-width: 140px;
+}
+
 /* ===== Admin Server Logs ===== */
 .server-log-scroll {
     overflow: auto;

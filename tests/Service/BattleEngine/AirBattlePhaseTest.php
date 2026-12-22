@@ -16,7 +16,7 @@ use PHPUnit\Framework\TestCase;
 
 class AirBattlePhaseTest extends TestCase
 {
-    public function testFlakIgnoresBomberArmorAndEscortsAndHalfHurtsFighters(): void
+    public function testFlakIgnoresBomberArmorAndHalfHurtsFightersWhoCannotHitTheGun(): void
     {
         $attackingBombers = $this->createFleetUnit(GameUnitEnum::BOMBER, 10);
         $attackingFighters = $this->createFleetUnit(GameUnitEnum::FIGHTER, 10);
@@ -28,20 +28,20 @@ class AirBattlePhaseTest extends TestCase
             [$antiAircraftGun]
         );
 
-        // 4800 flak kills 9 escorted bombers of 520 health; 2400 flak downs 3 fighters (625) through their armor
-        self::assertSame(1, $attackingBombers->getAmount());
+        // 8400 flak (1200 × 4 × 7 / 4) is split by health pool (5200 bombers ignoring armor, 6250 fighters): 3814
+        // kills 7 escorted bombers of 520 health, half of 4585 downs 3 fighters (625) through their armor. The
+        // aircraft can't hit the gun.
+        self::assertSame(3, $attackingBombers->getAmount());
         self::assertSame(7, $attackingFighters->getAmount());
         self::assertSame(2, $attackingDestroyers->getAmount());
+        self::assertSame(6000, $antiAircraftGun->getHealth());
         self::assertSame(
             [
                 'Starting air Battle Phase',
-                'Defending Anti Aircraft Gun (level 4) fires flak with 4800 power',
-                '9 attacking Bombers died in the fight',
+                'Defending Anti Aircraft Gun (level 4) fires flak with 8400 power',
+                '7 attacking Bombers died in the fight',
                 '3 attacking Fighters died in the fight',
-                'Attacking Fighters fire with 8400 attack power',
-                'defending Anti Aircraft Gun (level 4) took 4200 damage, 1800 health remaining',
-                'Attacking Bombers fire with 100 attack power',
-                'defending Anti Aircraft Gun (level 4) took 50 damage, 1750 health remaining',
+                'No targets for attacking Fighters, Bombers',
             ],
             $battlePhase->getBattleLog()
         );
@@ -53,7 +53,8 @@ class AirBattlePhaseTest extends TestCase
 
         $battlePhase = $this->startAirPhase([], [$antiAircraftGun]);
 
-        self::assertSame(12000, $battlePhase->getDefensePower());
+        // Every level adds more guns than the last: 1200 × 10 × 13 / 4
+        self::assertSame(39000, $battlePhase->getDefensePower());
         self::assertSame(
             ['Starting air Battle Phase', 'No resistance in this battle phase...'],
             $battlePhase->getBattleLog()
@@ -68,10 +69,10 @@ class AirBattlePhaseTest extends TestCase
 
         $battlePhase = $this->startAirPhase([$attackingFighters, $attackingBombers], [$defendingFighters]);
 
-        // 16900 defense power: the escorts are all shot down, but still protect the bombers in that volley.
-        // The bombers take 4225, which kills 2 of 2080 health.
-        self::assertSame(8, $attackingBombers->getAmount());
-        self::assertNotContains($attackingFighters, $battlePhase->getAttackerGameUnits());
+        // 16900 defense power is split by health pool: 3904 shoots down 6 escorts (625), who still protect the
+        // bombers in that volley. The bombers' 12995 is reduced to 3249, which kills 1 of 2080 health.
+        self::assertSame(9, $attackingBombers->getAmount());
+        self::assertSame(4, $attackingFighters->getAmount());
         self::assertContains('Attacking Fighters escort 10 of 10 bombers', $battlePhase->getBattleLog());
     }
 
@@ -83,8 +84,8 @@ class AirBattlePhaseTest extends TestCase
 
         $this->startAirPhase([$attackingFighters, $attackingBombers], [$defendingFighters]);
 
-        // Half of the bombers are escorted, so they take 62.5% of 16900: 5 die
-        self::assertSame(5, $attackingBombers->getAmount());
+        // Half of the bombers are escorted, so they take 62.5% of their 14692 share of 16900: 4 die
+        self::assertSame(6, $attackingBombers->getAmount());
     }
 
     public function testDefendingFightersEscortDefendingBombers(): void
@@ -95,8 +96,10 @@ class AirBattlePhaseTest extends TestCase
 
         $battlePhase = $this->startAirPhase([$attackingFighters], [$defendingFighters, $defendingBombers]);
 
-        // 20 attackers are shot down first; 10800 attack power reaches the escorted bombers as 2700: 1 dies
-        self::assertSame(9, $defendingBombers->getAmount());
+        // Both fighter groups fire at speed 310. The bombers' 26759 share of 34800 attack power reaches the
+        // escorted bombers as 6690: 3 of 2080 health die, while the fighters' 8040 share downs all 10 escorts
+        self::assertSame(7, $defendingBombers->getAmount());
+        self::assertNotContains($defendingFighters, $battlePhase->getDefenderGameUnits());
         self::assertContains('Defending Fighters escort 10 of 10 bombers', $battlePhase->getBattleLog());
     }
 
@@ -108,14 +111,14 @@ class AirBattlePhaseTest extends TestCase
 
         $battlePhase = $this->startAirPhase([$attackingBombers], [$antiAircraftGun, $radar]);
 
-        // 3600 flak kills 6 bombers of 520 health
-        self::assertSame(4, $attackingBombers->getAmount());
+        // 3000 flak (1200 × 2 × 5 / 4) becomes 4500, which kills 8 bombers of 520 health
+        self::assertSame(2, $attackingBombers->getAmount());
         self::assertContains(
             'Defending Radar Station (level 5) guides the air defence: +50% defense power',
             $battlePhase->getBattleLog()
         );
         self::assertContains(
-            'Defending Anti Aircraft Gun (level 2) fires flak with 3600 power',
+            'Defending Anti Aircraft Gun (level 2) fires flak with 4500 power',
             $battlePhase->getBattleLog()
         );
     }
@@ -139,7 +142,8 @@ class AirBattlePhaseTest extends TestCase
 
         $battlePhase = $this->startAirPhase([], [$antiAircraftGun, $radar]);
 
-        self::assertSame(15000, $battlePhase->getDefensePower());
+        // A Radar Station at half health adds +25% to the gun's 39000
+        self::assertSame(48750, $battlePhase->getDefensePower());
     }
 
     public function testAircraftDoNotStrikeGroundTroops(): void

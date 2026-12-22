@@ -11,7 +11,6 @@ use FrankProjects\UltimateWarfare\Entity\BattleStats;
 use FrankProjects\UltimateWarfare\Entity\GameResources\Cost;
 use FrankProjects\UltimateWarfare\Entity\GameResources\Income;
 use FrankProjects\UltimateWarfare\Entity\GameResources\Upkeep;
-use FrankProjects\UltimateWarfare\Entity\BattleStats\GroundBattleStats;
 
 final class Bunker extends GameUnit
 {
@@ -26,7 +25,8 @@ final class Bunker extends GameUnit
             timestamp: 900,
             description: 'Bunkers shelter 100 defending troops per level, halving the damage they take. '
                 . 'A damaged bunker shelters fewer troops. Attacking Artillery bombard bunkers before '
-                . 'the battle, ignoring their armor, and fire less in the fight for it.',
+                . 'the battle, ignoring their armor, and fire less in the fight for it. Bunkers have no defence '
+                . 'of their own, so they can\'t hold a region without troops.',
             gameUnitCategory: GameUnitCategory::DEFENSE_BUILDINGS,
             behaviorClass: null,
             cost: new Cost(cash: 8500, food: 50, wood: 150, steel: 150),
@@ -35,7 +35,6 @@ final class Bunker extends GameUnit
             battleStats: new BattleStats(
                 health: 6000,
                 armor: 10,
-                groundBattleStats: new GroundBattleStats(defence: 1, defenceSpeed: 0),
             ),
         );
     }

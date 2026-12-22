@@ -97,6 +97,7 @@
             <b>Phase 2: Sea Battle</b>
             <p>
                 Units with sea combat stats fight next. Sea defense power hits attacking units, then sea attack power hits defending units.
+                Attacking aircraft bomb the defending ships; ships only fire back at them in the air battle.
             </p>
 
             <b>Phase 3: Ground Battle</b>
@@ -142,11 +143,17 @@
         <div class="uw-card-header">Victory</div>
         <div class="uw-card-body">
             <p>
-                After all three battle phases, if the <b>defender has no defense power remaining</b> and the <b>attacker still has attack power</b>,
+                After the last battle phase, if the <b>defender has no defense power remaining</b> and the <b>attacker still has attack power</b>,
                 the attacker wins the battle.
             </p>
             <p>
                 The winner captures the region along with all its buildings intact. The losing attacker's fleet is destroyed.
+            </p>
+            <p>
+                Battles on water regions have <b>no ground battle</b>: the attacker wins by destroying all ships and Sea Mines in the air and sea battles.
+            </p>
+            <p>
+                Aircraft can also attack water regions. Only ships can occupy water, so when aircraft win without them, the region becomes open sea and the aircraft fly back.
             </p>
             <p>
                 Both players receive a battle report detailing the outcome.

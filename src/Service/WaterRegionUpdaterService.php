@@ -62,6 +62,18 @@ final class WaterRegionUpdaterService
             return;
         }
 
+        $this->release($worldRegion, $player);
+    }
+
+    /**
+     * Turns a water region of the player into open sea; the caller removes what is left on it
+     */
+    public function release(WorldRegion $worldRegion, Player $player): void
+    {
+        if (!$worldRegion->isWater()) {
+            throw new RuntimeException('Only water regions can be released!');
+        }
+
         $worldRegion->setPlayer(null);
         $player->getWorldRegions()->removeElement($worldRegion);
         $this->worldRegionRepository->save($worldRegion);

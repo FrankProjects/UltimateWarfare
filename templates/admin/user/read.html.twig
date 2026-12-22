@@ -6,208 +6,216 @@
     <div class="uw-card">
         <div class="uw-card-header">User information</div>
         <div class="uw-card-body">
-            <table class="table text-center">
-                <tr>
-                    <td>Username</td>
-                    <td>{{ user.username }}</td>
-                </tr>
-                <tr>
-                    <td>Email</td>
-                    <td>{{ user.email }}</td>
-                </tr>
-                <tr>
-                    <td>Sign-up date</td>
-                    <td>{{ user.signedUpAt|date("Y-m-d H:i:s") }}</td>
-                </tr>
-                <tr>
-                    <td>Last seen</td>
-                    <td>
-                        {% if user.lastSeenAt is not empty %}
-                            {{ user.lastSeenAt|date("Y-m-d H:i:s") }}
-                        {% endif %}
-                    </td>
-                </tr>
-                <tr>
-                    <td>Email verified</td>
-                    <td>
-                        {% if user.emailVerified %}
-                            <span class="good">Yes</span>
-                        {% else %}
-                            <span class="bad">No</span>
-                        {% endif %}
-                    </td>
-                </tr>
-                <tr>
-                    <td>Banned</td>
-                    <td>
-                        {% if user.banned %}
-                            <span class="bad">Yes</span>
-                        {% else %}
-                            <span class="good">No</span>
-                        {% endif %}
-                    </td>
-                </tr>
-                {% if uw_forum_enabled == true %}
+            <div class="table-responsive">
+                <table class="table text-center">
                     <tr>
-                        <td>Forum banned</td>
+                        <td>Username</td>
+                        <td>{{ user.username }}</td>
+                    </tr>
+                    <tr>
+                        <td>Email</td>
+                        <td>{{ user.email }}</td>
+                    </tr>
+                    <tr>
+                        <td>Sign-up date</td>
+                        <td>{{ user.signedUpAt|date("Y-m-d H:i:s") }}</td>
+                    </tr>
+                    <tr>
+                        <td>Last seen</td>
                         <td>
-                            {% if user.forumBanned %}
+                            {% if user.lastSeenAt is not empty %}
+                                {{ user.lastSeenAt|date("Y-m-d H:i:s") }}
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Email verified</td>
+                        <td>
+                            {% if user.emailVerified %}
+                                <span class="good">Yes</span>
+                            {% else %}
+                                <span class="bad">No</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Banned</td>
+                        <td>
+                            {% if user.banned %}
                                 <span class="bad">Yes</span>
                             {% else %}
                                 <span class="good">No</span>
                             {% endif %}
                         </td>
                     </tr>
-                {% endif %}
-                <tr>
-                    <td>Roles</td>
-                    <td>
-                        {% for role in user.roles %}
-                            <p>{{ role }}</p>
-                        {% endfor %}
-                    </td>
-                </tr>
-                <tr>
-                    <td colspan="2">
-                        <p>
-                            {% if not user.banned %}
-                                <form method="POST" action="{{ path('Admin/User/Ban', {'userId': user.id}) }}" class="d-inline">
-                                    <input type="hidden" name="_token" value="{{ csrf_token('admin_user_ban_' ~ user.id) }}">
-                                    <button type="submit" class="btn btn-danger">Ban</button>
-                                </form>
-                            {% else %}
-                                <form method="POST" action="{{ path('Admin/User/Unban', {'userId': user.id}) }}" class="d-inline">
-                                    <input type="hidden" name="_token" value="{{ csrf_token('admin_user_unban_' ~ user.id) }}">
-                                    <button type="submit" class="btn btn-danger">Unban</button>
-                                </form>
-                            {% endif %}
-                        </p>
-                        {% if uw_forum_enabled == true %}
-                            <p>
-                                {% if user.forumBanned %}
-                                    <form method="POST" action="{{ path('Admin/User/ForumUnban', {'userId': user.id}) }}" class="d-inline">
-                                        <input type="hidden" name="_token" value="{{ csrf_token('admin_user_forum_unban_' ~ user.id) }}">
-                                        <button type="submit" class="btn btn-danger">Forum unban</button>
-                                    </form>
-                                {% else %}
-                                    <form method="POST" action="{{ path('Admin/User/ForumBan', {'userId': user.id}) }}" class="d-inline">
-                                        <input type="hidden" name="_token" value="{{ csrf_token('admin_user_forum_ban_' ~ user.id) }}">
-                                        <button type="submit" class="btn btn-danger">Forum ban</button>
-                                    </form>
-                                {% endif %}
-                            </p>
-                        {% endif %}
-                        {% if not user.emailVerified %}
-                            <p>
-                                <form method="POST" action="{{ path('Admin/User/VerifyEmail', {'userId': user.id}) }}" class="d-inline">
-                                    <input type="hidden" name="_token" value="{{ csrf_token('admin_user_verify_email_' ~ user.id) }}">
-                                    <button type="submit" class="btn btn-danger">Mark email as verified</button>
-                                </form>
-                            </p>
-                        {% endif %}
-                        {% if 'ROLE_ADMIN' not in user.roles %}
-                            <p>
-                                <form method="POST" action="{{ path('Admin/User/MakeAdmin', {'userId': user.id}) }}" class="d-inline">
-                                    <input type="hidden" name="_token" value="{{ csrf_token('admin_user_make_admin_' ~ user.id) }}">
-                                    <button type="submit" class="btn btn-danger">Make Admin</button>
-                                </form>
-                            </p>
-                        {% else %}
-                            <p>
-                                <form method="POST" action="{{ path('Admin/User/RemoveAdmin', {'userId': user.id}) }}" class="d-inline">
-                                    <input type="hidden" name="_token" value="{{ csrf_token('admin_user_remove_admin_' ~ user.id) }}">
-                                    <button type="submit" class="btn btn-danger">Remove Admin</button>
-                                </form>
-                            </p>
-                        {% endif %}
-                        {% if 'ROLE_ADMIN' not in user.roles and not user.banned %}
-                            <p>
-                                <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteUserModal">Delete user permanently</button>
-                            </p>
-                        {% endif %}
-                    </td>
-                </tr>
-            </table>
-        </div>
-    </div>
-
-    <div class="uw-card">
-        <div class="uw-card-header">Players</div>
-        <div class="uw-card-body">
-            <table class="table text-center">
-                <tr>
-                    <td>Player name</td>
-                    <td>World</td>
-                </tr>
-                {% for player in user.players %}
-                    <tr>
-                        <td>{{ player.name }}</td>
-                        <td>{{ player.world.name }}</td>
-                    </tr>
-                {% endfor %}
-            </table>
-        </div>
-    </div>
-
-    <div class="uw-card">
-        <div class="uw-card-header">Possible multi accounts (shared an IP address in the last 3 months)</div>
-        <div class="uw-card-body">
-            <table class="table text-center">
-                {% if sameIpUsers|length > 0 %}
-                    <tr>
-                        <td>Username</td>
-                        <td>Email</td>
-                        <td>Shared IPs</td>
-                        <td>Last seen on shared IP</td>
-                        <td>Banned</td>
-                    </tr>
-                    {% for sameIpUser in sameIpUsers %}
+                    {% if uw_forum_enabled == true %}
                         <tr>
-                            <td><a href="{{ path('Admin/User/Read', {'userId': sameIpUser.user.id}) }}">{{ sameIpUser.user.username }}</a></td>
-                            <td>{{ sameIpUser.user.email }}</td>
-                            <td>{{ sameIpUser.ips|join(', ') }}</td>
-                            <td>{{ sameIpUser.lastSeenAt|date("Y-m-d H:i:s") }}</td>
+                            <td>Forum banned</td>
                             <td>
-                                {% if sameIpUser.user.banned %}
+                                {% if user.forumBanned %}
                                     <span class="bad">Yes</span>
                                 {% else %}
                                     <span class="good">No</span>
                                 {% endif %}
                             </td>
                         </tr>
-                    {% endfor %}
-                {% else %}
+                    {% endif %}
                     <tr>
-                        <td colspan="5">No other users found with the same IP</td>
+                        <td>Roles</td>
+                        <td>
+                            {% for role in user.roles %}
+                                <p>{{ role }}</p>
+                            {% endfor %}
+                        </td>
                     </tr>
-                {% endif %}
-            </table>
+                    <tr>
+                        <td colspan="2">
+                            <p>
+                                {% if not user.banned %}
+                                    <form method="POST" action="{{ path('Admin/User/Ban', {'userId': user.id}) }}" class="d-inline">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('admin_user_ban_' ~ user.id) }}">
+                                        <button type="submit" class="btn btn-danger">Ban</button>
+                                    </form>
+                                {% else %}
+                                    <form method="POST" action="{{ path('Admin/User/Unban', {'userId': user.id}) }}" class="d-inline">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('admin_user_unban_' ~ user.id) }}">
+                                        <button type="submit" class="btn btn-danger">Unban</button>
+                                    </form>
+                                {% endif %}
+                            </p>
+                            {% if uw_forum_enabled == true %}
+                                <p>
+                                    {% if user.forumBanned %}
+                                        <form method="POST" action="{{ path('Admin/User/ForumUnban', {'userId': user.id}) }}" class="d-inline">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('admin_user_forum_unban_' ~ user.id) }}">
+                                            <button type="submit" class="btn btn-danger">Forum unban</button>
+                                        </form>
+                                    {% else %}
+                                        <form method="POST" action="{{ path('Admin/User/ForumBan', {'userId': user.id}) }}" class="d-inline">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('admin_user_forum_ban_' ~ user.id) }}">
+                                            <button type="submit" class="btn btn-danger">Forum ban</button>
+                                        </form>
+                                    {% endif %}
+                                </p>
+                            {% endif %}
+                            {% if not user.emailVerified %}
+                                <p>
+                                    <form method="POST" action="{{ path('Admin/User/VerifyEmail', {'userId': user.id}) }}" class="d-inline">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('admin_user_verify_email_' ~ user.id) }}">
+                                        <button type="submit" class="btn btn-danger">Mark email as verified</button>
+                                    </form>
+                                </p>
+                            {% endif %}
+                            {% if 'ROLE_ADMIN' not in user.roles %}
+                                <p>
+                                    <form method="POST" action="{{ path('Admin/User/MakeAdmin', {'userId': user.id}) }}" class="d-inline">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('admin_user_make_admin_' ~ user.id) }}">
+                                        <button type="submit" class="btn btn-danger">Make Admin</button>
+                                    </form>
+                                </p>
+                            {% else %}
+                                <p>
+                                    <form method="POST" action="{{ path('Admin/User/RemoveAdmin', {'userId': user.id}) }}" class="d-inline">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('admin_user_remove_admin_' ~ user.id) }}">
+                                        <button type="submit" class="btn btn-danger">Remove Admin</button>
+                                    </form>
+                                </p>
+                            {% endif %}
+                            {% if 'ROLE_ADMIN' not in user.roles and not user.banned %}
+                                <p>
+                                    <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteUserModal">Delete user permanently</button>
+                                </p>
+                            {% endif %}
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="uw-card">
+        <div class="uw-card-header">Players</div>
+        <div class="uw-card-body">
+            <div class="table-responsive">
+                <table class="table text-center">
+                    <tr>
+                        <td>Player name</td>
+                        <td>World</td>
+                    </tr>
+                    {% for player in user.players %}
+                        <tr>
+                            <td>{{ player.name }}</td>
+                            <td>{{ player.world.name }}</td>
+                        </tr>
+                    {% endfor %}
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="uw-card">
+        <div class="uw-card-header">Possible multi accounts (shared an IP address in the last 3 months)</div>
+        <div class="uw-card-body">
+            <div class="table-responsive">
+                <table class="table text-center">
+                    {% if sameIpUsers|length > 0 %}
+                        <tr>
+                            <td>Username</td>
+                            <td>Email</td>
+                            <td>Shared IPs</td>
+                            <td>Last seen on shared IP</td>
+                            <td>Banned</td>
+                        </tr>
+                        {% for sameIpUser in sameIpUsers %}
+                            <tr>
+                                <td><a href="{{ path('Admin/User/Read', {'userId': sameIpUser.user.id}) }}">{{ sameIpUser.user.username }}</a></td>
+                                <td>{{ sameIpUser.user.email }}</td>
+                                <td>{{ sameIpUser.ips|join(', ') }}</td>
+                                <td>{{ sameIpUser.lastSeenAt|date("Y-m-d H:i:s") }}</td>
+                                <td>
+                                    {% if sameIpUser.user.banned %}
+                                        <span class="bad">Yes</span>
+                                    {% else %}
+                                        <span class="good">No</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="5">No other users found with the same IP</td>
+                        </tr>
+                    {% endif %}
+                </table>
+            </div>
         </div>
     </div>
 
     <div class="uw-card">
         <div class="uw-card-header">IP history (last {{ ipLogs|length }} sessions)</div>
         <div class="uw-card-body">
-            <table class="table text-center">
-                {% if ipLogs|length > 0 %}
-                    <tr>
-                        <td>IP</td>
-                        <td>First seen</td>
-                        <td>Last seen</td>
-                    </tr>
-                    {% for ipLog in ipLogs %}
+            <div class="table-responsive">
+                <table class="table text-center">
+                    {% if ipLogs|length > 0 %}
                         <tr>
-                            <td>{{ ipLog.ip }}</td>
-                            <td>{{ ipLog.firstSeenAt|date("Y-m-d H:i:s") }}</td>
-                            <td>{{ ipLog.lastSeenAt|date("Y-m-d H:i:s") }}</td>
+                            <td>IP</td>
+                            <td>First seen</td>
+                            <td>Last seen</td>
                         </tr>
-                    {% endfor %}
-                {% else %}
-                    <tr>
-                        <td colspan="3">No IP history</td>
-                    </tr>
-                {% endif %}
-            </table>
+                        {% for ipLog in ipLogs %}
+                            <tr>
+                                <td>{{ ipLog.ip }}</td>
+                                <td>{{ ipLog.firstSeenAt|date("Y-m-d H:i:s") }}</td>
+                                <td>{{ ipLog.lastSeenAt|date("Y-m-d H:i:s") }}</td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="3">No IP history</td>
+                        </tr>
+                    {% endif %}
+                </table>
+            </div>
         </div>
     </div>
 

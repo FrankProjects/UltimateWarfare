@@ -13,6 +13,7 @@ use FrankProjects\UltimateWarfare\Entity\GameResources\Income;
 use FrankProjects\UltimateWarfare\Entity\GameResources\Upkeep;
 use FrankProjects\UltimateWarfare\Entity\BattleStats\AirBattleStats;
 use FrankProjects\UltimateWarfare\Entity\BattleStats\GroundBattleStats;
+use FrankProjects\UltimateWarfare\Entity\BattleStats\SeaBattleStats;
 use FrankProjects\UltimateWarfare\Service\GameUnit\Behavior\AirUnitBehavior;
 
 final class Bomber extends GameUnit
@@ -40,8 +41,9 @@ final class Bomber extends GameUnit
                 armor: 4,
                 travelSpeed: 500,
                 airBattleStats: new AirBattleStats(attack: 100, attackSpeed: 150, defence: 150, defenceSpeed: 150),
+                seaBattleStats: new SeaBattleStats(attack: 1500, attackSpeed: 60),
                 groundBattleStats: new GroundBattleStats(
-                    attack: 2500,
+                    attack: 1500,
                     attackSpeed: 60,
                     defence: 1250,
                     defenceSpeed: 60,

@@ -36,8 +36,8 @@ final class Tank extends GameUnit
                 travelSpeed: 200,
                 groundBattleStats: new GroundBattleStats(
                     attack: 380,
-                    attackSpeed: 130,
-                    defence: 200,
+                    attackSpeed: 135,
+                    defence: 475,
                     defenceSpeed: 135,
                 ),
             ),

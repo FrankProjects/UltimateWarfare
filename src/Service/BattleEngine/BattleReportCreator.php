@@ -31,8 +31,12 @@ final class BattleReportCreator
         $targetWorldRegion = $fleet->getTargetWorldRegion();
         $attacker = $battleSummary->getAttacker();
         $defender = $battleSummary->getDefender();
+        // Aircraft without ships don't occupy a water region
+        $isCaptured = $targetWorldRegion->getPlayer() !== null;
 
-        $reportString = "You took region {$targetWorldRegion->getRegionName()} from {$defender->getName()}";
+        $reportString = $isCaptured
+            ? "You took region {$targetWorldRegion->getRegionName()} from {$defender->getName()}"
+            : "You wiped out the forces of {$defender->getName()} on region {$targetWorldRegion->getRegionName()}";
         $this->createReport($attacker, $battleSummary, $reportString);
 
         $reportString = "Your region {$targetWorldRegion->getRegionName()} have been attacked"
@@ -48,8 +52,11 @@ final class BattleReportCreator
 
         $attackerFederation = $attacker->getFederation();
         if ($attackerFederation !== null) {
-            $news = "{$attacker->getName()} took region {$targetWorldRegion->getRegionName()}"
-                . " from {$defender->getName()}";
+            $news = $isCaptured
+                ? "{$attacker->getName()} took region {$targetWorldRegion->getRegionName()}"
+                    . " from {$defender->getName()}"
+                : "{$attacker->getName()} wiped out the forces of {$defender->getName()}"
+                    . " on region {$targetWorldRegion->getRegionName()}";
             $this->createFederationNews($attackerFederation, $news);
         }
     }

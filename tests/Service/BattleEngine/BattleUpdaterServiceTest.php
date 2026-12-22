@@ -509,6 +509,41 @@ class BattleUpdaterServiceTest extends TestCase
         self::assertSame($defender, $region->getPlayer());
     }
 
+    public function testAircraftWinAtSeaLeavesOpenSeaAndFlyBack(): void
+    {
+        $defender = new Player();
+        $region = $this->createDefendedWaterRegion($defender);
+        $fleet = $this->createFleetAttacking($region);
+        $source = $this->createRegionOf($fleet->getPlayer());
+        $fleet->setWorldRegion($source);
+        $bombers = FleetUnit::createForFleet($fleet, GameUnitEnum::BOMBER, 5);
+
+        $this->createServiceForWaterRegion()->updateBattleWon($fleet, [$bombers]);
+
+        self::assertNull($region->getPlayer());
+        self::assertFalse($defender->getWorldRegions()->contains($region));
+        self::assertCount(0, $region->getWorldRegionStackableUnits());
+        self::assertSame(5, $source->getWorldRegionStackableUnits()->toArray()[0]->getAmount());
+    }
+
+    public function testShipsOccupyWaterRegionWhileTheirAircraftFlyBack(): void
+    {
+        $region = $this->createDefendedWaterRegion(new Player());
+        $fleet = $this->createFleetAttacking($region);
+        $source = $this->createRegionOf($fleet->getPlayer());
+        $fleet->setWorldRegion($source);
+        $bombers = FleetUnit::createForFleet($fleet, GameUnitEnum::BOMBER, 5);
+        $destroyers = FleetUnit::createForFleet($fleet, GameUnitEnum::DESTROYER, 2);
+
+        $this->createServiceForWaterRegion()->updateBattleWon($fleet, [$bombers, $destroyers]);
+
+        self::assertSame($fleet->getPlayer(), $region->getPlayer());
+        $regionUnits = array_values($region->getWorldRegionStackableUnits()->toArray());
+        self::assertCount(1, $regionUnits);
+        self::assertSame(GameUnitEnum::DESTROYER, $regionUnits[0]->getGameUnit());
+        self::assertCount(1, $source->getWorldRegionStackableUnits());
+    }
+
     private function createDefendedWaterRegion(Player $defender): WorldRegion
     {
         $region = new WorldRegion();

@@ -158,7 +158,7 @@ class WorldPanelTemplateTest extends TestCase
         self::assertStringContainsString('<li class="text-muted-uw">No losses</li>', $html);
         self::assertStringContainsString('<li>259 Fighters</li>', $html);
         self::assertStringContainsString('<li>Bunker (level 2) destroyed</li>', $html);
-        self::assertStringContainsString('region captured', $html);
+        self::assertStringContainsString('attacker won', $html);
         self::assertStringNotContainsString('battle-log-full', $html);
     }
 

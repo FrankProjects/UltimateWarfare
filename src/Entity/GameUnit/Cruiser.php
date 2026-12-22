@@ -38,7 +38,7 @@ final class Cruiser extends GameUnit
                 armor: 10,
                 travelSpeed: 100,
                 airBattleStats: new AirBattleStats(defence: 1500, defenceSpeed: 120),
-                seaBattleStats: new SeaBattleStats(attack: 12000, attackSpeed: 120, defence: 13000, defenceSpeed: 130),
+                seaBattleStats: new SeaBattleStats(attack: 12000, attackSpeed: 130, defence: 13000, defenceSpeed: 130),
                 groundBattleStats: new GroundBattleStats(attack: 3000, attackSpeed: 50),
                 maxTravelDistance: 2,
             ),
