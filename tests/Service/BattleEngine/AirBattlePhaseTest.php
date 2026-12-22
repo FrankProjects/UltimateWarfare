@@ -16,7 +16,7 @@ use PHPUnit\Framework\TestCase;
 
 class AirBattlePhaseTest extends TestCase
 {
-    public function testFlakIgnoresBomberArmorAndEscortsAndHalfHurtsFighters(): void
+    public function testFlakIgnoresBomberArmorAndHalfHurtsFightersWhoCannotHitTheGun(): void
     {
         $attackingBombers = $this->createFleetUnit(GameUnitEnum::BOMBER, 10);
         $attackingFighters = $this->createFleetUnit(GameUnitEnum::FIGHTER, 10);
@@ -28,21 +28,20 @@ class AirBattlePhaseTest extends TestCase
             [$antiAircraftGun]
         );
 
-        // 4800 flak is split by health pool (5200 bombers ignoring armor, 6250 fighters): 2179 kills 4 escorted
-        // bombers of 520 health, half of 2620 downs 2 fighters (625) through their armor
-        self::assertSame(6, $attackingBombers->getAmount());
-        self::assertSame(8, $attackingFighters->getAmount());
+        // 8400 flak (1200 × 4 × 7 / 4) is split by health pool (5200 bombers ignoring armor, 6250 fighters): 3814
+        // kills 7 escorted bombers of 520 health, half of 4585 downs 3 fighters (625) through their armor. The
+        // aircraft can't hit the gun.
+        self::assertSame(3, $attackingBombers->getAmount());
+        self::assertSame(7, $attackingFighters->getAmount());
         self::assertSame(2, $attackingDestroyers->getAmount());
+        self::assertSame(6000, $antiAircraftGun->getHealth());
         self::assertSame(
             [
                 'Starting air Battle Phase',
-                'Defending Anti Aircraft Gun (level 4) fires flak with 4800 power',
-                '4 attacking Bombers died in the fight',
-                '2 attacking Fighters died in the fight',
-                'Attacking Fighters fire with 9600 attack power',
-                'defending Anti Aircraft Gun (level 4) took 4800 damage, 1200 health remaining',
-                'Attacking Bombers fire with 600 attack power',
-                'defending Anti Aircraft Gun (level 4) took 300 damage, 900 health remaining',
+                'Defending Anti Aircraft Gun (level 4) fires flak with 8400 power',
+                '7 attacking Bombers died in the fight',
+                '3 attacking Fighters died in the fight',
+                'No targets for attacking Fighters, Bombers',
             ],
             $battlePhase->getBattleLog()
         );
@@ -54,7 +53,8 @@ class AirBattlePhaseTest extends TestCase
 
         $battlePhase = $this->startAirPhase([], [$antiAircraftGun]);
 
-        self::assertSame(12000, $battlePhase->getDefensePower());
+        // Every level adds more guns than the last: 1200 × 10 × 13 / 4
+        self::assertSame(39000, $battlePhase->getDefensePower());
         self::assertSame(
             ['Starting air Battle Phase', 'No resistance in this battle phase...'],
             $battlePhase->getBattleLog()
@@ -111,14 +111,14 @@ class AirBattlePhaseTest extends TestCase
 
         $battlePhase = $this->startAirPhase([$attackingBombers], [$antiAircraftGun, $radar]);
 
-        // 3600 flak kills 6 bombers of 520 health
-        self::assertSame(4, $attackingBombers->getAmount());
+        // 3000 flak (1200 × 2 × 5 / 4) becomes 4500, which kills 8 bombers of 520 health
+        self::assertSame(2, $attackingBombers->getAmount());
         self::assertContains(
             'Defending Radar Station (level 5) guides the air defence: +50% defense power',
             $battlePhase->getBattleLog()
         );
         self::assertContains(
-            'Defending Anti Aircraft Gun (level 2) fires flak with 3600 power',
+            'Defending Anti Aircraft Gun (level 2) fires flak with 4500 power',
             $battlePhase->getBattleLog()
         );
     }
@@ -142,7 +142,8 @@ class AirBattlePhaseTest extends TestCase
 
         $battlePhase = $this->startAirPhase([], [$antiAircraftGun, $radar]);
 
-        self::assertSame(15000, $battlePhase->getDefensePower());
+        // A Radar Station at half health adds +25% to the gun's 39000
+        self::assertSame(48750, $battlePhase->getDefensePower());
     }
 
     public function testAircraftDoNotStrikeGroundTroops(): void

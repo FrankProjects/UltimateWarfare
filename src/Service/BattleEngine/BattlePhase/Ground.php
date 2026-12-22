@@ -256,9 +256,9 @@ final class Ground extends BattlePhase
     }
 
     /**
-     * The defender's share of the air power: air defence of the defending aircraft against the air attack of
-     * the attacking aircraft that survived the air phase; 1 when the attacker has no aircraft left, 0 when the
-     * defender has none
+     * The defender's share of the air power: air defence of the defending aircraft and Anti Aircraft Gun
+     * against the air attack of the attacking aircraft that survived the air phase; 1 when the attacker has no
+     * aircraft left, 0 when the defender has neither aircraft nor an Anti Aircraft Gun
      */
     private function getAirSuperiority(): float
     {
@@ -266,7 +266,8 @@ final class Ground extends BattlePhase
             return $this->airSuperiority;
         }
 
-        $defenderAirPower = 0;
+        $antiAircraftGun = $this->findDefenderLeveledUnit(GameUnitEnum::ANTI_AIRCRAFT_GUN);
+        $defenderAirPower = $antiAircraftGun !== null ? $this->getAntiAircraftAirPower($antiAircraftGun) : 0;
         foreach ($this->defenderGameUnits as $defenderGameUnit) {
             if ($this->isDefendingAircraft($defenderGameUnit)) {
                 $defenderAirPower += $this->getGameUnit($defenderGameUnit)->getBattleStats()->getAirBattleStats()

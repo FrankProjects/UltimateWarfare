@@ -429,7 +429,7 @@ abstract class BattlePhase implements IBattlePhase
      * Only unit groups and buildings fighting in this phase can be hit, so e.g. fighters in the air phase do
      * not strike ground troops and buildings without defence in this phase are not fired at.
      */
-    private function takesPartInPhase(FleetUnit|WorldRegionStackableUnit|WorldRegionLeveledUnit $gameUnit): bool
+    protected function takesPartInPhase(FleetUnit|WorldRegionStackableUnit|WorldRegionLeveledUnit $gameUnit): bool
     {
         $battleStats = $this->getUnitBattleStats($gameUnit);
 
@@ -491,6 +491,22 @@ abstract class BattlePhase implements IBattlePhase
         if ($index !== false) {
             unset($this->defenderGameUnits[$index]);
         }
+    }
+
+    /**
+     * The air defence of an Anti Aircraft Gun: every level adds more than the last, (level + 3) / 4 times its
+     * air defence, so a level n gun fires air defence × n × (n + 3) / 4 (1× at level 1, 3.25× per level at level
+     * 10). At every level it matches spending the same cash on defending Fighters.
+     */
+    protected function getAntiAircraftAirPower(WorldRegionLeveledUnit $antiAircraftGun): int
+    {
+        $level = $antiAircraftGun->getLevel();
+
+        return intdiv(
+            $this->getGameUnit($antiAircraftGun)->getBattleStats()->getAirBattleStats()->getDefence()
+            * $level * ($level + 3),
+            4
+        );
     }
 
     protected function getMaxHealth(WorldRegionLeveledUnit $leveledUnit): int

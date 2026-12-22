@@ -12,8 +12,9 @@ use FrankProjects\UltimateWarfare\Entity\WorldRegionStackableUnit;
 use FrankProjects\UltimateWarfare\Service\BattleEngine\BattlePhase;
 
 /**
- * Before the speed tiers, the Anti Aircraft Gun fires flak at the attacking aircraft. During the speed tiers
- * Fighters escort the Bombers of their side. A Radar Station strengthens all defending air power.
+ * Before the speed tiers, the Anti Aircraft Gun fires flak at the attacking aircraft; aircraft can't hit it, it
+ * can only be destroyed in the ground phase. During the speed tiers Fighters escort the Bombers of their side. A
+ * Radar Station strengthens all defending air power.
  */
 final class Air extends BattlePhase
 {
@@ -58,6 +59,15 @@ final class Air extends BattlePhase
     }
 
     /**
+     * Aircraft dogfight and don't knock out the Anti Aircraft Gun
+     */
+    #[\Override]
+    protected function takesPartInPhase(FleetUnit|WorldRegionStackableUnit|WorldRegionLeveledUnit $gameUnit): bool
+    {
+        return $gameUnit->getGameUnit() !== GameUnitEnum::ANTI_AIRCRAFT_GUN && parent::takesPartInPhase($gameUnit);
+    }
+
+    /**
      * @param array<FleetUnit|WorldRegionStackableUnit|WorldRegionLeveledUnit> $gameUnits
      *
      * @return ($action is 'defending' ? array<WorldRegionStackableUnit|WorldRegionLeveledUnit> : FleetUnit[])
@@ -97,7 +107,10 @@ final class Air extends BattlePhase
     #[\Override]
     protected function getUnitDefensePower(WorldRegionStackableUnit|WorldRegionLeveledUnit $defenderGameUnit): int
     {
-        $power = parent::getUnitDefensePower($defenderGameUnit);
+        $power = $defenderGameUnit instanceof WorldRegionLeveledUnit
+            && $defenderGameUnit->getGameUnit() === GameUnitEnum::ANTI_AIRCRAFT_GUN
+            ? $this->getAntiAircraftAirPower($defenderGameUnit)
+            : parent::getUnitDefensePower($defenderGameUnit);
         $radarBonus = $this->getRadarBonus();
 
         return $radarBonus > 0 ? (int) round($power * (1 + $radarBonus)) : $power;

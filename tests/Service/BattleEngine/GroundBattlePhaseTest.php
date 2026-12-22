@@ -386,6 +386,21 @@ class GroundBattlePhaseTest extends TestCase
         self::assertContains('78 defending Soldiers died in the fight', $battlePhase->getBattleLog());
     }
 
+    public function testAntiAircraftGunContestsTheSkies(): void
+    {
+        $attackingBombers = $this->createFleetUnit(GameUnitEnum::BOMBER, 10);
+        $antiAircraftGun = $this->createLeveledUnit(GameUnitEnum::ANTI_AIRCRAFT_GUN, 1, 1500);
+
+        $battlePhase = $this->startGroundPhase([$attackingBombers], [$antiAircraftGun]);
+
+        // 1200 air defence against the bombers' 1000 air attack: the bombers bomb at 1000 / 2200 of 15000
+        self::assertContains(
+            'Attacking aircraft support the ground attack at 45% air superiority',
+            $battlePhase->getBattleLog()
+        );
+        self::assertContains('Attacking Bombers fire with 6818 attack power', $battlePhase->getBattleLog());
+    }
+
     public function testCloseAirSupportFollowsDefenderMorale(): void
     {
         $defendingBombers = $this->createStackableUnit(GameUnitEnum::BOMBER, 10);
