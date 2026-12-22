@@ -21,60 +21,62 @@
     <div class="uw-card">
         <div class="uw-card-header">User list ({{ pagination.totalUsers }})</div>
         <div class="uw-card-body">
-            <table class="table text-center uw-world-table">
-                <thead>
-                    <tr>
-                        <th>Username</th>
-                        <th>Email</th>
-                        <th>Email verified</th>
-                        <th>Players</th>
-                        {{ macros.sort_header('Signup', 'signup', filter, query, sort, direction) }}
-                        {{ macros.sort_header('Last seen', 'lastSeen', filter, query, sort, direction) }}
-                        <th>Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                {% for user in users %}
-                    <tr>
-                        <td class="text-break">
-                            {{ user.username }}
-                        </td>
-                        <td class="text-break">
-                            {{ user.email }}
-                        </td>
-                        <td>
-                            {% if user.emailVerified %}
-                                <span class="good">Yes</span>
-                            {% else %}
-                                <span class="bad">No</span>
-                            {% endif %}
-                        </td>
-                        <td class="text-break">
-                            {% for player in user.players %}
-                                <p>
-                                    {{ player.name }} ({{ player.world.name }})
-                                </p>
-                            {% endfor %}
-                        </td>
-                        <td>
-                            {{ user.signedUpAt|date("Y-m-d") }}
-                        </td>
-                        <td>
-                            {% if user.lastSeenAt is not null %}
-                                {{ user.lastSeenAt|date("Y-m-d") }}
-                            {% endif %}
-                        </td>
-                        <td>
-                            <a class="btn btn-primary" href="{{ path('Admin/User/Read', {'userId': user.id}) }}">View</a>
-                        </td>
-                    </tr>
-                {% else %}
-                    <tr>
-                        <td colspan="7">No users....</td>
-                    </tr>
-                {% endfor %}
-                </tbody>
-            </table>
+            <div class="table-responsive">
+                <table class="table text-center uw-world-table">
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Email</th>
+                            <th>Email verified</th>
+                            <th>Players</th>
+                            {{ macros.sort_header('Signup', 'signup', filter, query, sort, direction) }}
+                            {{ macros.sort_header('Last seen', 'lastSeen', filter, query, sort, direction) }}
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for user in users %}
+                        <tr>
+                            <td class="text-break">
+                                {{ user.username }}
+                            </td>
+                            <td class="text-break">
+                                {{ user.email }}
+                            </td>
+                            <td>
+                                {% if user.emailVerified %}
+                                    <span class="good">Yes</span>
+                                {% else %}
+                                    <span class="bad">No</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-break">
+                                {% for player in user.players %}
+                                    <p>
+                                        {{ player.name }} ({{ player.world.name }})
+                                    </p>
+                                {% endfor %}
+                            </td>
+                            <td>
+                                {{ user.signedUpAt|date("Y-m-d") }}
+                            </td>
+                            <td>
+                                {% if user.lastSeenAt is not null %}
+                                    {{ user.lastSeenAt|date("Y-m-d") }}
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a class="btn btn-primary" href="{{ path('Admin/User/Read', {'userId': user.id}) }}">View</a>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="7">No users....</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
             {% if pagination.totalPages > 1 %}
                 {% set current = pagination.currentPage %}
                 <nav aria-label="User list pages">
