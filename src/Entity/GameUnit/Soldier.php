@@ -34,7 +34,7 @@ final class Soldier extends GameUnit
                 health: 40,
                 armor: 1,
                 travelSpeed: 100,
-                groundBattleStats: new GroundBattleStats(attack: 36, attackSpeed: 100, defence: 14, defenceSpeed: 110),
+                groundBattleStats: new GroundBattleStats(attack: 36, attackSpeed: 110, defence: 45, defenceSpeed: 110),
             ),
             population: 1,
         );

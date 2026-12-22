@@ -28,19 +28,22 @@ class SeaBattlePhaseTest extends TestCase
             [$seaMines]
         );
 
-        // 7500 power ignores ship armor: 2100 damage per cruiser and 245 per patrol boat.
-        // Fighters are not naval units and are unharmed.
-        self::assertSame(1, $attackingCruisers->getAmount());
+        // 7500 power ignores ship armor and is split by health pool (8400 cruisers, 2450 patrol boats):
+        // 5806 kills 2 cruisers of 2100 health, 1693 kills 6 patrol boats of 245. Fighters are not naval
+        // units and are unharmed.
+        self::assertSame(2, $attackingCruisers->getAmount());
+        self::assertSame(4, $attackingPatrolBoats->getAmount());
         self::assertSame(5, $attackingFighters->getAmount());
         self::assertSame(
             [
                 'Starting sea Battle Phase',
                 'Defending Sea Mine (level 10) detonates with 7500 armor-piercing power',
-                '3 attacking Cruisers died in the fight',
-                'All attacking Patrol boats died in the fight',
+                '2 attacking Cruisers died in the fight',
+                '6 attacking Patrol boats died in the fight',
                 'Defending Sea Mine (level 10) has 125 mine health left',
-                'Attacking Cruisers fire with 12000 attack power',
+                'Attacking Patrol boats fire with 3200 attack power',
                 'defending Sea Mine (level 10) was destroyed',
+                'No targets for attacking Cruisers',
             ],
             $battlePhase->getBattleLog()
         );
@@ -54,8 +57,9 @@ class SeaBattlePhaseTest extends TestCase
 
         $battlePhase = $this->startSeaPhase([$attackingCountermeasuresShips, $attackingDestroyers], [$seaMines]);
 
-        // 125 mines cleared halves the detonation, which then spends the remaining mines
-        self::assertSame(2, $attackingDestroyers->getAmount());
+        // 125 mines cleared halves the detonation, which then spends the remaining mines. The destroyers'
+        // 2465 share of the 3750 power (by health pool) kills 3 of 800 health.
+        self::assertSame(3, $attackingDestroyers->getAmount());
         self::assertSame([], $battlePhase->getDefenderGameUnits());
         self::assertContains('Attacking Mine Countermeasures Ships clear 125 mines', $battlePhase->getBattleLog());
         self::assertContains(

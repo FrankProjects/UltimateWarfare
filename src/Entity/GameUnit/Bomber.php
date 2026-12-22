@@ -41,7 +41,7 @@ final class Bomber extends GameUnit
                 travelSpeed: 500,
                 airBattleStats: new AirBattleStats(attack: 100, attackSpeed: 150, defence: 150, defenceSpeed: 150),
                 groundBattleStats: new GroundBattleStats(
-                    attack: 2500,
+                    attack: 1500,
                     attackSpeed: 60,
                     defence: 1250,
                     defenceSpeed: 60,

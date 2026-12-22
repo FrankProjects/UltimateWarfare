@@ -330,7 +330,9 @@ abstract class BattlePhase implements IBattlePhase
     }
 
     /**
-     * Armor-piercing damage kills a unit per point of health, ignoring its armor.
+     * A volley is split between the unit groups that take part in this phase by their health pool, so
+     * every group loses the same share of it. Armor-piercing damage kills a unit per point of health,
+     * ignoring its armor.
      *
      * @param array<FleetUnit|WorldRegionStackableUnit|WorldRegionLeveledUnit> $gameUnits
      *
@@ -342,13 +344,23 @@ abstract class BattlePhase implements IBattlePhase
         string $action,
         bool $armorPiercing = false
     ): array {
+        $healthPools = [];
         foreach ($gameUnits as $index => $gameUnit) {
-            if (!$this->takesPartInPhase($gameUnit)) {
-                continue;
+            if ($this->takesPartInPhase($gameUnit)) {
+                $healthPools[$index] = $this->getHealthPool($gameUnit, $armorPiercing);
             }
+        }
 
+        $totalHealthPool = array_sum($healthPools);
+        if ($totalHealthPool <= 0) {
+            return $gameUnits;
+        }
+
+        foreach ($healthPools as $index => $healthPool) {
+            $gameUnit = $gameUnits[$index];
             $resolvedUnit = $this->gameUnitRegistry->find($gameUnit->getGameUnit());
-            $power = $this->getIncomingPower($gameUnit, $volleyPower, $action);
+            $share = intdiv($volleyPower * $healthPool, $totalHealthPool);
+            $power = $this->getIncomingPower($gameUnit, $share, $action);
 
             // Leveled buildings (Defense / Special) absorb damage on their health pool.
             // Their level is never reduced by combat, only their health.
@@ -414,18 +426,33 @@ abstract class BattlePhase implements IBattlePhase
     }
 
     /**
-     * Only unit groups fighting in this phase can be hit, so e.g. fighters in the air phase do not
-     * strike ground troops. Every leveled building can be hit in the ground phase.
+     * Only unit groups and buildings fighting in this phase can be hit, so e.g. fighters in the air phase do
+     * not strike ground troops and buildings without defence in this phase are not fired at.
      */
     private function takesPartInPhase(FleetUnit|WorldRegionStackableUnit|WorldRegionLeveledUnit $gameUnit): bool
     {
-        if ($this->name === self::GROUND_PHASE && $gameUnit instanceof WorldRegionLeveledUnit) {
-            return true;
-        }
-
         $battleStats = $this->getUnitBattleStats($gameUnit);
 
         return $battleStats->getAttack() > 0 || $battleStats->getDefence() > 0;
+    }
+
+    /**
+     * The power needed to destroy a unit group or building entirely
+     */
+    protected function getHealthPool(
+        FleetUnit|WorldRegionStackableUnit|WorldRegionLeveledUnit $gameUnit,
+        bool $armorPiercing = false
+    ): int {
+        $resolvedUnit = $this->getGameUnit($gameUnit);
+        if ($gameUnit instanceof WorldRegionLeveledUnit) {
+            return $gameUnit->getHealth() * max(1, $resolvedUnit->getBattleStats()->getArmor());
+        }
+
+        $healthPerUnit = $armorPiercing
+            ? $resolvedUnit->getBattleStats()->getHealth()
+            : $this->getHealthPerUnit($resolvedUnit);
+
+        return max(0, $healthPerUnit) * $gameUnit->getAmount();
     }
 
     private function getHealthPerUnit(GameUnit $gameUnit): int
@@ -526,7 +553,7 @@ abstract class BattlePhase implements IBattlePhase
             return;
         }
 
-        $power = intdiv($this->getUnitDefensePower($mines) * $mines->getHealth(), $maxHealth);
+        $power = $this->getUnitDefensePower($mines);
         if ($power <= 0) {
             return;
         }
@@ -549,6 +576,11 @@ abstract class BattlePhase implements IBattlePhase
 
         $mines->setHealth($remainingHealth);
         $this->addToBattleLog("Defending {$this->getUnitName($mines)} has {$remainingHealth} mine health left");
+    }
+
+    private function isMine(WorldRegionLeveledUnit $leveledUnit): bool
+    {
+        return in_array($leveledUnit->getGameUnit(), [GameUnitEnum::MINE_FIELD, GameUnitEnum::SEA_MINE], true);
     }
 
     protected function hasGameUnitCategory(
@@ -585,7 +617,13 @@ abstract class BattlePhase implements IBattlePhase
     {
         // Leveled buildings contribute defence per level and have no morale; stackable units per amount.
         if ($defenderGameUnit instanceof WorldRegionLeveledUnit) {
-            return $this->getUnitBattleStats($defenderGameUnit)->getDefence() * $defenderGameUnit->getLevel();
+            $power = $this->getUnitBattleStats($defenderGameUnit)->getDefence() * $defenderGameUnit->getLevel();
+            $maxHealth = $this->getMaxHealth($defenderGameUnit);
+
+            // Mines are spent as they detonate or are cleared, so the mines left are scaled by their health
+            return $this->isMine($defenderGameUnit) && $maxHealth > 0
+                ? intdiv($power * $defenderGameUnit->getHealth(), $maxHealth)
+                : $power;
         }
 
         return $this->applyStrengthMultiplier(
@@ -623,6 +661,21 @@ abstract class BattlePhase implements IBattlePhase
         }
 
         return $power;
+    }
+
+    /**
+     * @return array<string> Names of the defending unit groups and buildings that still have defense power
+     */
+    public function getDefendersWithPower(): array
+    {
+        $names = [];
+        foreach ($this->getDefenderGameUnits() as $defenderGameUnit) {
+            if ($this->getUnitDefensePower($defenderGameUnit) > 0) {
+                $names[] = $this->getUnitName($defenderGameUnit);
+            }
+        }
+
+        return $names;
     }
 
     #[\Override]

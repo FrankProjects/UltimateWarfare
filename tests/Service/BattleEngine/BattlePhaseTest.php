@@ -18,7 +18,7 @@ class BattlePhaseTest extends TestCase
 {
     public function testFasterAttackerDestroysDefendersBeforeTheyFire(): void
     {
-        // Tanks attack at speed 130, defending soldiers fire at speed 110
+        // Tanks attack at speed 135, defending soldiers fire at speed 110
         $attackingTanks = $this->createFleetUnit(GameUnitEnum::TANK, 10);
         $defendingSoldiers = $this->createStackableUnit(GameUnitEnum::SOLDIER, 10);
 
@@ -35,21 +35,21 @@ class BattlePhaseTest extends TestCase
 
     public function testFasterDefenderFiresBeforeSlowerAttacker(): void
     {
-        // Defending soldiers fire at speed 110 and kill 3 attackers before they fire at speed 100
+        // Defending tanks fire at speed 135 and kill 11 attackers before they fire at speed 110
         $attackingSoldiers = $this->createFleetUnit(GameUnitEnum::SOLDIER, 100);
-        $defendingSoldiers = $this->createStackableUnit(GameUnitEnum::SOLDIER, 10);
+        $defendingTanks = $this->createStackableUnit(GameUnitEnum::TANK, 1);
 
-        $battlePhase = $this->startGroundPhase([$attackingSoldiers], [$defendingSoldiers]);
+        $battlePhase = $this->startGroundPhase([$attackingSoldiers], [$defendingTanks]);
 
-        self::assertSame(97, $attackingSoldiers->getAmount());
+        self::assertSame(89, $attackingSoldiers->getAmount());
         self::assertSame([], $battlePhase->getDefenderGameUnits());
         self::assertSame(
             [
                 'Starting ground Battle Phase',
-                'Defending Soldiers fire with 140 defense power',
-                '3 attacking Soldiers died in the fight',
-                'Attacking Soldiers fire with 3492 attack power',
-                'All defending Soldiers died in the fight',
+                'Defending Tanks fire with 475 defense power',
+                '11 attacking Soldiers died in the fight',
+                'Attacking Soldiers fire with 3204 attack power',
+                'All defending Tanks died in the fight',
             ],
             $battlePhase->getBattleLog()
         );
@@ -57,27 +57,31 @@ class BattlePhaseTest extends TestCase
 
     public function testUnitsWithEqualSpeedFireSimultaneously(): void
     {
-        // Soldiers attack and mine sweepers defend both at speed 100
+        // A mirror match: soldiers attack and defend both at speed 110
         $attackingSoldiers = $this->createFleetUnit(GameUnitEnum::SOLDIER, 20);
-        $defendingMineSweepers = $this->createStackableUnit(GameUnitEnum::MINE_SWEEPER, 30);
+        $defendingSoldiers = $this->createStackableUnit(GameUnitEnum::SOLDIER, 10);
 
-        $this->startGroundPhase([$attackingSoldiers], [$defendingMineSweepers]);
+        $battlePhase = $this->startGroundPhase([$attackingSoldiers], [$defendingSoldiers]);
 
-        // 300 defense power kills 7 soldiers (40 health), the full 720 attack power still kills 13 sweepers
-        self::assertSame(13, $attackingSoldiers->getAmount());
-        self::assertSame(17, $defendingMineSweepers->getAmount());
+        // 450 defense power kills 11 soldiers (40 health), while the full 720 attack power kills all 10 defenders
+        self::assertSame(9, $attackingSoldiers->getAmount());
+        self::assertSame([], $battlePhase->getDefenderGameUnits());
     }
 
     public function testPowerBelowOneKillCarriesOverToNextSpeedTier(): void
     {
-        // 28 power at speed 110 and 20 power at speed 100 add up to 1 kill of a 40 health soldier
-        $attackingSoldiers = $this->createFleetUnit(GameUnitEnum::SOLDIER, 10);
-        $defendingSoldiers = $this->createStackableUnit(GameUnitEnum::SOLDIER, 2);
-        $defendingMineSweepers = $this->createStackableUnit(GameUnitEnum::MINE_SWEEPER, 2);
+        // 2070 power from 46 soldiers at speed 110 is just short of a bomber's 2080 health pool; the
+        // fighter's 18 close air support at speed 100 adds the kill before the bomber fires at speed 60
+        $attackingBomber = $this->createFleetUnit(GameUnitEnum::BOMBER, 1);
+        $defendingSoldiers = $this->createStackableUnit(GameUnitEnum::SOLDIER, 46);
+        $defendingFighter = $this->createStackableUnit(GameUnitEnum::FIGHTER, 1);
 
-        $this->startGroundPhase([$attackingSoldiers], [$defendingSoldiers, $defendingMineSweepers]);
+        $battlePhase = $this->startGroundPhase([$attackingBomber], [$defendingSoldiers, $defendingFighter]);
 
-        self::assertSame(9, $attackingSoldiers->getAmount());
+        self::assertSame([], $battlePhase->getAttackerGameUnits());
+        self::assertContains('Defending Soldiers fire with 2070 defense power', $battlePhase->getBattleLog());
+        self::assertContains('Defending Fighters fire with 18 defense power', $battlePhase->getBattleLog());
+        self::assertSame(46, $defendingSoldiers->getAmount());
     }
 
     public function testDefenderDamageMultiplierReducesAttackPower(): void
@@ -87,7 +91,7 @@ class BattlePhaseTest extends TestCase
 
         $battlePhase = $this->startGroundPhase([$attackingTanks], [$defendingSoldiers], 0.5);
 
-        self::assertSame(53, $defendingSoldiers->getAmount());
+        self::assertContains('47 defending Soldiers died in the fight', $battlePhase->getBattleLog());
         self::assertContains(
             "Defender's defensive network reduces incoming damage from 3800 to 1900",
             $battlePhase->getBattleLog()
@@ -106,43 +110,48 @@ class BattlePhaseTest extends TestCase
         );
 
         // Half of the 3800 attack power, as with a defensive network halving the damage
-        self::assertSame(53, $defendingSoldiers->getAmount());
+        self::assertContains('47 defending Soldiers died in the fight', $battlePhase->getBattleLog());
         self::assertContains('Attacking Tanks fire with 1900 attack power', $battlePhase->getBattleLog());
     }
 
     public function testLowMoraleWeakensDefendingUnitsButNotBuildings(): void
     {
         $soldiers = $this->createStackableUnit(GameUnitEnum::SOLDIER, 100);
-        $bunker = WorldRegionLeveledUnit::create(new WorldRegion(), GameUnitEnum::BUNKER, 1, 1000);
-        $bunkerOnly = BattlePhase::factory(BattlePhase::GROUND_PHASE, [], [$bunker], new GameUnitRegistry());
+        $antiAircraftGun = WorldRegionLeveledUnit::create(new WorldRegion(), GameUnitEnum::ANTI_AIRCRAFT_GUN, 1, 1500);
+        $antiAircraftGunOnly = BattlePhase::factory(
+            BattlePhase::GROUND_PHASE,
+            [],
+            [$antiAircraftGun],
+            new GameUnitRegistry()
+        );
         $soldiersOnly = BattlePhase::factory(BattlePhase::GROUND_PHASE, [], [$soldiers], new GameUnitRegistry());
 
         $battlePhase = BattlePhase::factory(
             BattlePhase::GROUND_PHASE,
             [],
-            [$soldiers, $bunker],
+            [$soldiers, $antiAircraftGun],
             new GameUnitRegistry(),
             1.0,
-            [spl_object_id($soldiers) => 0.5, spl_object_id($bunker) => 0.5]
+            [spl_object_id($soldiers) => 0.5, spl_object_id($antiAircraftGun) => 0.5]
         );
 
-        self::assertGreaterThan(0, $bunkerOnly->getDefensePower());
+        self::assertGreaterThan(0, $antiAircraftGunOnly->getDefensePower());
         self::assertSame(
-            intdiv($soldiersOnly->getDefensePower(), 2) + $bunkerOnly->getDefensePower(),
+            intdiv($soldiersOnly->getDefensePower(), 2) + $antiAircraftGunOnly->getDefensePower(),
             $battlePhase->getDefensePower()
         );
     }
 
-    public function testLeveledBuildingWithoutPowerStillTakesDamage(): void
+    public function testLeveledBuildingWithoutPowerIsNotFiredAt(): void
     {
         $attackingTanks = $this->createFleetUnit(GameUnitEnum::TANK, 10);
         $barrack = WorldRegionLeveledUnit::create(new WorldRegion(), GameUnitEnum::BARRACK, 1, 6000);
 
         $battlePhase = $this->startGroundPhase([$attackingTanks], [$barrack]);
 
-        // 3800 attack power against armor 2
-        self::assertSame(4100, $barrack->getHealth());
+        self::assertSame(6000, $barrack->getHealth());
         self::assertSame(0, $battlePhase->getDefensePower());
+        self::assertContains('No targets for attacking Tanks', $battlePhase->getBattleLog());
     }
 
     public function testPhaseWithoutPowerHasNoResistance(): void

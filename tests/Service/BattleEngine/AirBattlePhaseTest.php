@@ -28,20 +28,21 @@ class AirBattlePhaseTest extends TestCase
             [$antiAircraftGun]
         );
 
-        // 4800 flak kills 9 escorted bombers of 520 health; 2400 flak downs 3 fighters (625) through their armor
-        self::assertSame(1, $attackingBombers->getAmount());
-        self::assertSame(7, $attackingFighters->getAmount());
+        // 4800 flak is split by health pool (5200 bombers ignoring armor, 6250 fighters): 2179 kills 4 escorted
+        // bombers of 520 health, half of 2620 downs 2 fighters (625) through their armor
+        self::assertSame(6, $attackingBombers->getAmount());
+        self::assertSame(8, $attackingFighters->getAmount());
         self::assertSame(2, $attackingDestroyers->getAmount());
         self::assertSame(
             [
                 'Starting air Battle Phase',
                 'Defending Anti Aircraft Gun (level 4) fires flak with 4800 power',
-                '9 attacking Bombers died in the fight',
-                '3 attacking Fighters died in the fight',
-                'Attacking Fighters fire with 8400 attack power',
-                'defending Anti Aircraft Gun (level 4) took 4200 damage, 1800 health remaining',
-                'Attacking Bombers fire with 100 attack power',
-                'defending Anti Aircraft Gun (level 4) took 50 damage, 1750 health remaining',
+                '4 attacking Bombers died in the fight',
+                '2 attacking Fighters died in the fight',
+                'Attacking Fighters fire with 9600 attack power',
+                'defending Anti Aircraft Gun (level 4) took 4800 damage, 1200 health remaining',
+                'Attacking Bombers fire with 600 attack power',
+                'defending Anti Aircraft Gun (level 4) took 300 damage, 900 health remaining',
             ],
             $battlePhase->getBattleLog()
         );
@@ -68,10 +69,10 @@ class AirBattlePhaseTest extends TestCase
 
         $battlePhase = $this->startAirPhase([$attackingFighters, $attackingBombers], [$defendingFighters]);
 
-        // 16900 defense power: the escorts are all shot down, but still protect the bombers in that volley.
-        // The bombers take 4225, which kills 2 of 2080 health.
-        self::assertSame(8, $attackingBombers->getAmount());
-        self::assertNotContains($attackingFighters, $battlePhase->getAttackerGameUnits());
+        // 16900 defense power is split by health pool: 3904 shoots down 6 escorts (625), who still protect the
+        // bombers in that volley. The bombers' 12995 is reduced to 3249, which kills 1 of 2080 health.
+        self::assertSame(9, $attackingBombers->getAmount());
+        self::assertSame(4, $attackingFighters->getAmount());
         self::assertContains('Attacking Fighters escort 10 of 10 bombers', $battlePhase->getBattleLog());
     }
 
@@ -83,8 +84,8 @@ class AirBattlePhaseTest extends TestCase
 
         $this->startAirPhase([$attackingFighters, $attackingBombers], [$defendingFighters]);
 
-        // Half of the bombers are escorted, so they take 62.5% of 16900: 5 die
-        self::assertSame(5, $attackingBombers->getAmount());
+        // Half of the bombers are escorted, so they take 62.5% of their 14692 share of 16900: 4 die
+        self::assertSame(6, $attackingBombers->getAmount());
     }
 
     public function testDefendingFightersEscortDefendingBombers(): void
@@ -95,8 +96,10 @@ class AirBattlePhaseTest extends TestCase
 
         $battlePhase = $this->startAirPhase([$attackingFighters], [$defendingFighters, $defendingBombers]);
 
-        // 20 attackers are shot down first; 10800 attack power reaches the escorted bombers as 2700: 1 dies
-        self::assertSame(9, $defendingBombers->getAmount());
+        // Both fighter groups fire at speed 310. The bombers' 26759 share of 34800 attack power reaches the
+        // escorted bombers as 6690: 3 of 2080 health die, while the fighters' 8040 share downs all 10 escorts
+        self::assertSame(7, $defendingBombers->getAmount());
+        self::assertNotContains($defendingFighters, $battlePhase->getDefenderGameUnits());
         self::assertContains('Defending Fighters escort 10 of 10 bombers', $battlePhase->getBattleLog());
     }
 

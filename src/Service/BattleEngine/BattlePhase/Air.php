@@ -122,12 +122,23 @@ final class Air extends BattlePhase
             return;
         }
 
+        $healthPools = array_map(
+            fn (FleetUnit $fleetUnit): int => $this->getHealthPool($fleetUnit, $this->isBomber($fleetUnit)),
+            $aircraft
+        );
+        $totalHealthPool = array_sum($healthPools);
+        if ($totalHealthPool <= 0) {
+            return;
+        }
+
         $this->addToBattleLog("Defending {$this->getUnitName($antiAircraftGun)} fires flak with {$flakPower} power");
 
+        // The flak is split between the aircraft groups by their health pool, like any volley
         $this->resolvingFlak = true;
         foreach ($aircraft as $index => $fleetUnit) {
             $isBomber = $this->isBomber($fleetUnit);
-            $power = $isBomber ? $flakPower : (int) ($flakPower * self::FIGHTER_FLAK_DAMAGE);
+            $share = intdiv($flakPower * $healthPools[$index], $totalHealthPool);
+            $power = $isBomber ? $share : (int) ($share * self::FIGHTER_FLAK_DAMAGE);
 
             if ($this->processBattlePhase($power, [$index => $fleetUnit], 'attacking', $isBomber) === []) {
                 unset($this->attackerGameUnits[$index]);

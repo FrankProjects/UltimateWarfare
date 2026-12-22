@@ -12,10 +12,11 @@ use FrankProjects\UltimateWarfare\Entity\WorldRegionStackableUnit;
 use FrankProjects\UltimateWarfare\Service\BattleEngine\BattlePhase;
 
 /**
- * Before the speed tiers, attacking Mine Sweepers clear mines, the Mine Field detonates on the attacking
- * troops and attacking Artillery bombard the Bunker; the power they spend on it is not fired again. During
- * the speed tiers the Bunker shelters defending troops, and the ground defence of defending aircraft is
- * scaled by the defender's air superiority.
+ * Before the speed tiers, attacking Mine Sweepers clear mines, attacking Artillery bombard the Bunker (the
+ * power they spend on it is not fired again) and the Mine Field detonates on the attacking troops. During
+ * the speed tiers the Bunker shelters defending troops, and the ground power of aircraft, and the share of
+ * the fire they take, is scaled by their side's share of the air power.
+ * The Bunker has no defence of its own: it can't hold a region without troops and only Artillery damage it.
  */
 final class Ground extends BattlePhase
 {
@@ -40,10 +41,45 @@ final class Ground extends BattlePhase
     #[\Override]
     protected function beforeSpeedTiers(): void
     {
-        $this->logCloseAirSupport();
+        $this->logAirSupport();
         $this->sweepMines(GameUnitEnum::MINE_FIELD, GameUnitEnum::MINE_SWEEPER, self::MINES_CLEARED_PER_SWEEPER);
-        $this->detonateMines(GameUnitEnum::MINE_FIELD, GameUnitCategory::TROOPS);
+        // Artillery fire from range, so they bombard the Bunker before the troops advance into the Mine Field
         $this->bombardBunker();
+        $this->detonateMines(GameUnitEnum::MINE_FIELD, GameUnitCategory::TROOPS);
+    }
+
+    /**
+     * Aircraft only take part in the ground fight as far as their side holds the skies, so they are
+     * exposed to that share of the fire
+     */
+    #[\Override]
+    protected function getHealthPool(
+        FleetUnit|WorldRegionStackableUnit|WorldRegionLeveledUnit $gameUnit,
+        bool $armorPiercing = false
+    ): int {
+        $healthPool = parent::getHealthPool($gameUnit, $armorPiercing);
+        if ($gameUnit instanceof FleetUnit) {
+            return $this->isAttackingAircraft($gameUnit)
+                ? (int) floor($healthPool * $this->getAttackerAirSuperiority())
+                : $healthPool;
+        }
+
+        return $this->isDefendingAircraft($gameUnit)
+            ? (int) floor($healthPool * $this->getAirSuperiority())
+            : $healthPool;
+    }
+
+    /**
+     * Attacking aircraft only support the ground attack as far as they hold the skies
+     */
+    #[\Override]
+    protected function getUnitAttackPower(FleetUnit $fleetUnit): int
+    {
+        $power = parent::getUnitAttackPower($fleetUnit);
+
+        return $this->isAttackingAircraft($fleetUnit)
+            ? (int) floor($power * $this->getAttackerAirSuperiority())
+            : $power;
     }
 
     /**
@@ -169,7 +205,7 @@ final class Ground extends BattlePhase
         $bunker->setHealth($remainingHealth);
     }
 
-    private function logCloseAirSupport(): void
+    private function logAirSupport(): void
     {
         $hasDefendingAircraft = false;
         foreach ($this->defenderGameUnits as $defenderGameUnit) {
@@ -179,21 +215,50 @@ final class Ground extends BattlePhase
             }
         }
 
-        if (!$hasDefendingAircraft) {
-            return;
+        $hasAttackingAircraft = false;
+        foreach ($this->attackerGameUnits as $fleetUnit) {
+            if ($this->isAttackingAircraft($fleetUnit) && $fleetUnit->getAmount() > 0) {
+                $hasAttackingAircraft = true;
+                break;
+            }
         }
 
-        $percentage = (int) round($this->getAirSuperiority() * 100);
-        $this->addToBattleLog(
-            $percentage > 0
-                ? "Defending aircraft provide close air support at {$percentage}% air superiority"
-                : 'Attacking aircraft hold the skies: defending aircraft cannot provide close air support'
-        );
+        if ($hasDefendingAircraft) {
+            $percentage = (int) round($this->getAirSuperiority() * 100);
+            $this->addToBattleLog(
+                $percentage > 0
+                    ? "Defending aircraft provide close air support at {$percentage}% air superiority"
+                    : 'Attacking aircraft hold the skies: defending aircraft cannot provide close air support'
+            );
+        }
+
+        if ($hasAttackingAircraft) {
+            $percentage = (int) round($this->getAttackerAirSuperiority() * 100);
+            $this->addToBattleLog(
+                $percentage > 0
+                    ? "Attacking aircraft support the ground attack at {$percentage}% air superiority"
+                    : 'Defending aircraft hold the skies: attacking aircraft cannot support the ground attack'
+            );
+        }
     }
 
     /**
-     * Air defence of the defending aircraft against the air attack of the attacking aircraft that survived
-     * the air phase: 1 when the attacker has no aircraft left
+     * The attacker's share of the air power: 1 when the defender has no aircraft left
+     */
+    private function getAttackerAirSuperiority(): float
+    {
+        return 1.0 - $this->getAirSuperiority();
+    }
+
+    private function isAttackingAircraft(FleetUnit $fleetUnit): bool
+    {
+        return $this->hasGameUnitCategory($fleetUnit, GameUnitCategory::AIR_UNITS);
+    }
+
+    /**
+     * The defender's share of the air power: air defence of the defending aircraft against the air attack of
+     * the attacking aircraft that survived the air phase; 1 when the attacker has no aircraft left, 0 when the
+     * defender has none
      */
     private function getAirSuperiority(): float
     {

@@ -170,6 +170,8 @@ final class BattleEngine
             $battleResults->addAftermathLog(
                 $this->getAircraftRetreatBattleLog($survivingRegionDefenders, $aircraftRetreats)
             );
+        } else {
+            $battleResults->addAftermathLog($this->getDefeatBattleLog($battleResults));
         }
         $retreatedGameUnits = array_merge(
             [],
@@ -395,6 +397,28 @@ final class BattleEngine
             BattlePhase::AIR_PHASE,
             BattlePhase::SEA_PHASE,
             BattlePhase::GROUND_PHASE
+        ];
+    }
+
+    /**
+     * Why the attacker did not take the region
+     *
+     * @return array<string>
+     */
+    private function getDefeatBattleLog(BattleResult $battleResult): array
+    {
+        $battlePhase = array_last($battleResult->getBattlePhases());
+        if ($battlePhase instanceof BattlePhase === false) {
+            return [];
+        }
+
+        if ($battlePhase->getAttackPower() === 0) {
+            return ['The attacker has no attack power left to take the region'];
+        }
+
+        return [
+            "The defender holds the region with {$battlePhase->getDefensePower()} defense power left: "
+            . implode(', ', $battlePhase->getDefendersWithPower()),
         ];
     }
 
