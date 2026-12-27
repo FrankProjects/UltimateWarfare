@@ -40,7 +40,7 @@ final class AntiAircraftGun extends GameUnit
             battleStats: new BattleStats(
                 health: 2000,
                 armor: 4,
-                airBattleStats: new AirBattleStats(defence: 1200, defenceSpeed: 900),
+                airBattleStats: new AirBattleStats(defence: 3600, defenceSpeed: 900),
                 seaBattleStats: new SeaBattleStats(defence: 80, defenceSpeed: 70),
                 groundBattleStats: new GroundBattleStats(defence: 70, defenceSpeed: 40),
             ),
