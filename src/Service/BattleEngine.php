@@ -136,7 +136,7 @@ final class BattleEngine
                 $attackerGameUnits,
                 $defenderGameUnits,
                 $this->gameUnitRegistry,
-                $defenderDamageMultiplier,
+                $battlePhaseName === BattlePhase::GROUND_PHASE ? $defenderDamageMultiplier : 1.0,
                 $strengthMultipliers
             );
             $battlePhase->startBattlePhase();
@@ -437,6 +437,9 @@ final class BattleEngine
         ];
     }
 
+    /**
+     * The Defensive Network research of the defender only reduces damage in the ground phase
+     */
     private function getDefenderDamageMultiplier(?Player $defender): float
     {
         if ($defender === null) {
