@@ -144,6 +144,11 @@ abstract readonly class Operation
         return max(self::MIN_SUCCESS_CHANCE, min(self::MAX_SUCCESS_CHANCE, $chance));
     }
 
+    public function getSuccessChanceLabel(): string
+    {
+        return 'Success chance';
+    }
+
     public function getCounterResearchName(): ?string
     {
         return $this->counterResearchClass === null ? null : (new $this->counterResearchClass())->getName();

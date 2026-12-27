@@ -18,11 +18,12 @@ final readonly class SubmarineAttackOperation extends Operation
         parent::__construct(
             name: 'Submarine Attack',
             image: 'op_submarine_attack.jpg',
-            cost: 25000,
-            description: "Send submarines to sink enemy destroyers. Each submarine sinks 1 destroyer."
+            cost: 5000,
+            description: "Send submarines to torpedo enemy ships: up to 30% of every type of ship in the region."
                 . " Submarines in the region need 30 minutes to rearm afterwards."
-                . " On failure, you lose 5% of the deployed submarines."
-                . " The enemy always receives a report; your name is hidden on success.",
+                . " If they are detected, they deal half the damage, and the enemy ships fire back and sink up to"
+                . " 30% of your submarines."
+                . " The enemy always receives a report; your name is hidden if you stay undetected.",
             enabled: true,
             difficulty: 0.3,
             successResearchClass: ResearchTierResearch::class,
@@ -44,6 +45,12 @@ final readonly class SubmarineAttackOperation extends Operation
     public function getProcessorClass(): string
     {
         return SubmarineAttack::class;
+    }
+
+    #[\Override]
+    public function getSuccessChanceLabel(): string
+    {
+        return 'Chance to stay undetected';
     }
 
     #[\Override]

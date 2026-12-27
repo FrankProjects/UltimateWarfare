@@ -86,6 +86,7 @@ final class OperationController extends BaseGameController
                 'description' => $operation->getDescription(),
                 'difficulty' => $operation->getDifficulty(),
                 'successChance' => (int) round($successChance * 100),
+                'successChanceLabel' => $operation->getSuccessChanceLabel(),
                 'counterResearch' => $operation->getCounterResearchName(),
                 'maxDistance' => $this->operationRegistry->getMaxDistance($operation),
                 'unitName' => $gameUnit?->getName(),

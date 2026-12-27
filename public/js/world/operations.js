@@ -78,7 +78,7 @@
                 </div>
                 <div class="operation-card-stats">
                     ${stats}
-                    <span>Success chance: ${op.counterResearch && 'up to '}${op.successChance}%</span>
+                    <span>${op.successChanceLabel}: ${op.counterResearch && 'up to '}${op.successChance}%</span>
                 </div>
             </div>`;
         })}`;
@@ -216,7 +216,7 @@
     function renderOperationUnits(data) {
         const container = document.getElementById('operationUnitsContainer');
         const counterResearch = selectedOperation.counterResearch;
-        const successChance = html`<p>Success chance: <strong>${selectedOperation.successChance}%</strong></p>
+        const successChance = html`<p>${selectedOperation.successChanceLabel}: <strong>${selectedOperation.successChance}%</strong></p>
             ${counterResearch && html`<p class="uw-hint">Lower if the target has researched ${counterResearch}.</p>`}`;
 
         if (!data.unitName) {
