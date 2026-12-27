@@ -14,6 +14,13 @@ use FrankProjects\UltimateWarfare\Entity\GameResources\Upkeep;
 
 final class Bunker extends GameUnit
 {
+    /**
+     * How much less damage sheltered troops take
+     */
+    public const float DAMAGE_REDUCTION = 0.5;
+
+    private const int CAPACITY_PER_LEVEL = 100;
+
     public function __construct()
     {
         parent::__construct(
@@ -37,6 +44,16 @@ final class Bunker extends GameUnit
                 armor: 10,
             ),
         );
+    }
+
+    /**
+     * The number of troops the bunker shelters, scaled by the remaining health
+     */
+    public function getCapacity(int $level, int $health): int
+    {
+        $maxHealth = $this->getBattleStats()->getHealth() * $level;
+
+        return $maxHealth <= 0 ? 0 : intdiv(self::CAPACITY_PER_LEVEL * $level * $health, $maxHealth);
     }
 
     #[\Override]

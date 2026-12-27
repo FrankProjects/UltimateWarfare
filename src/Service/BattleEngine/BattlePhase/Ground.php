@@ -7,6 +7,7 @@ namespace FrankProjects\UltimateWarfare\Service\BattleEngine\BattlePhase;
 use FrankProjects\UltimateWarfare\Entity\Enum\GameUnitCategory;
 use FrankProjects\UltimateWarfare\Entity\Enum\GameUnitEnum;
 use FrankProjects\UltimateWarfare\Entity\FleetUnit;
+use FrankProjects\UltimateWarfare\Entity\GameUnit\Bunker;
 use FrankProjects\UltimateWarfare\Entity\WorldRegionLeveledUnit;
 use FrankProjects\UltimateWarfare\Entity\WorldRegionStackableUnit;
 use FrankProjects\UltimateWarfare\Service\BattleEngine\BattlePhase;
@@ -22,8 +23,6 @@ use FrankProjects\UltimateWarfare\Service\BattleEngine\BattlePhase;
 final class Ground extends BattlePhase
 {
     private const int MINES_CLEARED_PER_SWEEPER = 25;
-    private const int BUNKER_CAPACITY_PER_LEVEL = 100;
-    private const float BUNKER_DAMAGE_REDUCTION = 0.5;
 
     /**
      * Ships and Fighters have far more health for their price, or for the ground power they add, than troops;
@@ -181,7 +180,7 @@ final class Ground extends BattlePhase
             $this->addToBattleLog("Defending {$this->getUnitName($bunker)} shelters {$sheltered} of {$troops} troops");
         }
 
-        return (int) round($power * (1 - self::BUNKER_DAMAGE_REDUCTION * $sheltered / $troops));
+        return (int) round($power * (1 - Bunker::DAMAGE_REDUCTION * $sheltered / $troops));
     }
 
     /**
@@ -349,11 +348,6 @@ final class Ground extends BattlePhase
 
     private function getBunkerCapacity(WorldRegionLeveledUnit $bunker): int
     {
-        $maxHealth = $this->getMaxHealth($bunker);
-        if ($maxHealth <= 0) {
-            return 0;
-        }
-
-        return intdiv(self::BUNKER_CAPACITY_PER_LEVEL * $bunker->getLevel() * $bunker->getHealth(), $maxHealth);
+        return (new Bunker())->getCapacity($bunker->getLevel(), $bunker->getHealth());
     }
 }

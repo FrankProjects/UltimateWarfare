@@ -6,38 +6,11 @@ namespace FrankProjects\UltimateWarfare\Tests\Service\OperationEngine;
 
 use FrankProjects\UltimateWarfare\Entity\Enum\GameUnitEnum;
 use FrankProjects\UltimateWarfare\Entity\Operation\SubmarineAttackOperation;
-use FrankProjects\UltimateWarfare\Entity\Player;
-use FrankProjects\UltimateWarfare\Entity\Report;
-use FrankProjects\UltimateWarfare\Entity\World;
-use FrankProjects\UltimateWarfare\Entity\WorldRegion;
 use FrankProjects\UltimateWarfare\Entity\WorldRegionStackableUnit;
-use FrankProjects\UltimateWarfare\Repository\ConstructionRepository;
-use FrankProjects\UltimateWarfare\Repository\GameUnitRegistry;
-use FrankProjects\UltimateWarfare\Repository\PlayerRepository;
-use FrankProjects\UltimateWarfare\Repository\ReportRepository;
-use FrankProjects\UltimateWarfare\Repository\WorldRegionLeveledUnitRepository;
-use FrankProjects\UltimateWarfare\Repository\WorldRegionRepository;
-use FrankProjects\UltimateWarfare\Repository\WorldRegionStackableUnitRepository;
 use FrankProjects\UltimateWarfare\Service\OperationEngine\OperationInterface;
-use FrankProjects\UltimateWarfare\Service\OperationEngine\OperationProcessor;
-use FrankProjects\UltimateWarfare\Util\ReportCreator;
-use PHPUnit\Framework\TestCase;
 
-class SubmarineAttackTest extends TestCase
+class SubmarineAttackTest extends OperationTestCase
 {
-    private World $world;
-    private WorldRegion $source;
-    private WorldRegion $target;
-    private string $report = '';
-
-    #[\Override]
-    protected function setUp(): void
-    {
-        $this->world = new World();
-        $this->source = $this->createRegion(0, 'Attacker');
-        $this->target = $this->createRegion(1, 'Defender');
-    }
-
     public function testUndetectedSubmarinesDamageAllShipsWithoutLosses(): void
     {
         $this->addFleet();
@@ -124,56 +97,8 @@ class SubmarineAttackTest extends TestCase
         WorldRegionStackableUnit::create($this->target, GameUnitEnum::SOLDIER, 100);
     }
 
-    private function createRegion(int $x, string $playerName): WorldRegion
-    {
-        $player = new Player();
-        $player->setName($playerName);
-        $region = WorldRegion::createForWorld($this->world, $x, 0, 0, WorldRegion::TYPE_WATER, 0);
-        $region->setPlayer($player);
-
-        return $region;
-    }
-
-    /**
-     * @return array<string, int>
-     */
-    private function getUnits(WorldRegion $region): array
-    {
-        $units = [];
-        foreach ($region->getWorldRegionStackableUnits() as $unit) {
-            $units[$unit->getGameUnit()->name] = $unit->getAmount();
-        }
-
-        return $units;
-    }
-
     private function createAttack(int $submarines): OperationInterface
     {
-        WorldRegionStackableUnit::create($this->source, GameUnitEnum::SUBMARINE, $submarines);
-
-        $unitRepository = self::createStub(WorldRegionStackableUnitRepository::class);
-        $unitRepository->method('remove')->willReturnCallback(
-            static function (WorldRegionStackableUnit $unit): void {
-                $unit->getWorldRegion()->removeWorldRegionStackableUnit($unit);
-            }
-        );
-        $reportRepository = self::createStub(ReportRepository::class);
-        $reportRepository->method('save')->willReturnCallback(function (Report $report): void {
-            $this->report = $report->getReport();
-        });
-
-        return OperationProcessor::factory(
-            $this->target,
-            new SubmarineAttackOperation(),
-            $this->source,
-            $submarines,
-            new ReportCreator($reportRepository),
-            self::createStub(PlayerRepository::class),
-            $unitRepository,
-            self::createStub(WorldRegionLeveledUnitRepository::class),
-            self::createStub(WorldRegionRepository::class),
-            self::createStub(ConstructionRepository::class),
-            new GameUnitRegistry()
-        );
+        return $this->createOperation(new SubmarineAttackOperation(), $submarines);
     }
 }

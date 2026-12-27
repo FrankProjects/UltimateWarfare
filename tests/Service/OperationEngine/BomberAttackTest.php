@@ -8,39 +8,11 @@ use FrankProjects\UltimateWarfare\Entity\Enum\GameUnitEnum;
 use FrankProjects\UltimateWarfare\Entity\Operation;
 use FrankProjects\UltimateWarfare\Entity\Operation\BomberAttackOperation;
 use FrankProjects\UltimateWarfare\Entity\Operation\StrategicBomberAttackOperation;
-use FrankProjects\UltimateWarfare\Entity\Player;
-use FrankProjects\UltimateWarfare\Entity\Report;
-use FrankProjects\UltimateWarfare\Entity\World;
-use FrankProjects\UltimateWarfare\Entity\WorldRegion;
-use FrankProjects\UltimateWarfare\Entity\WorldRegionLeveledUnit;
 use FrankProjects\UltimateWarfare\Entity\WorldRegionStackableUnit;
-use FrankProjects\UltimateWarfare\Repository\ConstructionRepository;
-use FrankProjects\UltimateWarfare\Repository\GameUnitRegistry;
-use FrankProjects\UltimateWarfare\Repository\PlayerRepository;
-use FrankProjects\UltimateWarfare\Repository\ReportRepository;
-use FrankProjects\UltimateWarfare\Repository\WorldRegionLeveledUnitRepository;
-use FrankProjects\UltimateWarfare\Repository\WorldRegionRepository;
-use FrankProjects\UltimateWarfare\Repository\WorldRegionStackableUnitRepository;
 use FrankProjects\UltimateWarfare\Service\OperationEngine\OperationInterface;
-use FrankProjects\UltimateWarfare\Service\OperationEngine\OperationProcessor;
-use FrankProjects\UltimateWarfare\Util\ReportCreator;
-use PHPUnit\Framework\TestCase;
 
-class BomberAttackTest extends TestCase
+class BomberAttackTest extends OperationTestCase
 {
-    private World $world;
-    private WorldRegion $source;
-    private WorldRegion $target;
-    private string $report = '';
-
-    #[\Override]
-    protected function setUp(): void
-    {
-        $this->world = new World();
-        $this->source = $this->createRegion(0, 'Attacker');
-        $this->target = $this->createRegion(1, 'Defender');
-    }
-
     public function testBombersDestroyTheToughestBuildingsFirst(): void
     {
         $this->addBase(10);
@@ -173,12 +145,6 @@ class BomberAttackTest extends TestCase
         WorldRegionStackableUnit::create($this->target, GameUnitEnum::FIGHTER, 50);
     }
 
-    private function addBuilding(GameUnitEnum $gameUnit, int $level): void
-    {
-        $health = (new GameUnitRegistry())->find($gameUnit)->getBattleStats()->getHealth() * $level;
-        WorldRegionLeveledUnit::create($this->target, $gameUnit, $level, $health);
-    }
-
     private function getAircraftLeft(): int
     {
         $aircraft = 0;
@@ -189,52 +155,10 @@ class BomberAttackTest extends TestCase
         return $aircraft;
     }
 
-    private function createRegion(int $x, string $playerName): WorldRegion
-    {
-        $player = new Player();
-        $player->setName($playerName);
-        $region = WorldRegion::createForWorld($this->world, $x, 0, 0, WorldRegion::TYPE_GRASSLAND, 0);
-        $region->setPlayer($player);
-
-        return $region;
-    }
-
     private function createAttack(
         int $aircraft,
         Operation $operation = new BomberAttackOperation()
     ): OperationInterface {
-        self::assertNotNull($operation->getGameUnit());
-        WorldRegionStackableUnit::create($this->source, $operation->getGameUnit(), $aircraft);
-
-        $unitRepository = self::createStub(WorldRegionStackableUnitRepository::class);
-        $unitRepository->method('remove')->willReturnCallback(
-            static function (WorldRegionStackableUnit $unit): void {
-                $unit->getWorldRegion()->removeWorldRegionStackableUnit($unit);
-            }
-        );
-        $buildingRepository = self::createStub(WorldRegionLeveledUnitRepository::class);
-        $buildingRepository->method('remove')->willReturnCallback(
-            static function (WorldRegionLeveledUnit $building): void {
-                $building->getWorldRegion()->removeWorldRegionLeveledUnit($building);
-            }
-        );
-        $reportRepository = self::createStub(ReportRepository::class);
-        $reportRepository->method('save')->willReturnCallback(function (Report $report): void {
-            $this->report = $report->getReport();
-        });
-
-        return OperationProcessor::factory(
-            $this->target,
-            $operation,
-            $this->source,
-            $aircraft,
-            new ReportCreator($reportRepository),
-            self::createStub(PlayerRepository::class),
-            $unitRepository,
-            $buildingRepository,
-            self::createStub(WorldRegionRepository::class),
-            self::createStub(ConstructionRepository::class),
-            new GameUnitRegistry()
-        );
+        return $this->createOperation($operation, $aircraft);
     }
 }
