@@ -38,7 +38,7 @@ final class MineCountermeasuresShip extends GameUnit
                 armor: 6,
                 travelSpeed: 100,
                 airBattleStats: new AirBattleStats(defence: 100, defenceSpeed: 50),
-                seaBattleStats: new SeaBattleStats(attack: 1500, attackSpeed: 140, defence: 1500, defenceSpeed: 140),
+                seaBattleStats: new SeaBattleStats(attack: 1000, attackSpeed: 160, defence: 1100, defenceSpeed: 160),
             ),
             population: 20,
         );

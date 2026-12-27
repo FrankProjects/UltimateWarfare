@@ -86,19 +86,20 @@ final class Air extends BattlePhase
     }
 
     /**
-     * Escorted bombers take reduced damage from aircraft fire, but not from flak
+     * Escorted bombers draw less of the aircraft fire (but not of flak): what the escorts keep away from them
+     * hits the escorts instead
      */
     #[\Override]
-    protected function getIncomingPower(
+    protected function getVolleyHealthPool(
         FleetUnit|WorldRegionStackableUnit|WorldRegionLeveledUnit $gameUnit,
-        int $power,
-        string $action
+        bool $armorPiercing = false
     ): int {
+        $healthPool = parent::getVolleyHealthPool($gameUnit, $armorPiercing);
         if ($this->escortShare <= 0 || !$this->isBomber($gameUnit)) {
-            return $power;
+            return $healthPool;
         }
 
-        return (int) round($power * (1 - self::ESCORT_DAMAGE_REDUCTION * $this->escortShare));
+        return (int) round($healthPool * (1 - self::ESCORT_DAMAGE_REDUCTION * $this->escortShare));
     }
 
     /**

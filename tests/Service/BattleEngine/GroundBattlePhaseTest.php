@@ -25,19 +25,18 @@ class GroundBattlePhaseTest extends TestCase
 
         $battlePhase = $this->startGroundPhase([$attackingTanks, $attackingFighters], [$mineField]);
 
-        // 10000 power ignores tank armor: 145 damage per tank. Fighters are not troops and are unharmed.
-        self::assertSame(32, $attackingTanks->getAmount());
+        // 10000 power ignores tank armor: 153 damage per tank. Fighters are not troops and are unharmed.
+        self::assertSame(35, $attackingTanks->getAmount());
         self::assertSame(5, $attackingFighters->getAmount());
         self::assertSame(
             [
                 'Starting ground Battle Phase',
                 'Attacking aircraft support the ground attack at 100% air superiority',
                 'Defending Mine Field (level 10) detonates with 10000 armor-piercing power',
-                '68 attacking Tanks died in the fight',
+                '65 attacking Tanks died in the fight',
                 'Defending Mine Field (level 10) has 1250 mine health left',
-                'Attacking Tanks fire with 12160 attack power',
+                'Attacking Tanks, Fighters fire with 13800 attack power',
                 'defending Mine Field (level 10) was destroyed',
-                'No targets for attacking Fighters',
             ],
             $battlePhase->getBattleLog()
         );
@@ -153,31 +152,31 @@ class GroundBattlePhaseTest extends TestCase
 
         $battlePhase = $this->startGroundPhase([$attackingArtillery, $attackingTank], [$defendingSoldiers, $bunker]);
 
-        // The barrage takes 600 of the bunker's 6000 health before the fight, so it shelters only 90 of
-        // 100 soldiers. The tank's 380 attack power then takes 55% effect on the soldiers; the bunker has no
+        // The barrage takes 420 of the bunker's 6000 health before the fight, so it shelters only 93 of
+        // 100 soldiers. The tank's 380 attack power then takes 53.5% effect on the soldiers; the bunker has no
         // defence, so it is not fired at.
         self::assertSame(95, $defendingSoldiers->getAmount());
-        self::assertSame(5400, $bunker->getHealth());
+        self::assertSame(5580, $bunker->getHealth());
         self::assertContains(
-            'Attacking Artillery bombard the defending Bunker (level 1) for 600 damage',
+            'Attacking Artillery bombard the defending Bunker (level 1) for 420 damage',
             $battlePhase->getBattleLog()
         );
-        self::assertContains('Defending Bunker (level 1) shelters 90 of 100 troops', $battlePhase->getBattleLog());
+        self::assertContains('Defending Bunker (level 1) shelters 93 of 100 troops', $battlePhase->getBattleLog());
     }
 
     public function testVolleyIsSplitBetweenUnitGroupsByHealthPool(): void
     {
         $attackingSoldiers = $this->createFleetUnit(GameUnitEnum::SOLDIER, 94);
         $attackingArtillery = $this->createFleetUnit(GameUnitEnum::ARTILLERY, 39);
-        $defendingTanks = $this->createStackableUnit(GameUnitEnum::TANK, 25);
+        $defendingTanks = $this->createStackableUnit(GameUnitEnum::TANK, 26);
 
         $battlePhase = $this->startGroundPhase([$attackingSoldiers, $attackingArtillery], [$defendingTanks]);
 
-        // The artillery strike first (speed 140) with 11700 attack power: 20 tanks of 580 die. The 5 left fire
-        // 2375 defense power, split by health pool (3760 soldiers, 8190 artillery): 747 kills 18 soldiers of
-        // 40 and 1627 kills 7 artillery of 210, instead of each group taking 2375. The soldiers leave 1 tank.
-        self::assertSame(76, $attackingSoldiers->getAmount());
-        self::assertSame(32, $attackingArtillery->getAmount());
+        // The artillery strike first (speed 140) with 8190 attack power: 17 tanks of 459 die. The 9 left fire
+        // 4275 defense power, split by health pool (3760 soldiers, 8190 artillery): 1345 kills 33 soldiers of
+        // 40 and 2929 kills 13 artillery of 210, instead of each group taking 4275. The soldiers leave 1 tank.
+        self::assertSame(61, $attackingSoldiers->getAmount());
+        self::assertSame(26, $attackingArtillery->getAmount());
         self::assertSame(1, $defendingTanks->getAmount());
         self::assertSame([$defendingTanks], array_values($battlePhase->getDefenderGameUnits()));
     }
@@ -189,17 +188,17 @@ class GroundBattlePhaseTest extends TestCase
 
         $battlePhase = $this->startGroundPhase([$attackingTanks], [$defendingArtillery]);
 
-        // The artillery fire 3750 defense power at speed 140, killing 6 tanks of 580 before they fire 1520
-        // attack power at speed 135, killing 7 artillery of 210
-        self::assertSame(4, $attackingTanks->getAmount());
-        self::assertSame(3, $defendingArtillery->getAmount());
+        // The artillery fire 2620 defense power at speed 140, killing 5 tanks of 459 before they fire 1900
+        // attack power at speed 110, killing 9 artillery of 210
+        self::assertSame(5, $attackingTanks->getAmount());
+        self::assertSame(1, $defendingArtillery->getAmount());
         self::assertSame(
             [
                 'Starting ground Battle Phase',
-                'Defending Artillery fire with 3750 defense power',
-                '6 attacking Tanks died in the fight',
-                'Attacking Tanks fire with 1520 attack power',
-                '7 defending Artillery died in the fight',
+                'Defending Artillery fire with 2620 defense power',
+                '5 attacking Tanks died in the fight',
+                'Attacking Tanks fire with 1900 attack power',
+                '9 defending Artillery died in the fight',
             ],
             $battlePhase->getBattleLog()
         );
@@ -216,7 +215,7 @@ class GroundBattlePhaseTest extends TestCase
 
         $battleLog = $battlePhase->getBattleLog();
         $bombardment = array_search(
-            'Attacking Artillery bombard the defending Bunker (level 1) for 3000 damage',
+            'Attacking Artillery bombard the defending Bunker (level 1) for 2100 damage',
             $battleLog,
             true
         );
@@ -228,7 +227,7 @@ class GroundBattlePhaseTest extends TestCase
         self::assertIsInt($bombardment);
         self::assertIsInt($detonation);
         self::assertLessThan($detonation, $bombardment);
-        self::assertSame(3000, $bunker->getHealth());
+        self::assertSame(3900, $bunker->getHealth());
     }
 
     public function testBunkerWithoutTroopsDoesNotHoldTheRegion(): void
@@ -287,7 +286,7 @@ class GroundBattlePhaseTest extends TestCase
 
     public function testArtilleryCanDestroyBunker(): void
     {
-        $attackingArtillery = $this->createFleetUnit(GameUnitEnum::ARTILLERY, 20);
+        $attackingArtillery = $this->createFleetUnit(GameUnitEnum::ARTILLERY, 30);
         $defendingSoldiers = $this->createStackableUnit(GameUnitEnum::SOLDIER, 100);
         $bunker = $this->createLeveledUnit(GameUnitEnum::BUNKER, 1, 6000);
 
@@ -314,53 +313,59 @@ class GroundBattlePhaseTest extends TestCase
             $battlePhase->getBattleLog()
         );
         // The bombardment does not lower the attack power that decides the battle
-        self::assertSame(1500, $battlePhase->getAttackPower());
+        self::assertSame(1050, $battlePhase->getAttackPower());
     }
 
     public function testDefendingAircraftProvideCloseAirSupportWhenTheyHoldTheSkies(): void
     {
-        $attackingTanks = $this->createFleetUnit(GameUnitEnum::TANK, 10);
+        $attackingTanks = $this->createFleetUnit(GameUnitEnum::TANK, 30);
         $defendingBombers = $this->createStackableUnit(GameUnitEnum::BOMBER, 10);
 
         $battlePhase = $this->startGroundPhase([$attackingTanks], [$defendingBombers]);
 
-        // The tanks fire first and shoot down 1 bomber of 2080 health. The other 9 fire with their 1250 ground
-        // defence: 11250 power kills all tanks of 580 health.
-        self::assertSame(9, $defendingBombers->getAmount());
-        self::assertSame([], $battlePhase->getAttackerGameUnits());
+        // The bombers strike first, at speed 140, with their 750 ground defence: 7500 power kills 16 tanks of 459
+        // health. The 14 left fire 5320 attack power, which shoots down 2 bombers of 2080 health.
+        self::assertSame(8, $defendingBombers->getAmount());
+        self::assertSame(14, $attackingTanks->getAmount());
         self::assertSame(
             [
                 'Starting ground Battle Phase',
                 'Defending aircraft provide close air support at 100% air superiority',
-                'Attacking Tanks fire with 3800 attack power',
-                '1 defending Bombers died in the fight',
-                'Defending Bombers fire with 11250 defense power',
-                'All attacking Tanks died in the fight',
+                'Defending Bombers fire with 7500 defense power',
+                '16 attacking Tanks died in the fight',
+                'Attacking Tanks fire with 5320 attack power',
+                '2 defending Bombers died in the fight',
             ],
             $battlePhase->getBattleLog()
         );
-        self::assertSame(11250, $battlePhase->getDefensePower());
+        self::assertSame(6000, $battlePhase->getDefensePower());
     }
 
     public function testAirSupportIsScaledByAirSuperiority(): void
     {
         $attackingFighters = $this->createFleetUnit(GameUnitEnum::FIGHTER, 10);
+        $attackingBombers = $this->createFleetUnit(GameUnitEnum::BOMBER, 10);
         $defendingFighters = $this->createStackableUnit(GameUnitEnum::FIGHTER, 10);
 
-        $battlePhase = $this->startGroundPhase([$attackingFighters], [$defendingFighters]);
+        $defendingBombers = $this->createStackableUnit(GameUnitEnum::BOMBER, 10);
 
-        // 13000 air defence against 12000 air attack: the defender fires 52% of 200 ground defence, the
-        // attacker 48% of 400 ground attack
+        $battlePhase = $this->startGroundPhase(
+            [$attackingFighters, $attackingBombers],
+            [$defendingFighters, $defendingBombers]
+        );
+
+        // 7250 air defence against 6500 air attack: the defender's bombers fire 53% of 7500 ground defence, the
+        // attacker's 47% of 9000 ground attack
         self::assertContains(
-            'Defending aircraft provide close air support at 52% air superiority',
+            'Defending aircraft provide close air support at 53% air superiority',
             $battlePhase->getBattleLog()
         );
         self::assertContains(
-            'Attacking aircraft support the ground attack at 48% air superiority',
+            'Attacking aircraft support the ground attack at 47% air superiority',
             $battlePhase->getBattleLog()
         );
         self::assertContains(
-            'Defending Fighters fire with 104 defense power, attacking Fighters fire with 192 attack power',
+            'Defending Bombers fire with 3954 defense power, attacking Bombers fire with 4254 attack power',
             $battlePhase->getBattleLog()
         );
     }
@@ -370,20 +375,51 @@ class GroundBattlePhaseTest extends TestCase
         $attackingTanks = $this->createFleetUnit(GameUnitEnum::TANK, 10);
         $attackingFighters = $this->createFleetUnit(GameUnitEnum::FIGHTER, 30);
         $defendingBombers = $this->createStackableUnit(GameUnitEnum::BOMBER, 10);
-        $defendingSoldiers = $this->createStackableUnit(GameUnitEnum::SOLDIER, 100);
+        $defendingSoldiers = $this->createStackableUnit(GameUnitEnum::SOLDIER, 200);
 
         $battlePhase = $this->startGroundPhase(
             [$attackingTanks, $attackingFighters],
             [$defendingBombers, $defendingSoldiers]
         );
 
-        // 1500 air defence against 36000 air attack: 4% air superiority, so the bombers' 20800 health pool
-        // counts as 832 against the soldiers' 4000. Of the tanks' 3800 the soldiers take 3145: 78 die.
+        // 750 air defence against 18000 air attack: 4% air superiority, so the bombers' 20800 health pool
+        // counts as 832 against the soldiers' 8000. Of the 6680 of the tanks and fighters (96% of 3000) the
+        // soldiers take 6050: 151 die.
         self::assertContains(
             'Defending aircraft provide close air support at 4% air superiority',
             $battlePhase->getBattleLog()
         );
-        self::assertContains('78 defending Soldiers died in the fight', $battlePhase->getBattleLog());
+        self::assertContains('151 defending Soldiers died in the fight', $battlePhase->getBattleLog());
+    }
+
+    public function testFightersFightOnTheGroundButTakeDoubleDamage(): void
+    {
+        $attackingTanks = $this->createFleetUnit(GameUnitEnum::TANK, 10);
+        $defendingFighters = $this->createStackableUnit(GameUnitEnum::FIGHTER, 10);
+
+        $battlePhase = $this->startGroundPhase([$attackingTanks], [$defendingFighters]);
+
+        // Both fire at speed 110. 800 defense power kills 1 tank of 459 health, while the tanks' 3800 is doubled and
+        // shoots down 6 fighters of 1250 health
+        self::assertSame(9, $attackingTanks->getAmount());
+        self::assertSame(4, $defendingFighters->getAmount());
+        self::assertSame(['Fighters'], $battlePhase->getDefendersWithPower());
+    }
+
+    public function testDockedShipsDefendTheRegionButTakeDoubleDamage(): void
+    {
+        $attackingTanks = $this->createFleetUnit(GameUnitEnum::TANK, 20);
+        $defendingSoldiers = $this->createStackableUnit(GameUnitEnum::SOLDIER, 100);
+        $dockedDestroyers = $this->createStackableUnit(GameUnitEnum::DESTROYER, 2);
+
+        $battlePhase = $this->startGroundPhase([$attackingTanks], [$defendingSoldiers, $dockedDestroyers]);
+
+        // The destroyers count for half of their 16800 health pool, against 4000 for the soldiers. Of the tanks'
+        // 7600 the soldiers take 2451: 61 die. The destroyers' 5148 is doubled, which sinks 1 of 8400 health.
+        self::assertSame(39, $defendingSoldiers->getAmount());
+        self::assertSame(1, $dockedDestroyers->getAmount());
+        self::assertContains('Defending Destroyers fire with 750 defense power', $battlePhase->getBattleLog());
+        self::assertSame(['Soldiers', 'Destroyers'], $battlePhase->getDefendersWithPower());
     }
 
     public function testAntiAircraftGunContestsTheSkies(): void
@@ -393,12 +429,12 @@ class GroundBattlePhaseTest extends TestCase
 
         $battlePhase = $this->startGroundPhase([$attackingBombers], [$antiAircraftGun]);
 
-        // 1200 air defence against the bombers' 1000 air attack: the bombers bomb at 1000 / 2200 of 15000
+        // 3600 air defence against the bombers' 500 air attack: the bombers bomb at 500 / 4100 of 9000
         self::assertContains(
-            'Attacking aircraft support the ground attack at 45% air superiority',
+            'Attacking aircraft support the ground attack at 12% air superiority',
             $battlePhase->getBattleLog()
         );
-        self::assertContains('Attacking Bombers fire with 6818 attack power', $battlePhase->getBattleLog());
+        self::assertContains('Attacking Bombers fire with 1097 attack power', $battlePhase->getBattleLog());
     }
 
     public function testCloseAirSupportFollowsDefenderMorale(): void
@@ -414,7 +450,7 @@ class GroundBattlePhaseTest extends TestCase
             [spl_object_id($defendingBombers) => 0.5]
         );
 
-        self::assertSame(6250, $battlePhase->getDefensePower());
+        self::assertSame(3750, $battlePhase->getDefensePower());
     }
 
     /**

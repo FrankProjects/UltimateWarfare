@@ -9,6 +9,7 @@ use FrankProjects\UltimateWarfare\Entity\Enum\GameUnitEnum;
 use FrankProjects\UltimateWarfare\Entity\Fleet;
 use FrankProjects\UltimateWarfare\Entity\FleetUnit;
 use FrankProjects\UltimateWarfare\Entity\Player;
+use FrankProjects\UltimateWarfare\Entity\ResearchPlayer;
 use FrankProjects\UltimateWarfare\Entity\World;
 use FrankProjects\UltimateWarfare\Entity\WorldRegion;
 use FrankProjects\UltimateWarfare\Entity\WorldRegionStackableUnit;
@@ -40,6 +41,7 @@ class BattleEngineTest extends TestCase
     private Player $defender;
     private WorldRegion $source;
     private WorldRegion $sea;
+    private WorldRegion $land;
 
     #[\Override]
     protected function setUp(): void
@@ -48,7 +50,7 @@ class BattleEngineTest extends TestCase
         $this->attacker = $this->createPlayer(1, 'Attacker');
         $this->defender = $this->createPlayer(2, 'Defender');
         $this->source = $this->createRegion(WorldRegion::TYPE_GRASSLAND, 0, $this->attacker);
-        $this->createRegion(WorldRegion::TYPE_GRASSLAND, 9, $this->defender);
+        $this->land = $this->createRegion(WorldRegion::TYPE_GRASSLAND, 9, $this->defender);
         $this->sea = $this->createRegion(WorldRegion::TYPE_WATER, 2, $this->defender);
     }
 
@@ -56,11 +58,11 @@ class BattleEngineTest extends TestCase
     {
         WorldRegionStackableUnit::create($this->sea, GameUnitEnum::SUBMARINE, 2);
 
-        $battleResult = $this->createBattleEngine()->battle($this->createFleet(GameUnitEnum::BOMBER, 10));
+        $battleResult = $this->createBattleEngine()->battle($this->createFleet(GameUnitEnum::BOMBER, 24));
 
         self::assertTrue($battleResult->hasWon());
         self::assertNull($this->sea->getPlayer());
-        self::assertSame(10, $this->source->getWorldRegionStackableUnits()->toArray()[0]->getAmount());
+        self::assertSame(24, $this->source->getWorldRegionStackableUnits()->toArray()[0]->getAmount());
         self::assertContains(
             'The attacker has no ships to occupy the region: it is open sea again',
             $battleResult->getBattleLog()
@@ -71,9 +73,9 @@ class BattleEngineTest extends TestCase
     {
         $submarines = WorldRegionStackableUnit::create($this->sea, GameUnitEnum::SUBMARINE, 5);
 
-        $battleResult = $this->createBattleEngine()->battle($this->createFleet(GameUnitEnum::BOMBER, 10));
+        $battleResult = $this->createBattleEngine()->battle($this->createFleet(GameUnitEnum::BOMBER, 24));
 
-        // 10 x 1500 = 15000 power against 5520 per Submarine
+        // 24 x 1500 = 36000 power against 17600 per Submarine
         self::assertFalse($battleResult->hasWon());
         self::assertSame(3, $submarines->getAmount());
         self::assertSame($this->defender, $this->sea->getPlayer());
@@ -96,10 +98,38 @@ class BattleEngineTest extends TestCase
 
         $battleResult = $this->createBattleEngine()->battle($this->createFleet(GameUnitEnum::DESTROYER, 10));
 
-        // One attacker dies to air defence, then 9 x 5000 = 45000 power against 8000 per Destroyer
+        // One attacker dies to air defence, then 9 x 5200 = 46800 power against 8400 per Destroyer
         self::assertFalse($battleResult->hasWon());
         self::assertSame(5, $destroyers->getAmount());
         self::assertSame($this->defender, $this->sea->getPlayer());
+    }
+
+    public function testDefensiveNetworkReducesDamageInTheGroundPhase(): void
+    {
+        $this->researchDefensiveNetwork(5);
+        $soldiers = WorldRegionStackableUnit::create($this->land, GameUnitEnum::SOLDIER, 100);
+        $fleet = $this->createFleet(GameUnitEnum::TANK, 10);
+        $fleet->setTargetWorldRegion($this->land);
+
+        $battleResult = $this->createBattleEngine()->battle($fleet);
+
+        // 0.9 ^ 5 of 3800 attack power is 2243, which kills 56 soldiers instead of 95
+        self::assertSame(44, $soldiers->getAmount());
+        self::assertContains(
+            "Defender's defensive network reduces incoming damage from 3800 to 2243",
+            $battleResult->getBattleLog()
+        );
+    }
+
+    public function testDefensiveNetworkDoesNotReduceDamageAtSea(): void
+    {
+        $this->researchDefensiveNetwork(5);
+        $submarines = WorldRegionStackableUnit::create($this->sea, GameUnitEnum::SUBMARINE, 5);
+
+        $this->createBattleEngine()->battle($this->createFleet(GameUnitEnum::BOMBER, 24));
+
+        // The full 36000 power sinks 2 Submarines of 17600; reduced to 59% it would sink only 1
+        self::assertSame(3, $submarines->getAmount());
     }
 
     public function testAircraftDoNotAttackAtSeaWithoutRegionToFlyBackTo(): void
@@ -111,6 +141,16 @@ class BattleEngineTest extends TestCase
         $this->expectExceptionMessage('they lost the region they have to fly back to');
 
         $this->createBattleEngine()->battle($fleet);
+    }
+
+    private function researchDefensiveNetwork(int $level): void
+    {
+        $research = new ResearchPlayer();
+        $research->setPlayer($this->defender);
+        $research->setResearchSlug('defensive-network');
+        $research->setLevel($level);
+        $research->setActive(true);
+        $this->defender->getPlayerResearch()->add($research);
     }
 
     private function createPlayer(int $id, string $name): Player

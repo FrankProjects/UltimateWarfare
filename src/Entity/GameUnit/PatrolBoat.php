@@ -27,7 +27,8 @@ final class PatrolBoat extends GameUnit
             image: 'gu_patrol_boat.jpg',
             netWorth: 100,
             timestamp: 7200,
-            description: '',
+            description: 'In port, patrol boats join the ground defence of their region, but they are easy targets: '
+                . 'ground fire does double damage to them.',
             gameUnitCategory: GameUnitCategory::NAVAL_UNITS,
             behaviorClass: NavalUnitBehavior::class,
             cost: new Cost(cash: 4000, food: 1000, wood: 200, steel: 250),
@@ -38,8 +39,8 @@ final class PatrolBoat extends GameUnit
                 armor: 5,
                 travelSpeed: 100,
                 airBattleStats: new AirBattleStats(defence: 100, defenceSpeed: 50),
-                seaBattleStats: new SeaBattleStats(attack: 800, attackSpeed: 170, defence: 900, defenceSpeed: 170),
-                groundBattleStats: new GroundBattleStats(attack: 60, attackSpeed: 40),
+                seaBattleStats: new SeaBattleStats(attack: 800, attackSpeed: 160, defence: 900, defenceSpeed: 160),
+                groundBattleStats: new GroundBattleStats(attack: 60, attackSpeed: 40, defence: 75, defenceSpeed: 40),
             ),
             population: 10,
         );

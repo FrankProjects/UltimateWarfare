@@ -347,7 +347,7 @@ abstract class BattlePhase implements IBattlePhase
         $healthPools = [];
         foreach ($gameUnits as $index => $gameUnit) {
             if ($this->takesPartInPhase($gameUnit)) {
-                $healthPools[$index] = $this->getHealthPool($gameUnit, $armorPiercing);
+                $healthPools[$index] = $this->getVolleyHealthPool($gameUnit, $armorPiercing);
             }
         }
 
@@ -455,6 +455,17 @@ abstract class BattlePhase implements IBattlePhase
         return max(0, $healthPerUnit) * $gameUnit->getAmount();
     }
 
+    /**
+     * The health pool a volley is split by; a group that is harder to hit counts for less, so the power it
+     * avoids hits the other groups
+     */
+    protected function getVolleyHealthPool(
+        FleetUnit|WorldRegionStackableUnit|WorldRegionLeveledUnit $gameUnit,
+        bool $armorPiercing = false
+    ): int {
+        return $this->getHealthPool($gameUnit, $armorPiercing);
+    }
+
     private function getHealthPerUnit(GameUnit $gameUnit): int
     {
         $health = $gameUnit->getBattleStats()->getHealth();
@@ -496,7 +507,7 @@ abstract class BattlePhase implements IBattlePhase
     /**
      * The air defence of an Anti Aircraft Gun: every level adds more than the last, (level + 3) / 4 times its
      * air defence, so a level n gun fires air defence × n × (n + 3) / 4 (1× at level 1, 3.25× per level at level
-     * 10). At every level it matches spending the same cash on defending Fighters.
+     * 10).
      */
     protected function getAntiAircraftAirPower(WorldRegionLeveledUnit $antiAircraftGun): int
     {

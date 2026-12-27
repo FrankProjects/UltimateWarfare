@@ -28,8 +28,8 @@ class SeaBattlePhaseTest extends TestCase
             [$seaMines]
         );
 
-        // 7500 power ignores ship armor and is split by health pool (8400 cruisers, 2450 patrol boats):
-        // 5806 kills 2 cruisers of 2100 health, 1693 kills 6 patrol boats of 245. Fighters are not naval
+        // 7500 power ignores ship armor and is split by health pool (8680 cruisers, 2450 patrol boats):
+        // 5849 kills 2 cruisers of 2170 health, 1650 kills 6 patrol boats of 245. Fighters are not naval
         // units and are unharmed.
         self::assertSame(2, $attackingCruisers->getAmount());
         self::assertSame(4, $attackingPatrolBoats->getAmount());
@@ -41,9 +41,8 @@ class SeaBattlePhaseTest extends TestCase
                 '2 attacking Cruisers died in the fight',
                 '6 attacking Patrol boats died in the fight',
                 'Defending Sea Mine (level 10) has 125 mine health left',
-                'Attacking Patrol boats fire with 3200 attack power',
+                'Attacking Cruisers, Patrol boats fire with 37200 attack power',
                 'defending Sea Mine (level 10) was destroyed',
-                'No targets for attacking Cruisers, Fighters',
             ],
             $battlePhase->getBattleLog()
         );
@@ -58,8 +57,8 @@ class SeaBattlePhaseTest extends TestCase
         $battlePhase = $this->startSeaPhase([$attackingCountermeasuresShips, $attackingDestroyers], [$seaMines]);
 
         // 125 mines cleared halves the detonation, which then spends the remaining mines. The destroyers'
-        // 2465 share of the 3750 power (by health pool) kills 3 of 800 health.
-        self::assertSame(3, $attackingDestroyers->getAmount());
+        // 2506 share of the 3750 power (by health pool) kills 2 of 840 health.
+        self::assertSame(4, $attackingDestroyers->getAmount());
         self::assertSame([], $battlePhase->getDefenderGameUnits());
         self::assertContains('Attacking Mine Countermeasures Ships clear 125 mines', $battlePhase->getBattleLog());
         self::assertContains(
@@ -116,8 +115,8 @@ class SeaBattlePhaseTest extends TestCase
 
         $battlePhase = $this->startSeaPhase([$attackingBombers], [$defendingDestroyers]);
 
-        // 16 x 1500 = 24000 power against 8000 per Destroyer
-        self::assertSame(2, $defendingDestroyers->getAmount());
+        // 16 x 1500 = 24000 power against 8400 per Destroyer
+        self::assertSame(3, $defendingDestroyers->getAmount());
         self::assertSame(16, $attackingBombers->getAmount());
         self::assertContains('No targets for defending Destroyers', $battlePhase->getBattleLog());
     }

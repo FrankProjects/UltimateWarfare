@@ -16,6 +16,7 @@ use FrankProjects\UltimateWarfare\Service\BattleEngine\BattlePhase;
  * power they spend on it is not fired again) and the Mine Field detonates on the attacking troops. During
  * the speed tiers the Bunker shelters defending troops, and the ground power of aircraft, and the share of
  * the fire they take, is scaled by their side's share of the air power.
+ * Fighters and ships in port also fight, but are easy targets for ground fire.
  * The Bunker has no defence of its own: it can't hold a region without troops and only Artillery damage it.
  */
 final class Ground extends BattlePhase
@@ -23,6 +24,12 @@ final class Ground extends BattlePhase
     private const int MINES_CLEARED_PER_SWEEPER = 25;
     private const int BUNKER_CAPACITY_PER_LEVEL = 100;
     private const float BUNKER_DAMAGE_REDUCTION = 0.5;
+
+    /**
+     * Ships and Fighters have far more health for their price, or for the ground power they add, than troops;
+     * without this, stationing them would be the best way to soak up fire and hold a region
+     */
+    private const int EASY_TARGET_DAMAGE_FACTOR = 2;
 
     private bool $bunkerShelterLogged = false;
 
@@ -66,6 +73,22 @@ final class Ground extends BattlePhase
 
         return $this->isDefendingAircraft($gameUnit)
             ? (int) floor($healthPool * $this->getAirSuperiority())
+            : $healthPool;
+    }
+
+    /**
+     * Easy targets take more damage, so they draw a smaller share of the fire: they lose the same share of
+     * their health as the other units
+     */
+    #[\Override]
+    protected function getVolleyHealthPool(
+        FleetUnit|WorldRegionStackableUnit|WorldRegionLeveledUnit $gameUnit,
+        bool $armorPiercing = false
+    ): int {
+        $healthPool = parent::getVolleyHealthPool($gameUnit, $armorPiercing);
+
+        return $this->isEasyTarget($gameUnit)
+            ? intdiv($healthPool, self::EASY_TARGET_DAMAGE_FACTOR)
             : $healthPool;
     }
 
@@ -116,7 +139,8 @@ final class Ground extends BattlePhase
     }
 
     /**
-     * Defending troops sheltered in the Bunker take reduced damage, up to the Bunker's capacity
+     * Defending troops sheltered in the Bunker take reduced damage, up to the Bunker's capacity, while easy
+     * targets take more
      */
     #[\Override]
     protected function getIncomingPower(
@@ -124,6 +148,10 @@ final class Ground extends BattlePhase
         int $power,
         string $action
     ): int {
+        if ($this->isEasyTarget($gameUnit)) {
+            return $power * self::EASY_TARGET_DAMAGE_FACTOR;
+        }
+
         if ($action !== 'defending' || !$this->hasGameUnitCategory($gameUnit, GameUnitCategory::TROOPS)) {
             return $power;
         }
@@ -209,7 +237,11 @@ final class Ground extends BattlePhase
     {
         $hasDefendingAircraft = false;
         foreach ($this->defenderGameUnits as $defenderGameUnit) {
-            if ($this->isDefendingAircraft($defenderGameUnit) && $defenderGameUnit->getAmount() > 0) {
+            if (
+                $this->isDefendingAircraft($defenderGameUnit)
+                && $this->takesPartInPhase($defenderGameUnit)
+                && $defenderGameUnit->getAmount() > 0
+            ) {
                 $hasDefendingAircraft = true;
                 break;
             }
@@ -217,7 +249,11 @@ final class Ground extends BattlePhase
 
         $hasAttackingAircraft = false;
         foreach ($this->attackerGameUnits as $fleetUnit) {
-            if ($this->isAttackingAircraft($fleetUnit) && $fleetUnit->getAmount() > 0) {
+            if (
+                $this->isAttackingAircraft($fleetUnit)
+                && $this->takesPartInPhase($fleetUnit)
+                && $fleetUnit->getAmount() > 0
+            ) {
                 $hasAttackingAircraft = true;
                 break;
             }
@@ -296,6 +332,19 @@ final class Ground extends BattlePhase
     {
         return $defenderGameUnit instanceof WorldRegionStackableUnit
             && $this->hasGameUnitCategory($defenderGameUnit, GameUnitCategory::AIR_UNITS);
+    }
+
+    /**
+     * Fighters of both sides and the ships in port of the defender
+     */
+    private function isEasyTarget(FleetUnit|WorldRegionStackableUnit|WorldRegionLeveledUnit $gameUnit): bool
+    {
+        if ($gameUnit->getGameUnit() === GameUnitEnum::FIGHTER) {
+            return true;
+        }
+
+        return $gameUnit instanceof WorldRegionStackableUnit
+            && $this->hasGameUnitCategory($gameUnit, GameUnitCategory::NAVAL_UNITS);
     }
 
     private function getBunkerCapacity(WorldRegionLeveledUnit $bunker): int

@@ -26,7 +26,7 @@ final class Artillery extends GameUnit
             timestamp: 14400,
             description: 'Artillery bombard enemy bunkers before the battle, ignoring their armor, before '
                 . 'joining the ground fight with the fire they have left. Firing from range, they strike '
-                . 'before any other ground unit, both in attack and in defence.',
+                . 'together with bombers before any other unit, both in attack and in defence.',
             gameUnitCategory: GameUnitCategory::TROOPS,
             behaviorClass: null,
             cost: new Cost(cash: 4000, food: 500, wood: 20, steel: 40),
@@ -37,9 +37,9 @@ final class Artillery extends GameUnit
                 armor: 3,
                 travelSpeed: 200,
                 groundBattleStats: new GroundBattleStats(
-                    attack: 300,
+                    attack: 210,
                     attackSpeed: 140,
-                    defence: 375,
+                    defence: 262,
                     defenceSpeed: 140,
                 ),
                 maxTravelDistance: 1,
