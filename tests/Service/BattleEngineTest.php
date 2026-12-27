@@ -98,9 +98,9 @@ class BattleEngineTest extends TestCase
 
         $battleResult = $this->createBattleEngine()->battle($this->createFleet(GameUnitEnum::DESTROYER, 10));
 
-        // One attacker dies to air defence, then 9 x 5200 = 46800 power against 8400 per Destroyer
+        // Air defence doesn't hit the attacking ships, so 10 x 5200 = 52000 power against 8400 per Destroyer
         self::assertFalse($battleResult->hasWon());
-        self::assertSame(5, $destroyers->getAmount());
+        self::assertSame(4, $destroyers->getAmount());
         self::assertSame($this->defender, $this->sea->getPlayer());
     }
 

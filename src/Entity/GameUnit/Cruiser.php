@@ -38,7 +38,7 @@ final class Cruiser extends GameUnit
                 health: 2170,
                 armor: 14,
                 travelSpeed: 100,
-                airBattleStats: new AirBattleStats(defence: 1500, defenceSpeed: 120),
+                airBattleStats: new AirBattleStats(defence: 1125, defenceSpeed: 120),
                 seaBattleStats: new SeaBattleStats(attack: 17000, attackSpeed: 160, defence: 19000, defenceSpeed: 160),
                 groundBattleStats: new GroundBattleStats(
                     attack: 3000,

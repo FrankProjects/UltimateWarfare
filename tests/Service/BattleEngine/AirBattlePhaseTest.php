@@ -160,6 +160,23 @@ class AirBattlePhaseTest extends TestCase
         self::assertSame([$defendingSoldiers], array_values($battlePhase->getDefenderGameUnits()));
     }
 
+    public function testShipsTakeNoPartInTheAirPhase(): void
+    {
+        $attackingDestroyers = $this->createFleetUnit(GameUnitEnum::DESTROYER, 10);
+        $attackingFighters = $this->createFleetUnit(GameUnitEnum::FIGHTER, 100);
+        $defendingDestroyers = $this->createStackableUnit(GameUnitEnum::DESTROYER, 10);
+
+        $battlePhase = $this->startAirPhase([$attackingDestroyers, $attackingFighters], [$defendingDestroyers]);
+
+        self::assertSame(10, $attackingDestroyers->getAmount());
+        self::assertSame(100, $attackingFighters->getAmount());
+        self::assertSame(10, $defendingDestroyers->getAmount());
+        self::assertSame(
+            ['Starting air Battle Phase', 'No targets for attacking Fighters'],
+            $battlePhase->getBattleLog()
+        );
+    }
+
     public function testDefendingAircraftWithoutAttackingAircraftHaveNoTargets(): void
     {
         $attackingTanks = $this->createFleetUnit(GameUnitEnum::TANK, 50);

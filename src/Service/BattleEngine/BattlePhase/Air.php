@@ -14,36 +14,19 @@ use FrankProjects\UltimateWarfare\Service\BattleEngine\BattlePhase;
 /**
  * Before the speed tiers, the Anti Aircraft Gun fires flak at the attacking aircraft; aircraft can't hit it, it
  * can only be destroyed in the ground phase. During the speed tiers Fighters escort the Bombers of their side. A
- * Radar Station strengthens all defending air power.
+ * Radar Station strengthens all defending air power. Ships don't take part.
  */
 final class Air extends BattlePhase
 {
     private const float FIGHTER_FLAK_DAMAGE = 0.5;
-    private const float ESCORT_DAMAGE_REDUCTION = 0.75;
-    private const float RADAR_BONUS_PER_LEVEL = 0.1;
 
     private bool $resolvingFlak = false;
-
-    /**
-     * Share of the bombers escorted by fighters, on the side taking the current volley
-     */
-    private float $escortShare = 0.0;
-
-    /**
-     * @var array<string, bool>
-     */
-    private array $escortLogged = [];
 
     #[\Override]
     protected function beforeSpeedTiers(): void
     {
-        $radar = $this->findDefenderLeveledUnit(GameUnitEnum::RADAR_STATION);
-        $radarBonus = $this->getRadarBonus();
-        if ($radar !== null && $radarBonus > 0 && $this->getDefensePower() > 0) {
-            $percentage = (int) round($radarBonus * 100);
-            $this->addToBattleLog(
-                "Defending {$this->getUnitName($radar)} guides the air defence: +{$percentage}% defense power"
-            );
+        if ($this->getDefensePower() > 0) {
+            $this->logRadarBonus();
         }
 
         $this->fireFlak();
@@ -59,11 +42,16 @@ final class Air extends BattlePhase
     }
 
     /**
-     * Aircraft dogfight and don't knock out the Anti Aircraft Gun
+     * Aircraft dogfight and don't knock out the Anti Aircraft Gun. Ships wait for the sea phase, where they
+     * fire their anti-air at the aircraft that attack them
      */
     #[\Override]
     protected function takesPartInPhase(FleetUnit|WorldRegionStackableUnit|WorldRegionLeveledUnit $gameUnit): bool
     {
+        if ($this->hasGameUnitCategory($gameUnit, GameUnitCategory::NAVAL_UNITS)) {
+            return false;
+        }
+
         return $gameUnit->getGameUnit() !== GameUnitEnum::ANTI_AIRCRAFT_GUN && parent::takesPartInPhase($gameUnit);
     }
 
@@ -86,28 +74,15 @@ final class Air extends BattlePhase
     }
 
     /**
-     * Escorted bombers draw less of the aircraft fire (but not of flak): what the escorts keep away from them
-     * hits the escorts instead
-     */
-    #[\Override]
-    protected function getVolleyHealthPool(
-        FleetUnit|WorldRegionStackableUnit|WorldRegionLeveledUnit $gameUnit,
-        bool $armorPiercing = false
-    ): int {
-        $healthPool = parent::getVolleyHealthPool($gameUnit, $armorPiercing);
-        if ($this->escortShare <= 0 || !$this->isBomber($gameUnit)) {
-            return $healthPool;
-        }
-
-        return (int) round($healthPool * (1 - self::ESCORT_DAMAGE_REDUCTION * $this->escortShare));
-    }
-
-    /**
      * The Radar Station strengthens defending air power, scaled by its remaining health
      */
     #[\Override]
     protected function getUnitDefensePower(WorldRegionStackableUnit|WorldRegionLeveledUnit $defenderGameUnit): int
     {
+        if ($this->hasGameUnitCategory($defenderGameUnit, GameUnitCategory::NAVAL_UNITS)) {
+            return 0;
+        }
+
         $power = $defenderGameUnit instanceof WorldRegionLeveledUnit
             && $defenderGameUnit->getGameUnit() === GameUnitEnum::ANTI_AIRCRAFT_GUN
             ? $this->getAntiAircraftAirPower($defenderGameUnit)
@@ -159,56 +134,5 @@ final class Air extends BattlePhase
             }
         }
         $this->resolvingFlak = false;
-    }
-
-    private function getEscortShare(string $action): float
-    {
-        $gameUnits = $action === 'defending' ? $this->defenderGameUnits : $this->attackerGameUnits;
-
-        $fighters = 0;
-        $bombers = 0;
-        foreach ($gameUnits as $gameUnit) {
-            if ($gameUnit instanceof WorldRegionLeveledUnit) {
-                continue;
-            }
-
-            if ($gameUnit->getGameUnit() === GameUnitEnum::FIGHTER) {
-                $fighters += $gameUnit->getAmount();
-            } elseif ($this->isBomber($gameUnit)) {
-                $bombers += $gameUnit->getAmount();
-            }
-        }
-
-        $escorted = min($fighters, $bombers);
-        if ($escorted <= 0) {
-            return 0.0;
-        }
-
-        if (!isset($this->escortLogged[$action])) {
-            $this->escortLogged[$action] = true;
-            $this->addToBattleLog(ucfirst($action) . " Fighters escort {$escorted} of {$bombers} bombers");
-        }
-
-        return $escorted / $bombers;
-    }
-
-    private function getRadarBonus(): float
-    {
-        $radar = $this->findDefenderLeveledUnit(GameUnitEnum::RADAR_STATION);
-        if ($radar === null) {
-            return 0.0;
-        }
-
-        $maxHealth = $this->getMaxHealth($radar);
-        if ($maxHealth <= 0) {
-            return 0.0;
-        }
-
-        return self::RADAR_BONUS_PER_LEVEL * $radar->getLevel() * $radar->getHealth() / $maxHealth;
-    }
-
-    private function isBomber(FleetUnit|WorldRegionStackableUnit|WorldRegionLeveledUnit $gameUnit): bool
-    {
-        return in_array($gameUnit->getGameUnit(), [GameUnitEnum::BOMBER, GameUnitEnum::STRATEGIC_BOMBER], true);
     }
 }

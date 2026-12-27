@@ -38,7 +38,7 @@ final class PatrolBoat extends GameUnit
                 health: 245,
                 armor: 5,
                 travelSpeed: 100,
-                airBattleStats: new AirBattleStats(defence: 100, defenceSpeed: 50),
+                airBattleStats: new AirBattleStats(defence: 75, defenceSpeed: 50),
                 seaBattleStats: new SeaBattleStats(attack: 800, attackSpeed: 160, defence: 900, defenceSpeed: 160),
                 groundBattleStats: new GroundBattleStats(attack: 60, attackSpeed: 40, defence: 75, defenceSpeed: 40),
             ),

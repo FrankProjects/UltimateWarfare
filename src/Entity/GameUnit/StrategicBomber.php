@@ -28,7 +28,7 @@ final class StrategicBomber extends GameUnit
             netWorth: 250,
             timestamp: 72000,
             description: 'Strategic bombers are heavy and slow, and barely defend themselves in the air. '
-                . 'Escort them with fighters to protect them from enemy aircraft, and beware of flak, '
+                . 'Escort them with fighters to protect them from enemy aircraft and ships, and beware of flak, '
                 . 'which ignores their armor. '
                 . 'Defending aircraft support the ground fight while they hold the skies, and retreat to the '
                 . 'nearest Airfield in range when theirs is captured.',

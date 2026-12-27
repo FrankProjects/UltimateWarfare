@@ -38,7 +38,7 @@ final class Destroyer extends GameUnit
                 health: 840,
                 armor: 10,
                 travelSpeed: 100,
-                airBattleStats: new AirBattleStats(defence: 1500, defenceSpeed: 150),
+                airBattleStats: new AirBattleStats(defence: 1125, defenceSpeed: 150),
                 seaBattleStats: new SeaBattleStats(attack: 5200, attackSpeed: 160, defence: 5850, defenceSpeed: 160),
                 groundBattleStats: new GroundBattleStats(attack: 600, attackSpeed: 40, defence: 750, defenceSpeed: 40),
             ),

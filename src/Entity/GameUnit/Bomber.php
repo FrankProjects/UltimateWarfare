@@ -28,7 +28,7 @@ final class Bomber extends GameUnit
             netWorth: 130,
             timestamp: 18000,
             description: 'Bombers are tough but slow and poor in a dogfight. Escort them with fighters '
-                . 'to protect them from enemy aircraft, and beware of flak, which ignores their armor. '
+                . 'to protect them from enemy aircraft and ships, and beware of flak, which ignores their armor. '
                 . 'Defending aircraft support the ground fight while they hold the skies, and retreat to the '
                 . 'nearest Airfield in range when theirs is captured.',
             gameUnitCategory: GameUnitCategory::AIR_UNITS,

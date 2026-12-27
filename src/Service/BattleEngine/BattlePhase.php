@@ -25,6 +25,16 @@ abstract class BattlePhase implements IBattlePhase
      */
     private const float MINE_DETONATION_COST = 0.5;
 
+    /**
+     * Share of the fire that an escorted bomber avoids; it hits the escorts instead
+     */
+    private const float ESCORT_DAMAGE_REDUCTION = 0.75;
+
+    /**
+     * Extra air defence per level of the defender's Radar Station
+     */
+    private const float RADAR_BONUS_PER_LEVEL = 0.1;
+
     protected string $name;
 
     /**
@@ -43,6 +53,16 @@ abstract class BattlePhase implements IBattlePhase
     protected array $battleLog = [];
 
     protected GameUnitRegistry $gameUnitRegistry;
+
+    /**
+     * Share of the bombers escorted by fighters, on the side taking the current volley; 0 when escorts don't help
+     */
+    protected float $escortShare = 0.0;
+
+    /**
+     * @var array<string, bool>
+     */
+    private array $escortLogged = [];
 
     protected float $defenderDamageMultiplier;
 
@@ -168,6 +188,7 @@ abstract class BattlePhase implements IBattlePhase
         }
 
         foreach ($speeds as $speed) {
+            $this->beforeSpeedTier($speed);
             $this->processSpeedTier($speed);
         }
 
@@ -182,6 +203,13 @@ abstract class BattlePhase implements IBattlePhase
      * Phase specific actions that happen before the first unit group fires
      */
     protected function beforeSpeedTiers(): void
+    {
+    }
+
+    /**
+     * Phase specific actions that happen before the unit groups with this speed fire
+     */
+    protected function beforeSpeedTier(int $speed): void
     {
     }
 
@@ -316,6 +344,14 @@ abstract class BattlePhase implements IBattlePhase
         }
 
         return false;
+    }
+
+    /**
+     * The group fired in another way, so don't report that it had no targets
+     */
+    protected function removeDefenderWithoutTargets(string $name): void
+    {
+        unset($this->groupsWithoutTargets['defending'][$name]);
     }
 
     /**
@@ -457,13 +493,54 @@ abstract class BattlePhase implements IBattlePhase
 
     /**
      * The health pool a volley is split by; a group that is harder to hit counts for less, so the power it
-     * avoids hits the other groups
+     * avoids hits the other groups. Escorted bombers draw less fire at the cost of their escorts
      */
     protected function getVolleyHealthPool(
         FleetUnit|WorldRegionStackableUnit|WorldRegionLeveledUnit $gameUnit,
         bool $armorPiercing = false
     ): int {
-        return $this->getHealthPool($gameUnit, $armorPiercing);
+        $healthPool = $this->getHealthPool($gameUnit, $armorPiercing);
+        if ($this->escortShare <= 0 || !$this->isBomber($gameUnit)) {
+            return $healthPool;
+        }
+
+        return (int) round($healthPool * (1 - self::ESCORT_DAMAGE_REDUCTION * $this->escortShare));
+    }
+
+    protected function getEscortShare(string $action): float
+    {
+        $gameUnits = $action === 'defending' ? $this->defenderGameUnits : $this->attackerGameUnits;
+
+        $fighters = 0;
+        $bombers = 0;
+        foreach ($gameUnits as $gameUnit) {
+            if ($gameUnit instanceof WorldRegionLeveledUnit) {
+                continue;
+            }
+
+            if ($gameUnit->getGameUnit() === GameUnitEnum::FIGHTER) {
+                $fighters += $gameUnit->getAmount();
+            } elseif ($this->isBomber($gameUnit)) {
+                $bombers += $gameUnit->getAmount();
+            }
+        }
+
+        $escorted = min($fighters, $bombers);
+        if ($escorted <= 0) {
+            return 0.0;
+        }
+
+        if (!isset($this->escortLogged[$action])) {
+            $this->escortLogged[$action] = true;
+            $this->addToBattleLog(ucfirst($action) . " Fighters escort {$escorted} of {$bombers} bombers");
+        }
+
+        return $escorted / $bombers;
+    }
+
+    protected function isBomber(FleetUnit|WorldRegionStackableUnit|WorldRegionLeveledUnit $gameUnit): bool
+    {
+        return in_array($gameUnit->getGameUnit(), [GameUnitEnum::BOMBER, GameUnitEnum::STRATEGIC_BOMBER], true);
     }
 
     private function getHealthPerUnit(GameUnit $gameUnit): int
@@ -518,6 +595,37 @@ abstract class BattlePhase implements IBattlePhase
             * $level * ($level + 3),
             4
         );
+    }
+
+    /**
+     * The Radar Station strengthens the air defence of aircraft, Anti Aircraft Gun and ships, scaled by its
+     * remaining health
+     */
+    protected function getRadarBonus(): float
+    {
+        $radar = $this->findDefenderLeveledUnit(GameUnitEnum::RADAR_STATION);
+        if ($radar === null) {
+            return 0.0;
+        }
+
+        $maxHealth = $this->getMaxHealth($radar);
+        if ($maxHealth <= 0) {
+            return 0.0;
+        }
+
+        return self::RADAR_BONUS_PER_LEVEL * $radar->getLevel() * $radar->getHealth() / $maxHealth;
+    }
+
+    protected function logRadarBonus(): void
+    {
+        $radar = $this->findDefenderLeveledUnit(GameUnitEnum::RADAR_STATION);
+        $radarBonus = $this->getRadarBonus();
+        if ($radar !== null && $radarBonus > 0) {
+            $percentage = (int) round($radarBonus * 100);
+            $this->addToBattleLog(
+                "Defending {$this->getUnitName($radar)} guides the air defence: +{$percentage}% defense power"
+            );
+        }
     }
 
     protected function getMaxHealth(WorldRegionLeveledUnit $leveledUnit): int
@@ -659,7 +767,7 @@ abstract class BattlePhase implements IBattlePhase
         );
     }
 
-    private function applyStrengthMultiplier(FleetUnit|WorldRegionStackableUnit $gameUnit, int $power): int
+    protected function applyStrengthMultiplier(FleetUnit|WorldRegionStackableUnit $gameUnit, int $power): int
     {
         $multiplier = $this->strengthMultipliers[spl_object_id($gameUnit)] ?? 1.0;
 
