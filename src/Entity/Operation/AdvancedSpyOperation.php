@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace FrankProjects\UltimateWarfare\Entity\Operation;
 
 use FrankProjects\UltimateWarfare\Entity\Operation;
+use FrankProjects\UltimateWarfare\Entity\Research\CounterEspionageResearch;
 use FrankProjects\UltimateWarfare\Entity\Research\SpyTechnologyResearch;
 use FrankProjects\UltimateWarfare\Entity\WorldRegion;
 use FrankProjects\UltimateWarfare\Service\OperationEngine\OperationProcessor\AdvancedSpy;
@@ -21,7 +22,11 @@ final readonly class AdvancedSpyOperation extends Operation
                 . " cash, food, wood, steel, and population, plus every report they filed in the last 24 hours."
                 . " Cost scales with how many regions the target controls. On failure, the enemy is alerted.",
             enabled: true,
-            difficulty: 0.3,
+            difficulty: 0.5,
+            successResearchClass: SpyTechnologyResearch::class,
+            successBonusPerLevel: 0.10,
+            counterResearchClass: CounterEspionageResearch::class,
+            counterPenaltyPerLevel: 0.10,
             maxDistance: 3,
             researchClass: SpyTechnologyResearch::class,
             gameUnit: null,

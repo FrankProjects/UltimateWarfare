@@ -151,7 +151,7 @@ class OperationTest extends TestCase
 
         self::assertSame('Spy Operation', $operation->getName());
         self::assertSame(5000, $operation->getCost());
-        self::assertSame(0.1, $operation->getDifficulty());
+        self::assertSame(0.3, $operation->getDifficulty());
         self::assertSame(2, $operation->getMaxDistance());
         self::assertNull($operation->getGameUnit());
         self::assertTrue($operation->isEnabled());

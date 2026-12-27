@@ -75,6 +75,8 @@ final class OperationController extends BaseGameController
         foreach ($operations as $operation) {
             $gameUnitEnum = $operation->getGameUnit();
             $gameUnit = $gameUnitEnum === null ? null : $this->gameUnitRegistry->find($gameUnitEnum);
+            // Without the target: the player must not learn the level of its counter research from the chance
+            $successChance = $operation->calculateSuccessChance($player, null);
             $operationsData[] = [
                 'slug' => $operation->getSlug(),
                 'name' => $operation->getName(),
@@ -83,6 +85,8 @@ final class OperationController extends BaseGameController
                 'totalCost' => $operation->calculateCost($worldRegion, 1),
                 'description' => $operation->getDescription(),
                 'difficulty' => $operation->getDifficulty(),
+                'successChance' => (int) round($successChance * 100),
+                'counterResearch' => $operation->getCounterResearchName(),
                 'maxDistance' => $this->operationRegistry->getMaxDistance($operation),
                 'unitName' => $gameUnit?->getName(),
                 'unitImage' => $gameUnit?->getImage(),

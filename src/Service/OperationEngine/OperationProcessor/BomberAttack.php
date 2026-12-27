@@ -11,22 +11,6 @@ use FrankProjects\UltimateWarfare\Service\OperationEngine\OperationProcessor;
 final class BomberAttack extends OperationProcessor
 {
     private const int BUILDINGS_DESTROYED_PER_BOMBER = 1;
-    private const float BASE_SUCCESS = 0.70;
-
-    #[\Override]
-    public function getFormula(): float
-    {
-        $rtLevel = $this->getAttackerResearchLevel('research-tier');
-        $defNetLevel = $this->getTargetResearchLevel('defensive-network');
-
-        $probability = self::BASE_SUCCESS
-            + 0.05 * max(0, $rtLevel - 1)
-            - 0.06 * $defNetLevel;
-
-        $probability = max(0.05, min(0.95, $probability));
-
-        return $probability - mt_rand(0, 1000) / 1000.0;
-    }
 
     #[\Override]
     public function processPreOperation(): void

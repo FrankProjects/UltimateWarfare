@@ -76,7 +76,10 @@
                         <div class="operation-card-desc">${op.description}</div>
                     </div>
                 </div>
-                <div class="operation-card-stats">${stats}</div>
+                <div class="operation-card-stats">
+                    ${stats}
+                    <span>Success chance: ${op.counterResearch && 'up to '}${op.successChance}%</span>
+                </div>
             </div>`;
         })}`;
 
@@ -212,10 +215,14 @@
 
     function renderOperationUnits(data) {
         const container = document.getElementById('operationUnitsContainer');
+        const counterResearch = selectedOperation.counterResearch;
+        const successChance = html`<p>Success chance: <strong>${selectedOperation.successChance}%</strong></p>
+            ${counterResearch && html`<p class="uw-hint">Lower if the target has researched ${counterResearch}.</p>`}`;
 
         if (!data.unitName) {
             container.innerHTML = html`<div class="operation-unit-select">
                 <p>Cost: <strong>$${data.totalCost.toLocaleString('en-US')}</strong></p>
+                ${successChance}
                 <input type="hidden" id="operationAmount" value="1">
             </div>`;
             return;
@@ -228,6 +235,7 @@
             <p><strong>${data.unitName}</strong></p>
             <p>Available: <strong>${data.available}</strong></p>
             <p>Cost: $${data.costPerUnit.toLocaleString('en-US')} per unit</p>
+            ${successChance}
             <p>Your cash: $${data.playerCash.toLocaleString('en-US')}</p>
             ${maxAffordable < data.available && html`<p class="text-orange uw-hint">You can afford up to ${maxAffordable} units</p>`}
             <div class="message-form-group uw-actions">

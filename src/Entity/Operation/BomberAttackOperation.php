@@ -7,6 +7,8 @@ namespace FrankProjects\UltimateWarfare\Entity\Operation;
 use FrankProjects\UltimateWarfare\Entity\Enum\GameUnitEnum;
 use FrankProjects\UltimateWarfare\Entity\Operation;
 use FrankProjects\UltimateWarfare\Entity\Research\BomberAttackResearch;
+use FrankProjects\UltimateWarfare\Entity\Research\DefensiveNetworkResearch;
+use FrankProjects\UltimateWarfare\Entity\Research\ResearchTierResearch;
 use FrankProjects\UltimateWarfare\Service\OperationEngine\OperationProcessor\BomberAttack;
 
 final readonly class BomberAttackOperation extends Operation
@@ -23,7 +25,11 @@ final readonly class BomberAttackOperation extends Operation
                 . " On failure, you lose 5% of the deployed bombers."
                 . " The enemy always receives a report; your name is hidden on success.",
             enabled: true,
-            difficulty: 0.5,
+            difficulty: 0.3,
+            successResearchClass: ResearchTierResearch::class,
+            successBonusPerLevel: 0.05,
+            counterResearchClass: DefensiveNetworkResearch::class,
+            counterPenaltyPerLevel: 0.06,
             researchClass: BomberAttackResearch::class,
             gameUnit: GameUnitEnum::BOMBER,
             researchMinLevel: 1,

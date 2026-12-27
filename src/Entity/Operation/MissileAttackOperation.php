@@ -7,6 +7,8 @@ namespace FrankProjects\UltimateWarfare\Entity\Operation;
 use FrankProjects\UltimateWarfare\Entity\Enum\GameUnitEnum;
 use FrankProjects\UltimateWarfare\Entity\Operation;
 use FrankProjects\UltimateWarfare\Entity\Research\BallisticMissileTechnologyResearch;
+use FrankProjects\UltimateWarfare\Entity\Research\DefensiveNetworkResearch;
+use FrankProjects\UltimateWarfare\Entity\Research\ResearchTierResearch;
 use FrankProjects\UltimateWarfare\Service\OperationEngine\OperationProcessor\MissileAttack;
 
 final readonly class MissileAttackOperation extends Operation
@@ -21,7 +23,11 @@ final readonly class MissileAttackOperation extends Operation
                 . " half a building (regular buildings only, not special ones)."
                 . " The enemy always receives a report and sees your name.",
             enabled: true,
-            difficulty: 0.5,
+            difficulty: 0.38,
+            successResearchClass: ResearchTierResearch::class,
+            successBonusPerLevel: 0.05,
+            counterResearchClass: DefensiveNetworkResearch::class,
+            counterPenaltyPerLevel: 0.06,
             researchClass: BallisticMissileTechnologyResearch::class,
             gameUnit: GameUnitEnum::ROCKET,
         );

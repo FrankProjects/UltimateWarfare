@@ -306,6 +306,21 @@ class Player
     }
 
     /**
+     * The highest completed level of a research, 0 without any
+     */
+    public function getResearchLevel(string $researchSlug): int
+    {
+        $highest = 0;
+        foreach ($this->playerResearch as $playerResearch) {
+            if ($playerResearch->getActive() && $playerResearch->getResearchSlug() === $researchSlug) {
+                $highest = max($highest, $playerResearch->getLevel());
+            }
+        }
+
+        return $highest;
+    }
+
+    /**
      * @param Collection<int, ResearchPlayer> $playerResearch
      */
     public function setPlayerResearches(Collection $playerResearch): void

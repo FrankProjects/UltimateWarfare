@@ -114,6 +114,20 @@ abstract class OperationProcessor implements OperationInterface
         return $this->getOperationLog();
     }
 
+    /**
+     * The success chance minus a random number below 1: the operation succeeds if the result is above 0
+     */
+    #[\Override]
+    public function getFormula(): float
+    {
+        $chance = $this->operation->calculateSuccessChance(
+            $this->getPlayerRegionPlayer(),
+            $this->region->getPlayer()
+        );
+
+        return $chance - mt_rand(0, 999) / 1000.0;
+    }
+
     protected function getRandomChance(): float
     {
         $random = mt_rand(0, 2);
@@ -133,39 +147,6 @@ abstract class OperationProcessor implements OperationInterface
         }
 
         return false;
-    }
-
-    protected function getAttackerResearchLevel(string $researchSlug): int
-    {
-        return $this->highestCompletedResearchLevel($this->getPlayerRegionPlayer(), $researchSlug);
-    }
-
-    protected function getTargetResearchLevel(string $researchSlug): int
-    {
-        $targetPlayer = $this->region->getPlayer();
-        if ($targetPlayer === null) {
-            return 0;
-        }
-
-        return $this->highestCompletedResearchLevel($targetPlayer, $researchSlug);
-    }
-
-    private function highestCompletedResearchLevel(Player $player, string $researchSlug): int
-    {
-        $highest = 0;
-        foreach ($player->getPlayerResearch() as $playerResearch) {
-            if ($playerResearch->getActive() === false) {
-                continue;
-            }
-            if ($playerResearch->getResearchSlug() !== $researchSlug) {
-                continue;
-            }
-            if ($playerResearch->getLevel() > $highest) {
-                $highest = $playerResearch->getLevel();
-            }
-        }
-
-        return $highest;
     }
 
     /**

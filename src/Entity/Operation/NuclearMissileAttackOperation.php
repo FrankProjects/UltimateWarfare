@@ -6,7 +6,9 @@ namespace FrankProjects\UltimateWarfare\Entity\Operation;
 
 use FrankProjects\UltimateWarfare\Entity\Enum\GameUnitEnum;
 use FrankProjects\UltimateWarfare\Entity\Operation;
+use FrankProjects\UltimateWarfare\Entity\Research\DefensiveNetworkResearch;
 use FrankProjects\UltimateWarfare\Entity\Research\NuclearTechnologyResearch;
+use FrankProjects\UltimateWarfare\Entity\Research\ResearchTierResearch;
 use FrankProjects\UltimateWarfare\Service\OperationEngine\OperationProcessor\NuclearMissileAttack;
 
 final readonly class NuclearMissileAttackOperation extends Operation
@@ -21,7 +23,11 @@ final readonly class NuclearMissileAttackOperation extends Operation
                 . " building is destroyed, the region is rendered uninhabitable, and the enemy"
                 . " permanently loses ownership of it. Your name is always shown to the target.",
             enabled: true,
-            difficulty: 0.9,
+            difficulty: 0.6,
+            successResearchClass: ResearchTierResearch::class,
+            successBonusPerLevel: 0.05,
+            counterResearchClass: DefensiveNetworkResearch::class,
+            counterPenaltyPerLevel: 0.06,
             researchClass: NuclearTechnologyResearch::class,
             gameUnit: GameUnitEnum::NUCLEAR_MISSILE,
         );

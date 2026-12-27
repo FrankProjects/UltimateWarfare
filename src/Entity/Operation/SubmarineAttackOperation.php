@@ -6,6 +6,8 @@ namespace FrankProjects\UltimateWarfare\Entity\Operation;
 
 use FrankProjects\UltimateWarfare\Entity\Enum\GameUnitEnum;
 use FrankProjects\UltimateWarfare\Entity\Operation;
+use FrankProjects\UltimateWarfare\Entity\Research\DefensiveNetworkResearch;
+use FrankProjects\UltimateWarfare\Entity\Research\ResearchTierResearch;
 use FrankProjects\UltimateWarfare\Entity\Research\SubmarineTechnologyResearch;
 use FrankProjects\UltimateWarfare\Service\OperationEngine\OperationProcessor\SubmarineAttack;
 
@@ -22,7 +24,11 @@ final readonly class SubmarineAttackOperation extends Operation
                 . " On failure, you lose 5% of the deployed submarines."
                 . " The enemy always receives a report; your name is hidden on success.",
             enabled: true,
-            difficulty: 0.5,
+            difficulty: 0.3,
+            successResearchClass: ResearchTierResearch::class,
+            successBonusPerLevel: 0.05,
+            counterResearchClass: DefensiveNetworkResearch::class,
+            counterPenaltyPerLevel: 0.06,
             researchClass: SubmarineTechnologyResearch::class,
             gameUnit: GameUnitEnum::SUBMARINE,
         );

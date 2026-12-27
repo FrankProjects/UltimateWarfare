@@ -15,12 +15,6 @@ final class NavalBombardment extends OperationProcessor
     private const float MAX_DESTRUCTION_RATIO = 0.5;
 
     #[\Override]
-    public function getFormula(): float
-    {
-        return 1.0;
-    }
-
-    #[\Override]
     public function processPreOperation(): void
     {
         // Cruisers are not consumed — units remain in the region
