@@ -15,6 +15,8 @@ use FrankProjects\UltimateWarfare\Entity\Research\RadarTechnologyResearch;
 
 final class RadarStation extends GameUnit
 {
+    private const float AIR_DEFENCE_BONUS_PER_LEVEL = 0.1;
+
     public function __construct()
     {
         parent::__construct(
@@ -35,6 +37,16 @@ final class RadarStation extends GameUnit
             battleStats: new BattleStats(health: 6000, armor: 2),
             researchClass: RadarTechnologyResearch::class,
         );
+    }
+
+    /**
+     * The share of extra air defence for aircraft, Anti Aircraft Gun and ships, scaled by the remaining health
+     */
+    public function getAirDefenceBonus(int $level, int $health): float
+    {
+        $maxHealth = $this->getBattleStats()->getHealth() * $level;
+
+        return $maxHealth <= 0 ? 0.0 : self::AIR_DEFENCE_BONUS_PER_LEVEL * $level * $health / $maxHealth;
     }
 
     #[\Override]

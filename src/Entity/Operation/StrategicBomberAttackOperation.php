@@ -9,7 +9,7 @@ use FrankProjects\UltimateWarfare\Entity\Operation;
 use FrankProjects\UltimateWarfare\Entity\Research\DefensiveNetworkResearch;
 use FrankProjects\UltimateWarfare\Entity\Research\ResearchTierResearch;
 use FrankProjects\UltimateWarfare\Entity\Research\StrategicBomberAttackResearch;
-use FrankProjects\UltimateWarfare\Service\OperationEngine\OperationProcessor\StrategicBomberAttack;
+use FrankProjects\UltimateWarfare\Service\OperationEngine\OperationProcessor\BomberAttack;
 
 final readonly class StrategicBomberAttackOperation extends Operation
 {
@@ -18,11 +18,14 @@ final readonly class StrategicBomberAttackOperation extends Operation
         parent::__construct(
             name: 'Strategic Bomber Attack',
             image: 'op_strategic_bomber_attack.jpg',
-            cost: 45000,
-            description: "Send strategic bombers on a long-range strike. Each bomber destroys 2 levels of special"
-                . " buildings (train stations, airfields, harbors). Same mechanics as Bomber Attack but"
-                . " with much greater range. On failure, you lose 5% of the deployed bombers."
-                . " The enemy always receives a report; your name is hidden on success.",
+            cost: 12000,
+            description: "Send strategic bombers on a long-range strike. They damage special buildings"
+                . " (such as airfields, harbors and missile factories), the toughest first, and destroy up to 20%"
+                . " of their levels. Damage that isn't repaired adds up over attacks."
+                . " Anti Aircraft Guns and Fighters, guided by a Radar Station, shoot down up to 30% of"
+                . " your bombers; interception doubles your losses and halves the damage."
+                . " Bombers in the region need 30 minutes to rearm afterwards."
+                . " The enemy always receives a report; your name is hidden unless you are intercepted.",
             enabled: true,
             difficulty: 0.38,
             successResearchClass: ResearchTierResearch::class,
@@ -44,7 +47,13 @@ final readonly class StrategicBomberAttackOperation extends Operation
     #[\Override]
     public function getProcessorClass(): string
     {
-        return StrategicBomberAttack::class;
+        return BomberAttack::class;
+    }
+
+    #[\Override]
+    public function getSuccessChanceLabel(): string
+    {
+        return 'Chance to avoid interception';
     }
 
     #[\Override]

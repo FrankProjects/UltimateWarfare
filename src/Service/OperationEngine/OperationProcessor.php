@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace FrankProjects\UltimateWarfare\Service\OperationEngine;
 
+use FrankProjects\UltimateWarfare\Entity\Enum\GameUnitEnum;
 use FrankProjects\UltimateWarfare\Entity\Operation;
 use FrankProjects\UltimateWarfare\Entity\Player;
 use FrankProjects\UltimateWarfare\Entity\WorldRegion;
+use FrankProjects\UltimateWarfare\Entity\WorldRegionStackableUnit;
 use FrankProjects\UltimateWarfare\Repository\ConstructionRepository;
 use FrankProjects\UltimateWarfare\Repository\GameUnitRegistry;
 use FrankProjects\UltimateWarfare\Repository\PlayerRepository;
@@ -147,6 +149,39 @@ abstract class OperationProcessor implements OperationInterface
         }
 
         return false;
+    }
+
+    protected function removeUnits(WorldRegionStackableUnit $unit, int $amount): void
+    {
+        $unit->setAmount(max(0, $unit->getAmount() - $amount));
+        if ($unit->getAmount() === 0) {
+            $this->worldRegionStackableUnitRepository->remove($unit);
+        } else {
+            $this->worldRegionStackableUnitRepository->save($unit);
+        }
+    }
+
+    /**
+     * Removes units of the operation that were lost from the region they were launched from
+     */
+    protected function removeLaunchedUnits(int $amount): void
+    {
+        foreach ($this->playerRegion->getWorldRegionStackableUnits() as $unit) {
+            if ($unit->getGameUnit() === $this->operation->getGameUnit()) {
+                $this->removeUnits($unit, $amount);
+                return;
+            }
+        }
+    }
+
+    /**
+     * The power needed to destroy one unit, or one level of a building
+     */
+    protected function getHealth(GameUnitEnum $gameUnitEnum): int
+    {
+        $battleStats = $this->gameUnitRegistry->find($gameUnitEnum)->getBattleStats();
+
+        return $battleStats->getHealth() * $battleStats->getArmor();
     }
 
     /**

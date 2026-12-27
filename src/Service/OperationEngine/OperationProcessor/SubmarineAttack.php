@@ -50,7 +50,7 @@ final class SubmarineAttack extends OperationProcessor
         // All ships fire back, also those that are sunk in the attack
         $submarinesLost = $this->getSubmarinesLost();
         $sunk = $this->sinkShips(self::DETECTED_DAMAGE_RATIO);
-        $this->removeSubmarines($submarinesLost);
+        $this->removeLaunchedUnits($submarinesLost);
 
         $this->addToOperationLog("Our submarines were detected! They sunk {$sunk}.");
         $this->addToOperationLog("The enemy ships fired back and sunk {$submarinesLost} of our Submarines.");
@@ -167,33 +167,6 @@ final class SubmarineAttack extends OperationProcessor
         $lostRatio = self::MAX_SUBMARINES_LOST_RATIO * $defence / ($defence + $attack);
 
         return (int) round($this->amount * $lostRatio);
-    }
-
-    private function removeSubmarines(int $amount): void
-    {
-        foreach ($this->playerRegion->getWorldRegionStackableUnits() as $unit) {
-            if ($unit->getGameUnit() === GameUnitEnum::SUBMARINE) {
-                $this->removeUnits($unit, $amount);
-                return;
-            }
-        }
-    }
-
-    private function removeUnits(WorldRegionStackableUnit $unit, int $amount): void
-    {
-        $unit->setAmount(max(0, $unit->getAmount() - $amount));
-        if ($unit->getAmount() === 0) {
-            $this->worldRegionStackableUnitRepository->remove($unit);
-        } else {
-            $this->worldRegionStackableUnitRepository->save($unit);
-        }
-    }
-
-    private function getHealth(GameUnitEnum $gameUnitEnum): int
-    {
-        $battleStats = $this->gameUnitRegistry->find($gameUnitEnum)->getBattleStats();
-
-        return $battleStats->getHealth() * $battleStats->getArmor();
     }
 
     private function getSeaAttack(): int

@@ -18,12 +18,14 @@ final readonly class BomberAttackOperation extends Operation
         parent::__construct(
             name: 'Bomber Attack',
             image: 'op_bomber_attack.jpg',
-            cost: 15000,
-            description: "Send bombers to destroy enemy infrastructure. Each bomber destroys 1 level of special"
-                . " buildings (train stations, airfields, harbors), distributed proportionally across"
-                . " what's available. Bombers in the region need 30 minutes to rearm afterwards."
-                . " On failure, you lose 5% of the deployed bombers."
-                . " The enemy always receives a report; your name is hidden on success.",
+            cost: 2000,
+            description: "Send bombers to destroy enemy infrastructure. They damage special buildings"
+                . " (such as airfields, harbors and missile factories), the toughest first, and destroy up to 20%"
+                . " of their levels. Damage that isn't repaired adds up over attacks."
+                . " Anti Aircraft Guns and Fighters, guided by a Radar Station, shoot down up to 30% of"
+                . " your bombers; interception doubles your losses and halves the damage."
+                . " Bombers in the region need 30 minutes to rearm afterwards."
+                . " The enemy always receives a report; your name is hidden unless you are intercepted.",
             enabled: true,
             difficulty: 0.3,
             successResearchClass: ResearchTierResearch::class,
@@ -46,6 +48,12 @@ final readonly class BomberAttackOperation extends Operation
     public function getProcessorClass(): string
     {
         return BomberAttack::class;
+    }
+
+    #[\Override]
+    public function getSuccessChanceLabel(): string
+    {
+        return 'Chance to avoid interception';
     }
 
     #[\Override]

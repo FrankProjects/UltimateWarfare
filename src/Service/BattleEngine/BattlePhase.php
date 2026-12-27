@@ -8,6 +8,8 @@ use FrankProjects\UltimateWarfare\Entity\Enum\GameUnitCategory;
 use FrankProjects\UltimateWarfare\Entity\Enum\GameUnitEnum;
 use FrankProjects\UltimateWarfare\Entity\FleetUnit;
 use FrankProjects\UltimateWarfare\Entity\GameUnit;
+use FrankProjects\UltimateWarfare\Entity\GameUnit\AntiAircraftGun;
+use FrankProjects\UltimateWarfare\Entity\GameUnit\RadarStation;
 use FrankProjects\UltimateWarfare\Entity\BattleStats\AbstractBattleStats;
 use FrankProjects\UltimateWarfare\Entity\WorldRegionLeveledUnit;
 use FrankProjects\UltimateWarfare\Entity\WorldRegionStackableUnit;
@@ -29,11 +31,6 @@ abstract class BattlePhase implements IBattlePhase
      * Share of the fire that an escorted bomber avoids; it hits the escorts instead
      */
     private const float ESCORT_DAMAGE_REDUCTION = 0.75;
-
-    /**
-     * Extra air defence per level of the defender's Radar Station
-     */
-    private const float RADAR_BONUS_PER_LEVEL = 0.1;
 
     protected string $name;
 
@@ -581,20 +578,9 @@ abstract class BattlePhase implements IBattlePhase
         }
     }
 
-    /**
-     * The air defence of an Anti Aircraft Gun: every level adds more than the last, (level + 3) / 4 times its
-     * air defence, so a level n gun fires air defence × n × (n + 3) / 4 (1× at level 1, 3.25× per level at level
-     * 10).
-     */
     protected function getAntiAircraftAirPower(WorldRegionLeveledUnit $antiAircraftGun): int
     {
-        $level = $antiAircraftGun->getLevel();
-
-        return intdiv(
-            $this->getGameUnit($antiAircraftGun)->getBattleStats()->getAirBattleStats()->getDefence()
-            * $level * ($level + 3),
-            4
-        );
+        return (new AntiAircraftGun())->getAirPower($antiAircraftGun->getLevel());
     }
 
     /**
@@ -608,12 +594,7 @@ abstract class BattlePhase implements IBattlePhase
             return 0.0;
         }
 
-        $maxHealth = $this->getMaxHealth($radar);
-        if ($maxHealth <= 0) {
-            return 0.0;
-        }
-
-        return self::RADAR_BONUS_PER_LEVEL * $radar->getLevel() * $radar->getHealth() / $maxHealth;
+        return (new RadarStation())->getAirDefenceBonus($radar->getLevel(), $radar->getHealth());
     }
 
     protected function logRadarBonus(): void
