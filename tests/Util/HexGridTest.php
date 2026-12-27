@@ -36,6 +36,14 @@ class HexGridTest extends TestCase
         self::assertSame(3, HexGrid::distance(2, 1, 0, 3));
     }
 
+    public function testCoordinatesWithinOneStepAreTheTileAndItsNeighbors(): void
+    {
+        self::assertEqualsCanonicalizing(
+            [[5, 3], ...HexGrid::getNeighborCoordinates(5, 3)],
+            HexGrid::getCoordinatesWithin(5, 3, 1)
+        );
+    }
+
     public function testLineCrossesEveryTileBetweenBothEnds(): void
     {
         $line = HexGrid::line(0, 0, 3, 5);

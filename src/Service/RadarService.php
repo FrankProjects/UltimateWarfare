@@ -35,14 +35,8 @@ final class RadarService
                 continue;
             }
 
-            $x = $region->getX();
-            $y = $region->getY();
-            for ($ty = $y - $range; $ty <= $y + $range; $ty++) {
-                for ($tx = $x - $range; $tx <= $x + $range; $tx++) {
-                    if (HexGrid::distance($x, $y, $tx, $ty) <= $range) {
-                        $coverage[$tx . ',' . $ty] = true;
-                    }
-                }
+            foreach (HexGrid::getCoordinatesWithin($region->getX(), $region->getY(), $range) as [$x, $y]) {
+                $coverage[$x . ',' . $y] = true;
             }
         }
 

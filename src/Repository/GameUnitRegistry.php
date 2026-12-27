@@ -150,6 +150,7 @@ final class GameUnitRegistry
      * must only be shown to the region owner. Per category it holds the owned count, the count
      * under construction (for leveled buildings: new buildings only, not upgrades) and a detail
      * row per unit type with its own construction count (for leveled buildings: queued levels).
+     * The radar range lets the map recalculate which regions are visible.
      *
      * @return array<string, mixed>
      */
@@ -217,7 +218,11 @@ final class GameUnitRegistry
             }
         }
 
-        return array_merge($counts, ['inConstruction' => $inConstruction, 'details' => $details]);
+        return array_merge($counts, [
+            'inConstruction' => $inConstruction,
+            'details' => $details,
+            'radarRange' => $region->getUnitLevel(GameUnitEnum::RADAR_STATION),
+        ]);
     }
 
     /**

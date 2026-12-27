@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace FrankProjects\UltimateWarfare\Service\Action;
 
+use FrankProjects\UltimateWarfare\Entity\Enum\GameUnitEnum;
 use FrankProjects\UltimateWarfare\Entity\Player;
 use FrankProjects\UltimateWarfare\Entity\World;
 use FrankProjects\UltimateWarfare\Entity\WorldRegion;
@@ -159,7 +160,8 @@ final class RegionActionService
     }
 
     /**
-     * Get masked unit presence for enemy-owned hex neighbors of a region.
+     * Get masked unit presence for the enemy regions a region reveals: its hex neighbors, or everything within
+     * the range of its Radar Station.
      *
      * @return array<int, array<string, mixed>>
      */
@@ -170,7 +172,8 @@ final class RegionActionService
         $world = $player->getWorld();
 
         $result = [];
-        foreach (HexGrid::getNeighborCoordinates($region->getX(), $region->getY()) as [$nx, $ny]) {
+        $range = max(1, $region->getUnitLevel(GameUnitEnum::RADAR_STATION));
+        foreach (HexGrid::getCoordinatesWithin($region->getX(), $region->getY(), $range) as [$nx, $ny]) {
             $neighbor = $this->worldRegionRepository->findByWorldXY($world, $nx, $ny);
             if ($neighbor === null || $neighbor->getPlayer() === null) {
                 continue;

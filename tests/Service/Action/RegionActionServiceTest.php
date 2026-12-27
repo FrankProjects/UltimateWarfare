@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace FrankProjects\UltimateWarfare\Tests\Service\Action;
 
+use FrankProjects\UltimateWarfare\Entity\Enum\GameUnitEnum;
 use FrankProjects\UltimateWarfare\Entity\Player;
 use FrankProjects\UltimateWarfare\Entity\Player\Resources as PlayerResources;
 use FrankProjects\UltimateWarfare\Entity\World;
 use FrankProjects\UltimateWarfare\Entity\WorldRegion;
+use FrankProjects\UltimateWarfare\Entity\WorldRegionLeveledUnit;
 use FrankProjects\UltimateWarfare\Repository\FederationRepository;
 use FrankProjects\UltimateWarfare\Repository\GameUnitRegistry;
 use FrankProjects\UltimateWarfare\Repository\PlayerRepository;
@@ -58,6 +60,31 @@ class RegionActionServiceTest extends TestCase
         self::assertSame($player, $region->getPlayer());
     }
 
+    public function testEnemyUnitPresenceCoversRadarRange(): void
+    {
+        $player = $this->createPlayer();
+        $player->setId(1);
+        $enemy = $this->createPlayer();
+        $enemy->setId(2);
+
+        $region = WorldRegion::createForWorld($player->getWorld(), 10, 10, 0, WorldRegion::TYPE_SAND, 500);
+        $enemyRegion = WorldRegion::createForWorld($player->getWorld(), 12, 10, 0, WorldRegion::TYPE_SAND, 500);
+        $enemyRegion->setId(7);
+        $enemyRegion->setPlayer($enemy);
+
+        $worldRegionRepository = self::createStub(WorldRegionRepository::class);
+        $worldRegionRepository->method('findByWorldXY')->willReturnCallback(
+            static fn (World $world, int $x, int $y): ?WorldRegion => [$x, $y] === [12, 10] ? $enemyRegion : null
+        );
+        $service = $this->createServiceWithRepository($worldRegionRepository);
+
+        self::assertSame([], $service->getNeighborEnemyUnitPresence($region, $player));
+
+        WorldRegionLeveledUnit::create($region, GameUnitEnum::RADAR_STATION, 2, 6000);
+
+        self::assertSame([7], array_keys($service->getNeighborEnemyUnitPresence($region, $player)));
+    }
+
     private function createPlayer(): Player
     {
         $world = new World();
@@ -78,6 +105,11 @@ class RegionActionServiceTest extends TestCase
         $worldRegionRepository = self::createStub(WorldRegionRepository::class);
         $worldRegionRepository->method('find')->willReturn($region);
 
+        return $this->createServiceWithRepository($worldRegionRepository);
+    }
+
+    private function createServiceWithRepository(WorldRegionRepository $worldRegionRepository): RegionActionService
+    {
         return new RegionActionService(
             $worldRegionRepository,
             self::createStub(PlayerRepository::class),
