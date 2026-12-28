@@ -60,9 +60,10 @@
     }
 
     /**
-     * Mark a region as unowned on the map, after a water region lost its last units.
+     * Mark a region as unowned on the map, after a water region lost its last units or a nuclear strike.
+     * falloutUntil: when the fallout of the nuclear strike is gone
      */
-    function applyRegionRelease(regionId) {
+    function applyRegionRelease(regionId, falloutUntil) {
         const worldMap = WorldApp.worldMap;
         const region = WorldApp.worldRegions.find(function (r) { return r.id === regionId; });
         if (region) {
@@ -70,14 +71,24 @@
             region.isYours = false;
             region.ownerName = null;
             region.units = [];
-        }
+            region.falloutUntil = falloutUntil || 0;
 
-        // Fleets heading there now sail to open sea
-        worldMap.fleetManager.updateFleetTargets(regionId, false);
+            // Fleets heading to a water region now sail to open sea
+            worldMap.fleetManager.updateFleetTargets(regionId, false, WATER_TYPES.includes(region.type));
+        }
 
         recalculateVisibility(WorldApp.worldRegions);
 
         return worldMap.setSectors(WorldApp.worldRegions).then(function () { worldMap.render(); });
+    }
+
+    /**
+     * Why nobody can own a contaminated region, or false for other regions
+     */
+    function falloutHint(region) {
+        const hours = Math.ceil(getFalloutSeconds(region) / 3600);
+        return hours > 0 && html`<p class="text-orange">&#9762; This region is contaminated by nuclear fallout.
+            Nobody can own it for another ${Math.floor(hours / 24)}d ${hours % 24}h.</p>`;
     }
 
     // ===== Open Sea Modal =====
@@ -104,6 +115,7 @@
         selectedOpenSea = region;
         const imageUrl = imgBase + '/map/' + region.image;
         const canReach = isNextToYourRegion(region);
+        const fallout = falloutHint(region);
 
         document.getElementById('openSeaModalBody').innerHTML = html`
             <div class="region-info"><div class="region-image"><img src="${imageUrl}" alt="${region.type}"></div>
@@ -112,9 +124,10 @@
             <p><strong>Type:</strong> ${region.type.replace(/_/g, ' ')}</p>
             <p class="uw-actions">Open sea can't be bought. Send naval ships here and occupy it when they arrive;
             it stays yours while you have units or Sea Mines on it.</p>
+            ${fallout}
             ${!canReach && html`<p class="text-orange uw-hint-small">Your ships can only sail to open sea next to one of your regions.</p>`}
             </div></div>`;
-        sendNavalShipsBtn.disabled = !canReach;
+        sendNavalShipsBtn.disabled = !canReach || fallout !== false;
         bootstrap.Modal.getOrCreateInstance(openSeaModal).show();
     }
 
@@ -136,6 +149,7 @@
 
     function showBuyRegionModal(region) {
         selectedRegion = region;
+        const fallout = falloutHint(region);
         const modalBody = document.getElementById('modalBody');
         const imageUrl = imgBase + '/map/' + region.image;
 
@@ -145,9 +159,10 @@
             <p><strong>Coordinates:</strong> ${region.x}, ${region.y}</p>
             <p><strong>Type:</strong> ${region.type}</p>
             <p class="buy-region-price"><strong>Price:</strong> $${currentRegionPrice.toLocaleString('en-US')}</p>
-            <p class="uw-actions">Do you want to buy this region?</p>
-            <p class="text-orange uw-hint-small">Note: The price increases with each region you own.</p>
+            ${fallout || html`<p class="uw-actions">Do you want to buy this region?</p>
+            <p class="text-orange uw-hint-small">Note: The price increases with each region you own.</p>`}
             </div></div>`;
+        confirmBuyBtn.disabled = isBuyingRegion || fallout !== false;
         bootstrap.Modal.getOrCreateInstance(modal).show();
     }
 

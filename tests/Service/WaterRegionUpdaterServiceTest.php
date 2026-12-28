@@ -118,6 +118,15 @@ class WaterRegionUpdaterServiceTest extends TestCase
         $this->createService()->claim($region, new Player());
     }
 
+    public function testClaimRefusesContaminatedWaterRegion(): void
+    {
+        $region = $this->createRegion(WorldRegion::TYPE_WATER, null);
+        $region->setFalloutUntil(time() + 3600);
+
+        $this->expectExceptionMessage('contaminated by nuclear fallout');
+        $this->createService()->claim($region, new Player());
+    }
+
     public function testClaimRefusesLandRegion(): void
     {
         $region = $this->createRegion(WorldRegion::TYPE_GRASSLAND, null);

@@ -291,6 +291,11 @@
                     WorldApp.worldMap.bombardmentManager.addBombardment(result.bombardmentCooldown);
                 }
 
+                // A nuclear strike takes the region from its owner
+                if (result.releasedRegion) {
+                    WorldModals.applyRegionRelease(result.releasedRegion.id, result.releasedRegion.falloutUntil);
+                }
+
                 cancelOperationMode();
                 showOperationResults(result.results);
             } else {

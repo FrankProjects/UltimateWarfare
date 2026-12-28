@@ -256,6 +256,7 @@ final class WorldController extends BaseGameController
                 'isYours' => $isYours,
                 'ownerName' => $region->getPlayer()?->getName(),
                 'isVisible' => $isVisible,
+                'falloutUntil' => $region->getFalloutUntil(),
                 'units' => [],
             ];
 

@@ -89,6 +89,8 @@ final class RegionActionService
             throw new RuntimeException('Water regions cannot be bought!');
         }
 
+        $worldRegion->ensureNotContaminated();
+
         if ($resources->getCash() < $player->getRegionPrice()) {
             throw new RuntimeException('You do not have enough money!');
         }
@@ -189,7 +191,7 @@ final class RegionActionService
     }
 
     /**
-     * Unowned water regions next to one of the player's regions, where the player's ships can sail to
+     * Unowned water regions without fallout next to one of the player's regions, where the player's ships can sail to
      *
      * @return WorldRegion[]
      */
@@ -202,7 +204,7 @@ final class RegionActionService
 
         $openSeaRegions = [];
         foreach ($player->getWorld()->getWorldRegions() as $worldRegion) {
-            if ($worldRegion->getPlayer() !== null || !$worldRegion->isWater()) {
+            if ($worldRegion->getPlayer() !== null || !$worldRegion->isWater() || $worldRegion->isContaminated()) {
                 continue;
             }
 

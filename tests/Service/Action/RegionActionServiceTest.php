@@ -60,6 +60,29 @@ class RegionActionServiceTest extends TestCase
         self::assertSame($player, $region->getPlayer());
     }
 
+    public function testBuyWorldRegionRejectsContaminatedRegion(): void
+    {
+        $player = $this->createPlayer();
+        $region = WorldRegion::createForWorld($player->getWorld(), 1, 1, 0, WorldRegion::TYPE_SAND, 500);
+        $region->setFalloutUntil(time() + 3 * 86400);
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('This region is contaminated by nuclear fallout for another 3d 0h!');
+
+        $this->createService($region)->buyWorldRegion(1, $player);
+    }
+
+    public function testBuyWorldRegionBuysLandWhenTheFalloutIsGone(): void
+    {
+        $player = $this->createPlayer();
+        $region = WorldRegion::createForWorld($player->getWorld(), 1, 1, 0, WorldRegion::TYPE_SAND, 500);
+        $region->setFalloutUntil(time() - 1);
+
+        $this->createService($region)->buyWorldRegion(1, $player);
+
+        self::assertSame($player, $region->getPlayer());
+    }
+
     public function testEnemyUnitPresenceCoversRadarRange(): void
     {
         $player = $this->createPlayer();

@@ -317,6 +317,10 @@ body {
     background: rgba(74, 90, 124, 0.5);
 }
 
+.legend-color-fallout {
+    background: rgba(190, 220, 30, 0.5);
+}
+
 /* ===== Modal tweaks (dark theme lives in main.css) ===== */
 .modal-body {
     overflow-x: auto;

@@ -289,6 +289,14 @@ final class OperationController extends BaseGameController
                 'newCash' => $player->getResources()->getCash(),
             ];
 
+            // A nuclear strike takes the region from its owner
+            if ($worldRegion->getPlayer() === null) {
+                $response['releasedRegion'] = [
+                    'id' => $worldRegion->getId(),
+                    'falloutUntil' => $worldRegion->getFalloutUntil(),
+                ];
+            }
+
             if ($operation->hasCooldown()) {
                 $cooldown = $this->bombardmentCooldownRepository->findActiveByWorldRegionAndOperation(
                     $playerRegion,

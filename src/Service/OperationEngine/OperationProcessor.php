@@ -125,12 +125,15 @@ abstract class OperationProcessor implements OperationInterface
     #[\Override]
     public function getFormula(): float
     {
-        $chance = $this->operation->calculateSuccessChance(
+        return $this->getSuccessChance() - mt_rand(0, 999) / 1000.0;
+    }
+
+    protected function getSuccessChance(): float
+    {
+        return $this->operation->calculateSuccessChance(
             $this->getPlayerRegionPlayer(),
             $this->region->getPlayer()
         );
-
-        return $chance - mt_rand(0, 999) / 1000.0;
     }
 
     protected function getRandomChance(): float
