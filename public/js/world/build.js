@@ -306,6 +306,16 @@
         renderBuildUnits(currentBuildData);
     }
 
+    // Buildings share the region's building space, so the other quantities filled in count too
+    function maxBuildQuantity(data, unitId) {
+        if (data.gameUnitCategory.id !== 1) return Infinity;
+
+        const otherQuantities = Object.keys(buildQuantities).reduce(function (total, id) {
+            return parseInt(id) === unitId ? total : total + buildQuantities[id];
+        }, 0);
+        return Math.max(0, data.spaceLeft - otherQuantities);
+    }
+
     function renderBuildUnits(data) {
         const container = document.getElementById('buildUnitsContainer');
         const spaceInfo = document.getElementById('buildSpaceInfo');
@@ -428,7 +438,12 @@
             const qtyInput = card.querySelector('.build-quantity-input');
             if (qtyInput) {
                 qtyInput.addEventListener('input', function (e) {
-                    buildQuantities[parseInt(e.target.dataset.unitId)] = parseInt(e.target.value) || 0;
+                    const unitId = parseInt(e.target.dataset.unitId);
+                    const max = maxBuildQuantity(data, unitId);
+                    let val = parseInt(e.target.value) || 0;
+                    if (val > max) { val = max; e.target.value = max; }
+                    if (val < 0) { val = 0; e.target.value = 0; }
+                    buildQuantities[unitId] = val;
                 });
             }
 
