@@ -4,11 +4,22 @@ body {
     overflow-x: hidden;
 }
 
+/* The game page is exactly one screen: it never scrolls or zooms, so the top bar can't move out of view */
+.map-page {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    touch-action: pan-x pan-y; /* no page zoom; the map has its own pinch zoom */
+}
+
 #worldMapContainer {
     position: relative;
+    display: flex;
+    flex-direction: column;
     overflow: hidden;
     width: 100%;
-    margin: 20px auto;
+    height: 100vh;
+    height: 100dvh; /* the visible height: on phones 100vh includes the browser bars */
     border: 2px solid #8B7355;
     border-radius: 8px;
     background: #2a2a2a;
@@ -67,12 +78,13 @@ body {
     display: block;
     width: 100%;
     background: #1a1a1a;
-    height: calc(100vh - 90px);
-    min-height: 400px;
+    flex: 1 1 0;
+    min-height: 0;
 }
 
 /* ===== Top Bar (navigation, resources, profile) ===== */
 .map-controls {
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     gap: 12px;
@@ -163,6 +175,14 @@ body {
 
 .nav-dropdown-content.show {
     display: block;
+}
+
+/* The page doesn't scroll, so a menu that is taller than the screen has to */
+.nav-dropdown-content,
+.dropdown-content {
+    max-height: calc(100vh - 110px);
+    max-height: calc(100dvh - 110px);
+    overflow-y: auto;
 }
 
 /* ===== Profile Dropdown ===== */
@@ -2095,6 +2115,15 @@ a.uw-btn:hover {
 
 .text-yellow {
     color: #ffcc00;
+}
+
+/* iOS zooms the page in on a focused field with a font below 16px, and stays zoomed in */
+@media (pointer: coarse) {
+    .map-page input,
+    .map-page select,
+    .map-page textarea {
+        font-size: 16px;
+    }
 }
 
 /* ===== Phone-sized popups ===== */
