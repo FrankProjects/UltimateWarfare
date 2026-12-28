@@ -40,11 +40,20 @@ final class AntiAircraftGun extends GameUnit
             battleStats: new BattleStats(
                 health: 2000,
                 armor: 4,
-                airBattleStats: new AirBattleStats(defence: 1200, defenceSpeed: 900),
+                airBattleStats: new AirBattleStats(defence: 3600, defenceSpeed: 900),
                 seaBattleStats: new SeaBattleStats(defence: 80, defenceSpeed: 70),
                 groundBattleStats: new GroundBattleStats(defence: 70, defenceSpeed: 40),
             ),
         );
+    }
+
+    /**
+     * Every level adds more than the last, (level + 3) / 4 times the air defence, so a level n gun fires
+     * air defence × n × (n + 3) / 4 (1× at level 1, 3.25× per level at level 10).
+     */
+    public function getAirPower(int $level): int
+    {
+        return intdiv($this->getBattleStats()->getAirBattleStats()->getDefence() * $level * ($level + 3), 4);
     }
 
     #[\Override]

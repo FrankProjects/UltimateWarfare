@@ -256,13 +256,14 @@ final class WorldController extends BaseGameController
                 'isYours' => $isYours,
                 'ownerName' => $region->getPlayer()?->getName(),
                 'isVisible' => $isVisible,
+                'falloutUntil' => $region->getFalloutUntil(),
                 'units' => [],
             ];
 
             if ($isYours) {
                 $regionData['units'] = $this->gameUnitRegistry->getRegionUnitSummary($region);
             } elseif ($isVisible && $region->getPlayer() !== null) {
-                $regionData['units'] = $this->gameUnitRegistry->getMaskedRegionUnitSummary($region);
+                $regionData['units'] = $this->gameUnitRegistry->getMaskedRegionUnitSummary($region, $player);
             }
 
             $regions[] = $regionData;

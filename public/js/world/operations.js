@@ -1,6 +1,6 @@
 /**
  * Operation mode logic: select operation, highlight eligible regions, select units, execute.
- * Depends on: notifications.js, WorldApp.worldMap
+ * Depends on: notifications.js, build.js (WorldBuild), WorldApp.worldMap
  */
 (function () {
     let operationMode = false;
@@ -60,32 +60,41 @@
         }
     }
 
+    function successChanceClass(successChance) {
+        if (successChance >= 70) return 'text-positive';
+        return successChance >= 40 ? 'text-orange' : 'text-negative';
+    }
+
     function renderOperationsList(operations) {
-        operationsContainer.innerHTML = html`${operations.map(function (op) {
-            const stats = op.unitName
-                ? html`<span>Cost: $${op.cost.toLocaleString('en-US')}/unit</span>
-                    <span>Range: ${op.maxDistance}</span>
-                    <span>Unit: ${op.unitName}</span>`
-                : html`<span>Cost: $${op.totalCost.toLocaleString('en-US')}</span>
-                    <span>Range: ${op.maxDistance}</span>`;
-
-            return html`<div class="operation-card" data-operation-slug="${op.slug}">
-                <div class="operation-card-header">
-                    <div class="operation-card-info">
-                        <div class="operation-card-name">${op.name}</div>
-                        <div class="operation-card-desc">${op.description}</div>
-                    </div>
+        operationsContainer.innerHTML = '';
+        operations.forEach(function (op) {
+            const cost = op.unitName ? op.cost : op.totalCost;
+            const card = document.createElement('div');
+            card.className = 'build-unit-card';
+            card.innerHTML = html`
+                <div class="build-unit-header">
+                    <img src="${WorldApp.imageBasePath}/operations/${op.image}" alt="${op.name}" class="build-unit-image">
+                    <div class="build-unit-name">${op.name} <span class="build-unit-info-icon">i</span></div>
                 </div>
-                <div class="operation-card-stats">${stats}</div>
-            </div>`;
-        })}`;
+                <dl class="operation-stats">
+                    <div><dt>${op.successChanceLabel}</dt>
+                    <dd class="${successChanceClass(op.successChance)}">${op.counterResearch && 'up to '}${op.successChance}%</dd></div>
+                    <div><dt>Cost</dt><dd>$${cost.toLocaleString('en-US')}${op.unitName && ' per unit'}</dd></div>
+                    ${op.unitName && html`<div><dt>Unit</dt><dd>${op.unitName}</dd></div>`}
+                    <div><dt>Range</dt><dd>${op.maxDistance} ${op.maxDistance === 1 ? 'region' : 'regions'}</dd></div>
+                </dl>
+                <div class="build-unit-actions">
+                    <button type="button" class="build-action-btn build-action-primary">Select</button>
+                </div>`;
 
-        operationsContainer.querySelectorAll('.operation-card').forEach(function (card) {
-            card.onclick = function () {
-                const opSlug = this.getAttribute('data-operation-slug');
-                const op = operations.find(function (o) { return o.slug === opSlug; });
-                if (op) selectOperationAndHighlight(op);
-            };
+            WorldBuild.bindInfoTooltip(card.querySelector('.build-unit-info-icon'), {
+                name: op.name,
+                description: op.description,
+                imageDir: 'operations/',
+                image: op.image
+            });
+            card.querySelector('.build-action-primary').onclick = function () { selectOperationAndHighlight(op); };
+            operationsContainer.appendChild(card);
         });
     }
 
@@ -184,7 +193,8 @@
         document.getElementById('operationUnitsName').textContent = selectedOperation.name;
         document.getElementById('operationUnitsInfo').innerHTML = html`<strong>Launching from:</strong> ${sourceRegion.x}, ${sourceRegion.y}
             &rarr; <strong>Target:</strong> ${operationTargetRegion.x}, ${operationTargetRegion.y}
-            (${operationTargetRegion.ownerName})`;
+            (${operationTargetRegion.ownerName})
+            <p class="uw-actions">${selectedOperation.description}</p>`;
 
         const container = document.getElementById('operationUnitsContainer');
         container.innerHTML = '<div class="build-loading">Loading...</div>';
@@ -212,10 +222,14 @@
 
     function renderOperationUnits(data) {
         const container = document.getElementById('operationUnitsContainer');
+        const counterResearch = selectedOperation.counterResearch;
+        const successChance = html`<p>${selectedOperation.successChanceLabel}: <strong>${selectedOperation.successChance}%</strong></p>
+            ${counterResearch && html`<p class="uw-hint">Lower if the target has researched ${counterResearch}.</p>`}`;
 
         if (!data.unitName) {
             container.innerHTML = html`<div class="operation-unit-select">
                 <p>Cost: <strong>$${data.totalCost.toLocaleString('en-US')}</strong></p>
+                ${successChance}
                 <input type="hidden" id="operationAmount" value="1">
             </div>`;
             return;
@@ -228,6 +242,7 @@
             <p><strong>${data.unitName}</strong></p>
             <p>Available: <strong>${data.available}</strong></p>
             <p>Cost: $${data.costPerUnit.toLocaleString('en-US')} per unit</p>
+            ${successChance}
             <p>Your cash: $${data.playerCash.toLocaleString('en-US')}</p>
             ${maxAffordable < data.available && html`<p class="text-orange uw-hint">You can afford up to ${maxAffordable} units</p>`}
             <div class="message-form-group uw-actions">
@@ -281,6 +296,11 @@
                 // Add bombardment cooldown arc if present
                 if (result.bombardmentCooldown && WorldApp.worldMap) {
                     WorldApp.worldMap.bombardmentManager.addBombardment(result.bombardmentCooldown);
+                }
+
+                // A nuclear strike takes the region from its owner
+                if (result.releasedRegion) {
+                    WorldModals.applyRegionRelease(result.releasedRegion.id, result.releasedRegion.falloutUntil);
                 }
 
                 cancelOperationMode();

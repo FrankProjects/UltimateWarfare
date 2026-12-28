@@ -317,6 +317,10 @@ body {
     background: rgba(74, 90, 124, 0.5);
 }
 
+.legend-color-fallout {
+    background: rgba(190, 220, 30, 0.5);
+}
+
 /* ===== Modal tweaks (dark theme lives in main.css) ===== */
 .modal-body {
     overflow-x: auto;
@@ -343,14 +347,6 @@ body {
 .modal-unit-info {
     margin-bottom: 15px;
     font-size: 13px;
-}
-
-.btn-operation,
-.btn-operation:hover,
-.btn-operation:active,
-.btn-operation:focus {
-    background: #9c27b0;
-    color: #f3e6c1;
 }
 
 .reports-pagination {
@@ -563,50 +559,28 @@ a.uw-btn:hover {
 }
 
 /* ===== Operations ===== */
-.operation-card {
-    background: #1a1a1a;
-    border: 1px solid #555;
-    border-radius: 6px;
-    padding: 12px;
-    margin-bottom: 8px;
-    cursor: pointer;
-    transition: border-color 0.2s;
-}
-
-.operation-card:hover {
-    border-color: #9c27b0;
-}
-
-.operation-card-header {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.operation-card-name {
-    font-weight: bold;
-    font-size: 15px;
-    color: #f3e6c1;
-    margin-bottom: 3px;
-}
-
-.operation-card-desc {
+.operation-stats {
+    margin: 0;
     font-size: 12px;
+}
+
+.operation-stats > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 0;
+}
+
+.operation-stats dt {
     color: #aaa;
+    font-weight: normal;
 }
 
-.operation-card-stats {
-    display: flex;
-    gap: 15px;
-    margin-top: 8px;
-    font-size: 12px;
-    color: #ccc;
-}
-
-.operation-card-stats span {
-    background: #2a2a2a;
-    padding: 2px 8px;
-    border-radius: 3px;
+.operation-stats dd {
+    margin: 0;
+    font-weight: bold;
+    text-align: right;
+    white-space: nowrap;
 }
 
 .operation-unit-select p {

@@ -6,8 +6,10 @@ namespace FrankProjects\UltimateWarfare\Service;
 
 use FrankProjects\UltimateWarfare\Entity\Enum\GameUnitEnum;
 use FrankProjects\UltimateWarfare\Entity\Fleet;
+use FrankProjects\UltimateWarfare\Entity\FleetUnit;
 use FrankProjects\UltimateWarfare\Entity\Player;
 use FrankProjects\UltimateWarfare\Repository\FleetRepository;
+use FrankProjects\UltimateWarfare\Repository\GameUnitRegistry;
 use FrankProjects\UltimateWarfare\Util\HexGrid;
 
 /**
@@ -17,10 +19,12 @@ use FrankProjects\UltimateWarfare\Util\HexGrid;
 final class RadarService
 {
     private FleetRepository $fleetRepository;
+    private GameUnitRegistry $gameUnitRegistry;
 
-    public function __construct(FleetRepository $fleetRepository)
+    public function __construct(FleetRepository $fleetRepository, GameUnitRegistry $gameUnitRegistry)
     {
         $this->fleetRepository = $fleetRepository;
+        $this->gameUnitRegistry = $gameUnitRegistry;
     }
 
     /**
@@ -35,14 +39,8 @@ final class RadarService
                 continue;
             }
 
-            $x = $region->getX();
-            $y = $region->getY();
-            for ($ty = $y - $range; $ty <= $y + $range; $ty++) {
-                for ($tx = $x - $range; $tx <= $x + $range; $tx++) {
-                    if (HexGrid::distance($x, $y, $tx, $ty) <= $range) {
-                        $coverage[$tx . ',' . $ty] = true;
-                    }
-                }
+            foreach (HexGrid::getCoordinatesWithin($region->getX(), $region->getY(), $range) as [$x, $y]) {
+                $coverage[$x . ',' . $y] = true;
             }
         }
 
@@ -50,7 +48,8 @@ final class RadarService
     }
 
     /**
-     * Fleets of other players, except federation members, whose route crosses the player's radar coverage
+     * Fleets of other players, except federation members, whose route crosses the player's radar coverage. A fleet
+     * of only units hidden from enemies, such as Submarines, stays undetected.
      *
      * @param array<string, true> $coverage
      * @return list<Fleet>
@@ -63,7 +62,11 @@ final class RadarService
 
         $detectedFleets = [];
         foreach ($this->fleetRepository->findByWorldExcludingPlayer($player->getWorld(), $player) as $fleet) {
-            if (!$this->isFederationMember($player, $fleet->getPlayer()) && $this->crossesCoverage($fleet, $coverage)) {
+            if (
+                !$player->isInSameFederation($fleet->getPlayer())
+                && $this->crossesCoverage($fleet, $coverage)
+                && !$this->isHidden($fleet)
+            ) {
                 $detectedFleets[] = $fleet;
             }
         }
@@ -71,11 +74,15 @@ final class RadarService
         return $detectedFleets;
     }
 
-    private function isFederationMember(Player $player, Player $other): bool
+    private function isHidden(Fleet $fleet): bool
     {
-        $federation = $player->getFederation();
+        $fleetUnits = $fleet->getFleetUnits()->toArray();
 
-        return $federation !== null && $other->getFederation()?->getId() === $federation->getId();
+        return $fleetUnits !== [] && array_all(
+            $fleetUnits,
+            fn (FleetUnit $fleetUnit): bool => $this->gameUnitRegistry->find($fleetUnit->getGameUnit())
+                ->isHiddenFromEnemies()
+        );
     }
 
     /**

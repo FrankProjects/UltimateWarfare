@@ -19,23 +19,25 @@ use FrankProjects\UltimateWarfare\Repository\WorldRegionStackableUnitRepository;
  */
 final class BattleReinforcementService
 {
-    private const int TRAIN_STATION_SOLDIERS_PER_LEVEL = 25;
-    private const int TRAIN_STATION_TANKS_PER_LEVEL = 1;
-    private const int AIRFIELD_AIRCRAFT_PER_LEVEL = 10;
-    private const int HARBOR_SHIPS_PER_LEVEL = 1;
+    /**
+     * Percentage of every type of unit a building sends
+     */
+    private const int BASE_PERCENTAGE = 15;
+    private const int PERCENTAGE_PER_EXTRA_LEVEL = 2;
 
-    private const array AIRCRAFT_PRIORITY = [
-        GameUnitEnum::FIGHTER,
-        GameUnitEnum::BOMBER,
-        GameUnitEnum::STRATEGIC_BOMBER,
-    ];
-
-    private const array SHIP_PRIORITY = [
-        GameUnitEnum::CRUISER,
-        GameUnitEnum::DESTROYER,
-        GameUnitEnum::SUBMARINE,
-        GameUnitEnum::PATROL_BOAT,
-        GameUnitEnum::MINE_COUNTERMEASURES_SHIP,
+    private const array UNITS_BY_BUILDING = [
+        [GameUnitEnum::TRAIN_STATION, [GameUnitEnum::SOLDIER, GameUnitEnum::TANK]],
+        [GameUnitEnum::AIRFIELD, [GameUnitEnum::FIGHTER, GameUnitEnum::BOMBER, GameUnitEnum::STRATEGIC_BOMBER]],
+        [
+            GameUnitEnum::HARBOR,
+            [
+                GameUnitEnum::CRUISER,
+                GameUnitEnum::DESTROYER,
+                GameUnitEnum::SUBMARINE,
+                GameUnitEnum::PATROL_BOAT,
+                GameUnitEnum::MINE_COUNTERMEASURES_SHIP,
+            ],
+        ],
     ];
 
     private WorldRegionRepository $worldRegionRepository;
@@ -69,37 +71,9 @@ final class BattleReinforcementService
                 continue;
             }
 
-            $trainStationLevel = $this->getBuildingLevel($worldRegion, GameUnitEnum::TRAIN_STATION);
-            $airfieldLevel = $this->getBuildingLevel($worldRegion, GameUnitEnum::AIRFIELD);
-            $harborLevel = $this->getBuildingLevel($worldRegion, GameUnitEnum::HARBOR);
-
-            $reinforcements = [
-                ...$reinforcements,
-                ...$this->send(
-                    $worldRegion,
-                    GameUnitEnum::TRAIN_STATION,
-                    [GameUnitEnum::SOLDIER],
-                    $trainStationLevel * self::TRAIN_STATION_SOLDIERS_PER_LEVEL
-                ),
-                ...$this->send(
-                    $worldRegion,
-                    GameUnitEnum::TRAIN_STATION,
-                    [GameUnitEnum::TANK],
-                    $trainStationLevel * self::TRAIN_STATION_TANKS_PER_LEVEL
-                ),
-                ...$this->send(
-                    $worldRegion,
-                    GameUnitEnum::AIRFIELD,
-                    self::AIRCRAFT_PRIORITY,
-                    $airfieldLevel * self::AIRFIELD_AIRCRAFT_PER_LEVEL
-                ),
-                ...$this->send(
-                    $worldRegion,
-                    GameUnitEnum::HARBOR,
-                    self::SHIP_PRIORITY,
-                    $harborLevel * self::HARBOR_SHIPS_PER_LEVEL
-                ),
-            ];
+            foreach (self::UNITS_BY_BUILDING as [$building, $gameUnitEnums]) {
+                $reinforcements = [...$reinforcements, ...$this->send($worldRegion, $building, $gameUnitEnums)];
+            }
         }
 
         return $reinforcements;
@@ -171,26 +145,29 @@ final class BattleReinforcementService
     }
 
     /**
-     * @param GameUnitEnum[] $priority
+     * Every type of unit sends the same share, rounded up so a single tank or ship can help as well
+     *
+     * @param GameUnitEnum[] $gameUnitEnums
      *
      * @return Reinforcement[]
      */
-    private function send(WorldRegion $worldRegion, GameUnitEnum $building, array $priority, int $capacity): array
+    private function send(WorldRegion $worldRegion, GameUnitEnum $building, array $gameUnitEnums): array
     {
-        $reinforcements = [];
-        foreach ($priority as $gameUnitEnum) {
-            if ($capacity <= 0) {
-                break;
-            }
+        $level = $this->getBuildingLevel($worldRegion, $building);
+        if ($level <= 0) {
+            return [];
+        }
 
+        $percentage = self::BASE_PERCENTAGE + self::PERCENTAGE_PER_EXTRA_LEVEL * ($level - 1);
+
+        $reinforcements = [];
+        foreach ($gameUnitEnums as $gameUnitEnum) {
             $sourceUnit = $this->findStackableUnit($worldRegion, $gameUnitEnum);
             if ($sourceUnit === null || $sourceUnit->getAmount() <= 0) {
                 continue;
             }
 
-            $amount = min($capacity, $sourceUnit->getAmount());
-            $capacity -= $amount;
-
+            $amount = (int) ceil($sourceUnit->getAmount() * $percentage / 100);
             $reinforcements[] = new Reinforcement($sourceUnit, $building, $amount);
         }
 

@@ -6,6 +6,7 @@ namespace FrankProjects\UltimateWarfare\Tests\Repository;
 
 use FrankProjects\UltimateWarfare\Entity\Construction;
 use FrankProjects\UltimateWarfare\Entity\Enum\GameUnitEnum;
+use FrankProjects\UltimateWarfare\Entity\Federation;
 use FrankProjects\UltimateWarfare\Entity\Player;
 use FrankProjects\UltimateWarfare\Entity\WorldRegion;
 use FrankProjects\UltimateWarfare\Entity\WorldRegionLeveledUnit;
@@ -77,5 +78,38 @@ class GameUnitRegistryTest extends TestCase
         self::assertSame(0, array_sum($summary['inConstruction']));
         self::assertIsArray($summary['details']);
         self::assertSame([['name' => 'Soldier', 'amount' => 10, 'inConstruction' => 0]], $summary['details']['troops']);
+    }
+
+    public function testMaskedSummaryHidesSubmarinesFromEnemies(): void
+    {
+        $region = new WorldRegion();
+        $region->setPlayer(new Player());
+        WorldRegionStackableUnit::create($region, GameUnitEnum::SUBMARINE, 10);
+        $registry = new GameUnitRegistry();
+
+        self::assertSame(0, $registry->getMaskedRegionUnitSummary($region, new Player())['navalUnits']);
+        self::assertSame(10, $registry->getRegionUnitSummary($region)['navalUnits']);
+
+        // Other ships in the region are still visible
+        WorldRegionStackableUnit::create($region, GameUnitEnum::DESTROYER, 1);
+        self::assertSame(-1, $registry->getMaskedRegionUnitSummary($region, new Player())['navalUnits']);
+    }
+
+    public function testMaskedSummaryShowsSubmarinesToFederationMembers(): void
+    {
+        $federation = new Federation();
+        $federation->setId(1);
+        $owner = new Player();
+        $owner->setFederation($federation);
+        $ally = new Player();
+        $ally->setFederation($federation);
+
+        $region = new WorldRegion();
+        $region->setPlayer($owner);
+        WorldRegionStackableUnit::create($region, GameUnitEnum::SUBMARINE, 10);
+
+        $summary = (new GameUnitRegistry())->getMaskedRegionUnitSummary($region, $ally);
+
+        self::assertSame(-1, $summary['navalUnits']);
     }
 }

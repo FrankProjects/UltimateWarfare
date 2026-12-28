@@ -12,8 +12,14 @@ abstract readonly class Operation
     public const string COST_PER_UNIT = 'per_unit';
     public const string COST_PER_TARGET_REGION = 'per_target_region';
 
+    private const float MIN_SUCCESS_CHANCE = 0.05;
+    private const float MAX_SUCCESS_CHANCE = 0.95;
+
     /**
-     * @param class-string<Research> $researchClass
+     * @param float $difficulty The chance to fail at level 1 of the success research; 0 always succeeds
+     * @param class-string<Research> $researchClass The research that unlocks the operation
+     * @param class-string<Research>|null $successResearchClass The attacker's research that raises the success chance
+     * @param class-string<Research>|null $counterResearchClass The target's research that lowers the success chance
      */
     public function __construct(
         private string $name,
@@ -26,6 +32,10 @@ abstract readonly class Operation
         private ?GameUnitEnum $gameUnit,
         private int $researchMinLevel = 1,
         private ?int $maxDistance = null,
+        private ?string $successResearchClass = null,
+        private float $successBonusPerLevel = 0.0,
+        private ?string $counterResearchClass = null,
+        private float $counterPenaltyPerLevel = 0.0,
     ) {
     }
 
@@ -113,5 +123,46 @@ abstract readonly class Operation
     public function calculateCost(WorldRegion $targetRegion, int $amount): int
     {
         return $this->cost * max(1, $amount);
+    }
+
+    /**
+     * Without a target the chance is that against a target without the counter research
+     */
+    public function calculateSuccessChance(Player $attacker, ?Player $target): float
+    {
+        if ($this->difficulty <= 0.0) {
+            return 1.0;
+        }
+
+        $successLevel = $this->getLevelOf($this->successResearchClass, $attacker);
+        $counterLevel = $this->getLevelOf($this->counterResearchClass, $target);
+
+        $chance = 1 - $this->difficulty
+            + $this->successBonusPerLevel * max(0, $successLevel - 1)
+            - $this->counterPenaltyPerLevel * $counterLevel;
+
+        return max(self::MIN_SUCCESS_CHANCE, min(self::MAX_SUCCESS_CHANCE, $chance));
+    }
+
+    public function getSuccessChanceLabel(): string
+    {
+        return 'Success chance';
+    }
+
+    public function getCounterResearchName(): ?string
+    {
+        return $this->counterResearchClass === null ? null : (new $this->counterResearchClass())->getName();
+    }
+
+    /**
+     * @param class-string<Research>|null $researchClass
+     */
+    private function getLevelOf(?string $researchClass, ?Player $player): int
+    {
+        if ($researchClass === null || $player === null) {
+            return 0;
+        }
+
+        return $player->getResearchLevel((new $researchClass())->getSlug());
     }
 }

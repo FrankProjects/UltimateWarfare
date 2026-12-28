@@ -4,6 +4,13 @@
 const WATER_TYPES = ['deep_water', 'water', 'shallow_water'];
 
 /**
+ * The seconds until the fallout of a nuclear strike is gone, 0 for a region that isn't contaminated
+ */
+function getFalloutSeconds(region) {
+    return Math.max(0, (region.falloutUntil || 0) - Math.floor(Date.now() / 1000));
+}
+
+/**
  * TileRenderer - Handles rendering of hex map tiles with game-specific features
  * Uses pointy-top hexagons
  */
@@ -68,6 +75,10 @@ class TileRenderer {
             // Add ownership overlay if enabled
             if (this.config.overlaysEnabled) {
                 this.renderOwnershipOverlay(region, pos);
+            }
+
+            if (getFalloutSeconds(region) > 0) {
+                this.renderFallout(pos);
             }
 
             // Attack mode highlighting
@@ -152,6 +163,22 @@ class TileRenderer {
 
         this.drawHex(pos);
         this.ctx.fill();
+        this.ctx.restore();
+    }
+
+    /**
+     * Render the fallout of a nuclear strike
+     */
+    renderFallout(pos) {
+        this.ctx.save();
+        this.ctx.fillStyle = 'rgba(190, 220, 30, 0.4)';
+        this.drawHex(pos);
+        this.ctx.fill();
+
+        this.ctx.fillStyle = '#1a1a00';
+        this.ctx.font = 'bold 22px Arial';
+        this.ctx.textAlign = 'center';
+        this.ctx.fillText('\u2622', pos.x, pos.y + 18);
         this.ctx.restore();
     }
 

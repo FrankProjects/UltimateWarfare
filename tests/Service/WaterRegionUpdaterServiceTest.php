@@ -13,6 +13,8 @@ use FrankProjects\UltimateWarfare\Entity\WorldRegionLeveledUnit;
 use FrankProjects\UltimateWarfare\Entity\WorldRegionStackableUnit;
 use FrankProjects\UltimateWarfare\Repository\EntityLockRepository;
 use FrankProjects\UltimateWarfare\Repository\FederationRepository;
+use FrankProjects\UltimateWarfare\Repository\FleetUnitRepository;
+use FrankProjects\UltimateWarfare\Repository\GameUnitRegistry;
 use FrankProjects\UltimateWarfare\Repository\PlayerRepository;
 use FrankProjects\UltimateWarfare\Repository\WorldRegionLeveledUnitRepository;
 use FrankProjects\UltimateWarfare\Repository\WorldRegionRepository;
@@ -118,6 +120,15 @@ class WaterRegionUpdaterServiceTest extends TestCase
         $this->createService()->claim($region, new Player());
     }
 
+    public function testClaimRefusesContaminatedWaterRegion(): void
+    {
+        $region = $this->createRegion(WorldRegion::TYPE_WATER, null);
+        $region->setFalloutUntil(time() + 3600);
+
+        $this->expectExceptionMessage('contaminated by nuclear fallout');
+        $this->createService()->claim($region, new Player());
+    }
+
     public function testClaimRefusesLandRegion(): void
     {
         $region = $this->createRegion(WorldRegion::TYPE_GRASSLAND, null);
@@ -145,7 +156,9 @@ class WaterRegionUpdaterServiceTest extends TestCase
                 self::createStub(PlayerRepository::class),
                 new NetWorthCalculator(
                     self::createStub(WorldRegionStackableUnitRepository::class),
-                    self::createStub(WorldRegionLeveledUnitRepository::class)
+                    self::createStub(WorldRegionLeveledUnitRepository::class),
+                    self::createStub(FleetUnitRepository::class),
+                    new GameUnitRegistry()
                 )
             ),
             self::createStub(EntityLockRepository::class),

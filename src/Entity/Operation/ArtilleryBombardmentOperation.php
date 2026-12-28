@@ -7,7 +7,7 @@ namespace FrankProjects\UltimateWarfare\Entity\Operation;
 use FrankProjects\UltimateWarfare\Entity\Enum\GameUnitEnum;
 use FrankProjects\UltimateWarfare\Entity\Operation;
 use FrankProjects\UltimateWarfare\Entity\Research\ArtilleryBombardmentResearch;
-use FrankProjects\UltimateWarfare\Service\OperationEngine\OperationProcessor\ArtilleryBombardment;
+use FrankProjects\UltimateWarfare\Service\OperationEngine\OperationProcessor\Bombardment;
 
 final readonly class ArtilleryBombardmentOperation extends Operation
 {
@@ -16,11 +16,12 @@ final readonly class ArtilleryBombardmentOperation extends Operation
         parent::__construct(
             name: 'Artillery Bombardment',
             image: 'op_artillery_bombardment.jpg',
-            cost: 25,
-            description: "Bombard an adjacent enemy region. Damage is split 75% military units / 25%"
-                . " buildings, with diminishing returns at high volumes. No artillery is consumed,"
-                . " but each piece enters a 30-minute cooldown after firing."
-                . " The enemy always receives a report.",
+            cost: 300,
+            description: "Bombard an adjacent enemy region. Always hits and destroys up to 20% of the ground"
+                . " troops; a quarter of the firepower damages the Bunker, Anti Aircraft Gun and Mine Field."
+                . " A Bunker reduces the troop losses. Enemy Artillery fires back and destroys up to 30%"
+                . " of your Artillery. The artillery in the region needs 30 minutes to reload afterwards."
+                . " The enemy always receives a report with your name.",
             enabled: true,
             difficulty: 0,
             researchClass: ArtilleryBombardmentResearch::class,
@@ -38,7 +39,7 @@ final readonly class ArtilleryBombardmentOperation extends Operation
     #[\Override]
     public function getProcessorClass(): string
     {
-        return ArtilleryBombardment::class;
+        return Bombardment::class;
     }
 
     #[\Override]

@@ -111,8 +111,28 @@
     const unitInfoTooltip = document.getElementById('unitInfoTooltip');
     let currentTooltipEvent = null;
 
-    function showUnitInfoTooltip(event, unit) {
+    /**
+     * Show the image, name and description of a unit or operation while the mouse is on its info icon.
+     * detailsHtml: optional html below the description
+     */
+    function bindInfoTooltip(icon, item, detailsHtml) {
+        icon.addEventListener('mouseenter', function (e) { e.stopPropagation(); showInfoTooltip(e, item, detailsHtml); });
+        icon.addEventListener('mouseleave', function (e) { e.stopPropagation(); hideUnitInfoTooltip(); });
+        icon.addEventListener('mousemove', function (e) { e.stopPropagation(); updateUnitInfoTooltipPosition(e); });
+    }
+
+    function showInfoTooltip(event, item, detailsHtml) {
         currentTooltipEvent = event;
+        unitInfoTooltip.innerHTML = html`<div class="unit-info-header">
+                <img src="${WorldApp.imageBasePath}/${item.imageDir}${item.image}" alt="${item.name}" class="unit-info-image">
+                <div class="unit-info-title"><div class="unit-info-name">${item.name}</div></div></div>
+            ${item.description && html`<div class="unit-info-description">${item.description}</div>`}
+            ${detailsHtml}`;
+        unitInfoTooltip.style.display = 'block';
+        updateUnitInfoTooltipPosition(event);
+    }
+
+    function unitDetailsHtml(unit) {
         const imgBase = WorldApp.imageBasePath;
 
         // One section of label/value items; sign is '+' or '-' for income and upkeep
@@ -155,11 +175,7 @@
         const seconds = unit.timestamp % 60;
         const timeStr = String(hours).padStart(2, '0') + ':' + String(minutes).padStart(2, '0') + ':' + String(seconds).padStart(2, '0');
 
-        unitInfoTooltip.innerHTML = html`<div class="unit-info-header">
-                <img src="${imgBase}/${unit.imageDir}${unit.image}" alt="${unit.name}" class="unit-info-image">
-                <div class="unit-info-title"><div class="unit-info-name">${unit.name}</div></div></div>
-            ${unit.description && html`<div class="unit-info-description">${unit.description}</div>`}
-            ${infoSection('Build Cost', costItems, '', '')}
+        return html`${infoSection('Build Cost', costItems, '', '')}
             ${infoSection('Income (per hour)', incomeItems, 'positive', '+')}
             ${infoSection('Upkeep (per hour)', upkeepItems, 'negative', '-')}
             <div class="unit-info-section"><div class="unit-info-grid">
@@ -168,8 +184,6 @@
                 <div class="unit-info-item"><img src="${imgBase}/icons/time.svg" class="unit-info-icon">
                 <span class="unit-info-label">Build Time:</span>
                 <span class="unit-info-value">${timeStr}</span></div></div></div>`;
-        unitInfoTooltip.style.display = 'block';
-        updateUnitInfoTooltipPosition(event);
     }
 
     function hideUnitInfoTooltip() {
@@ -409,10 +423,7 @@
 
             container.appendChild(card);
 
-            const infoIcon = card.querySelector('.build-unit-info-icon');
-            infoIcon.addEventListener('mouseenter', function (e) { e.stopPropagation(); showUnitInfoTooltip(e, unit); });
-            infoIcon.addEventListener('mouseleave', function (e) { e.stopPropagation(); hideUnitInfoTooltip(); });
-            infoIcon.addEventListener('mousemove', function (e) { e.stopPropagation(); updateUnitInfoTooltipPosition(e); });
+            bindInfoTooltip(card.querySelector('.build-unit-info-icon'), unit, unitDetailsHtml(unit));
 
             const qtyInput = card.querySelector('.build-quantity-input');
             if (qtyInput) {
@@ -579,6 +590,7 @@
         showBuildModal: showBuildModal,
         getBuildData: getBuildData,
         applyBuildData: applyBuildData,
-        invalidateCache: invalidateCache
+        invalidateCache: invalidateCache,
+        bindInfoTooltip: bindInfoTooltip
     };
 })();

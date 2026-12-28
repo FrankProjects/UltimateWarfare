@@ -11,21 +11,6 @@ use FrankProjects\UltimateWarfare\Service\OperationEngine\OperationProcessor;
 final class Spy extends OperationProcessor
 {
     #[\Override]
-    public function getFormula(): float
-    {
-        $spyLevel = $this->getAttackerResearchLevel('spy-technology');
-        $counterEspionageLevel = $this->getTargetResearchLevel('counter-espionage');
-
-        $probability = 0.50
-            + 0.10 * ($spyLevel - $counterEspionageLevel)
-            - $this->operation->getDifficulty();
-
-        $probability = max(0.05, min(0.95, $probability));
-
-        return $probability - mt_rand(0, 1000) / 1000.0;
-    }
-
-    #[\Override]
     public function processPreOperation(): void
     {
         // Do nothing
@@ -96,7 +81,10 @@ final class Spy extends OperationProcessor
     {
         $reportText = "{$this->getPlayerRegionPlayer()->getName()} tried to spy"
             . " on region {$this->region->getX()}, {$this->region->getY()} but failed.";
-        $this->reportCreator->createReport($this->getTargetRegionPlayer(), time(), $reportText, Report::TYPE_GENERAL);
+        $player = $this->getTargetRegionPlayer();
+        $this->reportCreator->createReport($player, time(), $reportText, Report::TYPE_GENERAL);
+        $player->getNotifications()->setGeneral(true);
+        $this->playerRepository->save($player);
 
         $this->addFailure("Our spies were caught. The enemy's defenses spotted us and an alert has been raised.");
     }
@@ -104,8 +92,6 @@ final class Spy extends OperationProcessor
     #[\Override]
     public function processPostOperation(): void
     {
-        $player = $this->getTargetRegionPlayer();
-        $player->getNotifications()->setGeneral(true);
-        $this->playerRepository->save($player);
+        // Do nothing
     }
 }

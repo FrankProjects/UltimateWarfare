@@ -23,8 +23,9 @@ final class Harbor extends GameUnit
             image: 'gu_harbor.jpg',
             netWorth: 15,
             timestamp: 28800,
-            description: 'When one of your neighbouring regions is attacked, a harbor sends up to '
-                . '1 ship per level from this region to help defend it, the toughest ships first. Each upgrade '
+            description: 'When one of your neighbouring regions is attacked, a harbor sends 15% of '
+                . 'the ships in this region to help defend it, plus 2% for every extra level '
+                . '(33% at level 10). Each upgrade '
                 . 'level also builds naval units in this region 5% faster (up to 45% at level 10).',
             gameUnitCategory: GameUnitCategory::SPECIAL_BUILDINGS,
             behaviorClass: null,

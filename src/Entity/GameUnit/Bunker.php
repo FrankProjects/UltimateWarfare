@@ -14,6 +14,9 @@ use FrankProjects\UltimateWarfare\Entity\GameResources\Upkeep;
 
 final class Bunker extends GameUnit
 {
+    private const float BASE_PROTECTION = 0.25;
+    private const float PROTECTION_PER_EXTRA_LEVEL = 0.03;
+
     public function __construct()
     {
         parent::__construct(
@@ -23,8 +26,8 @@ final class Bunker extends GameUnit
             image: 'gu_bunker.jpg',
             netWorth: 0,
             timestamp: 900,
-            description: 'Bunkers shelter 100 defending troops per level, halving the damage they take. '
-                . 'A damaged bunker shelters fewer troops. Attacking Artillery bombard bunkers before '
+            description: 'A bunker reduces the damage defending troops take by 25%, plus 3% for every extra '
+                . 'level (52% at level 10). A damaged bunker protects less. Attacking Artillery bombard bunkers before '
                 . 'the battle, ignoring their armor, and fire less in the fight for it. Bunkers have no defence '
                 . 'of their own, so they can\'t hold a region without troops.',
             gameUnitCategory: GameUnitCategory::DEFENSE_BUILDINGS,
@@ -37,6 +40,21 @@ final class Bunker extends GameUnit
                 armor: 10,
             ),
         );
+    }
+
+    /**
+     * The share of the damage to defending troops the bunker prevents, scaled by its remaining health
+     */
+    public function getProtection(int $level, int $health): float
+    {
+        $maxHealth = $this->getBattleStats()->getHealth() * $level;
+        if ($maxHealth <= 0) {
+            return 0.0;
+        }
+
+        $protection = self::BASE_PROTECTION + self::PROTECTION_PER_EXTRA_LEVEL * ($level - 1);
+
+        return $protection * max(0, min($health, $maxHealth)) / $maxHealth;
     }
 
     #[\Override]

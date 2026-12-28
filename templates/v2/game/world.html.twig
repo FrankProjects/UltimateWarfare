@@ -65,6 +65,7 @@
                     isYours: {{ region.isYours ? 'true' : 'false' }},
                     ownerName: {{ region.ownerName|json_encode|raw }},
                     isVisible: {{ region.isVisible ? 'true' : 'false' }},
+                    falloutUntil: {{ region.falloutUntil }},
                     units: {{ region.units|json_encode|raw }}
                 }{% if not loop.last %},{% endif %}
                 {% endfor %}

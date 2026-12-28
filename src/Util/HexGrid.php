@@ -30,6 +30,23 @@ final class HexGrid
     }
 
     /**
+     * @return list<array{int, int}> The coordinates of every tile within a number of steps, including the tile itself
+     */
+    public static function getCoordinatesWithin(int $x, int $y, int $range): array
+    {
+        $coordinates = [];
+        for ($ty = $y - $range; $ty <= $y + $range; $ty++) {
+            for ($tx = $x - $range; $tx <= $x + $range; $tx++) {
+                if (self::distance($x, $y, $tx, $ty) <= $range) {
+                    $coordinates[] = [$tx, $ty];
+                }
+            }
+        }
+
+        return $coordinates;
+    }
+
+    /**
      * The number of steps between two tiles
      */
     public static function distance(int $x1, int $y1, int $x2, int $y2): int

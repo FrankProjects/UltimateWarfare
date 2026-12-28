@@ -47,6 +47,8 @@ final class WaterRegionUpdaterService
             throw new RuntimeException('Region is already owned by somebody!');
         }
 
+        $worldRegion->ensureNotContaminated();
+
         $worldRegion->setPlayer($player);
         // Keep both sides in sync, the net worth below counts the player's regions
         $player->getWorldRegions()->add($worldRegion);

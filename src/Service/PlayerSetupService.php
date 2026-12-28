@@ -56,7 +56,7 @@ final class PlayerSetupService
 
         $landRegions = [];
         foreach ($unownedRegions as $region) {
-            if (!$region->isWater()) {
+            if (!$region->isWater() && !$region->isContaminated()) {
                 $landRegions[] = $region;
             }
         }

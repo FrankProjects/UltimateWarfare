@@ -30,12 +30,6 @@
         <option name="fixed"/>
       </options>
     </field>
-    <field name="state" type="integer" column="state">
-      <options>
-        <option name="unsigned">1</option>
-        <option name="default">0</option>
-      </options>
-    </field>
     <field name="name" column="name" length="32" nullable="true">
       <options>
         <option name="fixed"/>
@@ -60,6 +54,12 @@
       </options>
     </field>
     <field name="moraleTimestamp" type="integer" column="morale_timestamp">
+      <options>
+        <option name="unsigned">1</option>
+        <option name="default">0</option>
+      </options>
+    </field>
+    <field name="falloutUntil" type="integer" column="fallout_until">
       <options>
         <option name="unsigned">1</option>
         <option name="default">0</option>

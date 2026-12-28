@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace FrankProjects\UltimateWarfare\Service\OperationEngine;
 
+use FrankProjects\UltimateWarfare\Entity\Enum\GameUnitEnum;
+use FrankProjects\UltimateWarfare\Entity\GameUnit;
+use FrankProjects\UltimateWarfare\Entity\GameUnit\Bunker;
 use FrankProjects\UltimateWarfare\Entity\Operation;
 use FrankProjects\UltimateWarfare\Entity\Player;
 use FrankProjects\UltimateWarfare\Entity\WorldRegion;
+use FrankProjects\UltimateWarfare\Entity\WorldRegionStackableUnit;
 use FrankProjects\UltimateWarfare\Repository\ConstructionRepository;
 use FrankProjects\UltimateWarfare\Repository\GameUnitRegistry;
 use FrankProjects\UltimateWarfare\Repository\PlayerRepository;
@@ -114,6 +118,23 @@ abstract class OperationProcessor implements OperationInterface
         return $this->getOperationLog();
     }
 
+    /**
+     * The success chance minus a random number below 1: the operation succeeds if the result is above 0
+     */
+    #[\Override]
+    public function getFormula(): float
+    {
+        return $this->getSuccessChance() - mt_rand(0, 999) / 1000.0;
+    }
+
+    protected function getSuccessChance(): float
+    {
+        return $this->operation->calculateSuccessChance(
+            $this->getPlayerRegionPlayer(),
+            $this->region->getPlayer()
+        );
+    }
+
     protected function getRandomChance(): float
     {
         $random = mt_rand(0, 2);
@@ -135,37 +156,131 @@ abstract class OperationProcessor implements OperationInterface
         return false;
     }
 
-    protected function getAttackerResearchLevel(string $researchSlug): int
+    protected function removeUnits(WorldRegionStackableUnit $unit, int $amount): void
     {
-        return $this->highestCompletedResearchLevel($this->getPlayerRegionPlayer(), $researchSlug);
+        $unit->setAmount(max(0, $unit->getAmount() - $amount));
+        if ($unit->getAmount() === 0) {
+            $this->worldRegionStackableUnitRepository->remove($unit);
+        } else {
+            $this->worldRegionStackableUnitRepository->save($unit);
+        }
     }
 
-    protected function getTargetResearchLevel(string $researchSlug): int
+    /**
+     * Removes units of the operation that were lost from the region they were launched from
+     */
+    protected function removeLaunchedUnits(int $amount): void
     {
-        $targetPlayer = $this->region->getPlayer();
-        if ($targetPlayer === null) {
-            return 0;
+        foreach ($this->playerRegion->getWorldRegionStackableUnits() as $unit) {
+            if ($unit->getGameUnit() === $this->operation->getGameUnit()) {
+                $this->removeUnits($unit, $amount);
+                return;
+            }
         }
-
-        return $this->highestCompletedResearchLevel($targetPlayer, $researchSlug);
     }
 
-    private function highestCompletedResearchLevel(Player $player, string $researchSlug): int
+    /**
+     * Removes the same share of every type of unit
+     *
+     * @param list<WorldRegionStackableUnit> $units
+     * @param float $power If all losses round to 0, the toughest unit this power can destroy is lost, so a few units
+     *                     are not safe
+     * @return string The units lost, for the reports; empty if there are none
+     */
+    protected function removeShare(array $units, float $share, float $power): string
     {
-        $highest = 0;
-        foreach ($player->getPlayerResearch() as $playerResearch) {
-            if ($playerResearch->getActive() === false) {
+        $losses = [];
+        foreach ($units as $index => $unit) {
+            $losses[$index] = (int) round($unit->getAmount() * $share);
+        }
+
+        if (array_sum($losses) === 0) {
+            $toughest = $this->findToughestUnit($units, $power);
+            if ($toughest === null) {
+                return '';
+            }
+            $losses[$toughest] = 1;
+        }
+
+        return $this->removeLosses($units, $losses);
+    }
+
+    /**
+     * @param list<WorldRegionStackableUnit> $units
+     * @param array<int, int> $losses The amount lost of every unit, by the same index
+     * @return string The units lost, for the reports
+     */
+    protected function removeLosses(array $units, array $losses): string
+    {
+        $lost = [];
+        foreach ($units as $index => $unit) {
+            if ($losses[$index] === 0) {
                 continue;
             }
-            if ($playerResearch->getResearchSlug() !== $researchSlug) {
-                continue;
-            }
-            if ($playerResearch->getLevel() > $highest) {
-                $highest = $playerResearch->getLevel();
+
+            $gameUnit = $this->gameUnitRegistry->find($unit->getGameUnit());
+            $name = $losses[$index] === 1 ? $gameUnit->getName() : $gameUnit->getNameMulti();
+            $lost[] = "{$losses[$index]} {$name}";
+            $this->removeUnits($unit, $losses[$index]);
+        }
+
+        return implode(', ', $lost);
+    }
+
+    /**
+     * @param list<WorldRegionStackableUnit> $units
+     */
+    private function findToughestUnit(array $units, float $power): ?int
+    {
+        $toughest = null;
+        $toughestHealth = -1;
+        foreach ($units as $index => $unit) {
+            $health = $this->getHealth($unit->getGameUnit());
+            if ($health <= $power && $health > $toughestHealth) {
+                $toughest = $index;
+                $toughestHealth = $health;
             }
         }
 
-        return $highest;
+        return $toughest;
+    }
+
+    /**
+     * The share of losses the Bunker prevents, for all kinds of troops
+     */
+    protected function getBunkerProtection(): float
+    {
+        $bunker = $this->region->getLeveledUnit(GameUnitEnum::BUNKER);
+        if ($bunker === null) {
+            return 0.0;
+        }
+
+        return (new Bunker())->getProtection($bunker->getLevel(), $bunker->getHealth());
+    }
+
+    protected function getOperationUnit(): GameUnit
+    {
+        $gameUnitEnum = $this->operation->getGameUnit();
+        if ($gameUnitEnum === null) {
+            throw new RuntimeException("Operation {$this->operation->getName()} has no unit");
+        }
+
+        return $this->gameUnitRegistry->find($gameUnitEnum);
+    }
+
+    protected function getGroundAttack(): int
+    {
+        return $this->getOperationUnit()->getBattleStats()->getGroundBattleStats()->getAttack();
+    }
+
+    /**
+     * The power needed to destroy one unit, or one level of a building
+     */
+    protected function getHealth(GameUnitEnum $gameUnitEnum): int
+    {
+        $battleStats = $this->gameUnitRegistry->find($gameUnitEnum)->getBattleStats();
+
+        return $battleStats->getHealth() * $battleStats->getArmor();
     }
 
     /**

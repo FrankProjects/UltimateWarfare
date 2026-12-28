@@ -502,7 +502,9 @@ class FleetActionServiceTest extends TestCase
                 self::createStub(PlayerRepository::class),
                 new NetWorthCalculator(
                     $stackableUnitRepository,
-                    self::createStub(WorldRegionLeveledUnitRepository::class)
+                    self::createStub(WorldRegionLeveledUnitRepository::class),
+                    self::createStub(FleetUnitRepository::class),
+                    new GameUnitRegistry()
                 )
             ),
             $entityLockRepository,

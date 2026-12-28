@@ -28,7 +28,9 @@ final class Fighter extends GameUnit
             netWorth: 75,
             timestamp: 7200,
             description: 'Fast and agile, fighters fight for control of the air. Each fighter escorts '
-                . 'one bomber, reducing the damage it takes from enemy aircraft. Flak only half hurts fighters. '
+                . 'one bomber, reducing the damage it takes from enemy aircraft and ships. Flak only half hurts '
+                . 'fighters. They give light support in the sea and ground fight, but ground fire does '
+                . 'double damage to them. '
                 . 'Defending aircraft support the ground fight while they hold the skies, and retreat to the '
                 . 'nearest Airfield in range when theirs is captured.',
             gameUnitCategory: GameUnitCategory::AIR_UNITS,
@@ -37,12 +39,12 @@ final class Fighter extends GameUnit
             income: new Income(cash: 0, food: 0, wood: 0, steel: 0),
             upkeep: new Upkeep(cash: 40, food: 10, wood: 0, steel: 0),
             battleStats: new BattleStats(
-                health: 125,
+                health: 250,
                 armor: 5,
                 travelSpeed: 500,
-                airBattleStats: new AirBattleStats(attack: 1200, attackSpeed: 310, defence: 1300, defenceSpeed: 310),
-                seaBattleStats: new SeaBattleStats(attack: 40, attackSpeed: 100),
-                groundBattleStats: new GroundBattleStats(attack: 40, attackSpeed: 100, defence: 20, defenceSpeed: 100),
+                airBattleStats: new AirBattleStats(attack: 600, attackSpeed: 310, defence: 650, defenceSpeed: 310),
+                seaBattleStats: new SeaBattleStats(attack: 100, attackSpeed: 60),
+                groundBattleStats: new GroundBattleStats(attack: 100, attackSpeed: 110, defence: 80, defenceSpeed: 110),
                 maxTravelDistance: 2,
             ),
             population: 1,

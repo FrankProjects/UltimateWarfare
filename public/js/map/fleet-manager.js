@@ -555,14 +555,14 @@ class FleetManager {
     }
 
     /**
-     * A region changed owner: fleets heading there reinforce it when it became yours, or otherwise sail to
-     * open sea (a released water region). Their widgets are rebuilt on the next render.
+     * A region changed owner: fleets heading there reinforce it when it became yours, or sail to open sea when it
+     * is a released water region. Their widgets are rebuilt on the next render.
      */
-    updateFleetTargets(regionId, isYours) {
+    updateFleetTargets(regionId, isYours, isOpenSea = false) {
         this.fleets.forEach(f => {
             if (f.targetRegionId === regionId) {
                 f.targetIsYours = isYours;
-                f.targetIsOpenSea = !isYours;
+                f.targetIsOpenSea = isOpenSea;
             }
         });
 

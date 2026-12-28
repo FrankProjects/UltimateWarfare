@@ -15,6 +15,7 @@ use FrankProjects\UltimateWarfare\Util\NameValidator;
 class Player
 {
     private const int PRICE_PER_REGION = 10000;
+    private const int LAST_REGION_PROTECTION_SECONDS = 7 * 86400;
     public const int FEDERATION_HIERARCHY_RECRUIT = 1;
     public const int FEDERATION_HIERARCHY_CAPTAIN = 3;
     public const int FEDERATION_HIERARCHY_STAFF_GENERAL = 9;
@@ -233,6 +234,11 @@ class Player
         $this->federation = $federation;
     }
 
+    public function isInSameFederation(Player $other): bool
+    {
+        return $this->federation !== null && $other->getFederation()?->getId() === $this->federation->getId();
+    }
+
     /**
      * @return Collection<int, Message>
      */
@@ -303,6 +309,21 @@ class Player
     public function getPlayerResearch(): Collection
     {
         return $this->playerResearch;
+    }
+
+    /**
+     * The highest completed level of a research, 0 without any
+     */
+    public function getResearchLevel(string $researchSlug): int
+    {
+        $highest = 0;
+        foreach ($this->playerResearch as $playerResearch) {
+            if ($playerResearch->getActive() && $playerResearch->getResearchSlug() === $researchSlug) {
+                $highest = max($highest, $playerResearch->getLevel());
+            }
+        }
+
+        return $highest;
     }
 
     /**
@@ -407,6 +428,22 @@ class Player
     public function getRegionPrice(): int
     {
         return count($this->getWorldRegions()) * self::PRICE_PER_REGION;
+    }
+
+    /**
+     * A player can't lose their last region while they still play. Inactive players lose this
+     * protection, so others can clean them up.
+     */
+    public function isLastRegionProtected(): bool
+    {
+        if (count($this->getWorldRegions()) !== 1) {
+            return false;
+        }
+
+        $lastSeenAt = $this->getUser()->getLastSeenAt();
+
+        return $lastSeenAt !== null
+            && $lastSeenAt->getTimestamp() + self::LAST_REGION_PROTECTION_SECONDS > time();
     }
 
     public function canSurrender(): bool

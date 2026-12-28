@@ -6,37 +6,26 @@
     const imgBase = WorldApp.imageBasePath;
 
     /**
-     * Recalculate visibility on all sectors (owned regions + 6 hex neighbors).
-     * Mirrors the PHP calculateVisibleRegions logic using odd-r offset hex grid.
+     * The number of steps between two tiles, like HexGrid::distance() in PHP (odd-r offset hex grid).
+     */
+    function hexDistance(a, b) {
+        const dq = (a.x - (a.y - (a.y & 1)) / 2) - (b.x - (b.y - (b.y & 1)) / 2);
+        const dr = a.y - b.y;
+        return (Math.abs(dq) + Math.abs(dr) + Math.abs(dq + dr)) / 2;
+    }
+
+    /**
+     * Recalculate visibility on all sectors: owned regions with their 6 hex neighbors, or everything within the
+     * range of their Radar Station. Mirrors WorldController::calculateVisibleRegions() in PHP.
      */
     function recalculateVisibility(sectors) {
-        const visibleCoords = {};
+        const ownRegions = sectors.filter(function (s) { return s.isYours; });
 
         sectors.forEach(function (s) {
-            if (!s.isYours) return;
-            const x = s.x;
-            const y = s.y;
-            const key = x + ',' + y;
-            visibleCoords[key] = true;
-
-            visibleCoords[(x - 1) + ',' + y] = true;
-            visibleCoords[(x + 1) + ',' + y] = true;
-
-            if (y % 2 === 0) {
-                visibleCoords[(x - 1) + ',' + (y - 1)] = true;
-                visibleCoords[x + ',' + (y - 1)] = true;
-                visibleCoords[(x - 1) + ',' + (y + 1)] = true;
-                visibleCoords[x + ',' + (y + 1)] = true;
-            } else {
-                visibleCoords[x + ',' + (y - 1)] = true;
-                visibleCoords[(x + 1) + ',' + (y - 1)] = true;
-                visibleCoords[x + ',' + (y + 1)] = true;
-                visibleCoords[(x + 1) + ',' + (y + 1)] = true;
-            }
-        });
-
-        sectors.forEach(function (s) {
-            s.isVisible = !!visibleCoords[s.x + ',' + s.y];
+            s.isVisible = ownRegions.some(function (own) {
+                const range = Math.max(1, (own.units && own.units.radarRange) || 0);
+                return hexDistance(own, s) <= range;
+            });
         });
     }
 
@@ -71,9 +60,10 @@
     }
 
     /**
-     * Mark a region as unowned on the map, after a water region lost its last units.
+     * Mark a region as unowned on the map, after a water region lost its last units or a nuclear strike.
+     * falloutUntil: when the fallout of the nuclear strike is gone
      */
-    function applyRegionRelease(regionId) {
+    function applyRegionRelease(regionId, falloutUntil) {
         const worldMap = WorldApp.worldMap;
         const region = WorldApp.worldRegions.find(function (r) { return r.id === regionId; });
         if (region) {
@@ -81,14 +71,24 @@
             region.isYours = false;
             region.ownerName = null;
             region.units = [];
-        }
+            region.falloutUntil = falloutUntil || 0;
 
-        // Fleets heading there now sail to open sea
-        worldMap.fleetManager.updateFleetTargets(regionId, false);
+            // Fleets heading to a water region now sail to open sea
+            worldMap.fleetManager.updateFleetTargets(regionId, false, WATER_TYPES.includes(region.type));
+        }
 
         recalculateVisibility(WorldApp.worldRegions);
 
         return worldMap.setSectors(WorldApp.worldRegions).then(function () { worldMap.render(); });
+    }
+
+    /**
+     * Why nobody can own a contaminated region, or false for other regions
+     */
+    function falloutHint(region) {
+        const hours = Math.ceil(getFalloutSeconds(region) / 3600);
+        return hours > 0 && html`<p class="text-orange">&#9762; This region is contaminated by nuclear fallout.
+            Nobody can own it for another ${Math.floor(hours / 24)}d ${hours % 24}h.</p>`;
     }
 
     // ===== Open Sea Modal =====
@@ -115,6 +115,7 @@
         selectedOpenSea = region;
         const imageUrl = imgBase + '/map/' + region.image;
         const canReach = isNextToYourRegion(region);
+        const fallout = falloutHint(region);
 
         document.getElementById('openSeaModalBody').innerHTML = html`
             <div class="region-info"><div class="region-image"><img src="${imageUrl}" alt="${region.type}"></div>
@@ -123,9 +124,10 @@
             <p><strong>Type:</strong> ${region.type.replace(/_/g, ' ')}</p>
             <p class="uw-actions">Open sea can't be bought. Send naval ships here and occupy it when they arrive;
             it stays yours while you have units or Sea Mines on it.</p>
+            ${fallout}
             ${!canReach && html`<p class="text-orange uw-hint-small">Your ships can only sail to open sea next to one of your regions.</p>`}
             </div></div>`;
-        sendNavalShipsBtn.disabled = !canReach;
+        sendNavalShipsBtn.disabled = !canReach || fallout !== false;
         bootstrap.Modal.getOrCreateInstance(openSeaModal).show();
     }
 
@@ -147,6 +149,7 @@
 
     function showBuyRegionModal(region) {
         selectedRegion = region;
+        const fallout = falloutHint(region);
         const modalBody = document.getElementById('modalBody');
         const imageUrl = imgBase + '/map/' + region.image;
 
@@ -156,9 +159,10 @@
             <p><strong>Coordinates:</strong> ${region.x}, ${region.y}</p>
             <p><strong>Type:</strong> ${region.type}</p>
             <p class="buy-region-price"><strong>Price:</strong> $${currentRegionPrice.toLocaleString('en-US')}</p>
-            <p class="uw-actions">Do you want to buy this region?</p>
-            <p class="text-orange uw-hint-small">Note: The price increases with each region you own.</p>
+            ${fallout || html`<p class="uw-actions">Do you want to buy this region?</p>
+            <p class="text-orange uw-hint-small">Note: The price increases with each region you own.</p>`}
             </div></div>`;
+        confirmBuyBtn.disabled = isBuyingRegion || fallout !== false;
         bootstrap.Modal.getOrCreateInstance(modal).show();
     }
 

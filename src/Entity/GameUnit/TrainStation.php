@@ -23,8 +23,9 @@ final class TrainStation extends GameUnit
             image: 'gu_train_station.jpg',
             netWorth: 10,
             timestamp: 10800,
-            description: 'When one of your neighbouring regions is attacked, a train station sends up to '
-                . '25 soldiers and 1 tank per level from this region to help defend it. Each upgrade level '
+            description: 'When one of your neighbouring regions is attacked, a train station sends 15% '
+                . 'of the soldiers and tanks in this region to help defend it, plus 2% for every extra level '
+                . '(33% at level 10). Each upgrade level '
                 . 'also speeds up fleets departing this region by 5% (up to 45% at level 10).',
             gameUnitCategory: GameUnitCategory::SPECIAL_BUILDINGS,
             behaviorClass: null,

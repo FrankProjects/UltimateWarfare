@@ -31,14 +31,14 @@ final class Tank extends GameUnit
             income: new Income(cash: 0, food: 0, wood: 0, steel: 0),
             upkeep: new Upkeep(cash: 12, food: 4, wood: 0, steel: 0),
             battleStats: new BattleStats(
-                health: 145,
-                armor: 4,
+                health: 153,
+                armor: 3,
                 travelSpeed: 200,
                 groundBattleStats: new GroundBattleStats(
                     attack: 380,
-                    attackSpeed: 135,
+                    attackSpeed: 110,
                     defence: 475,
-                    defenceSpeed: 135,
+                    defenceSpeed: 110,
                 ),
             ),
             population: 4,

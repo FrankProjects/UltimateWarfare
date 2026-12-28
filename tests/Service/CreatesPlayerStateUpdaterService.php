@@ -128,7 +128,9 @@ trait CreatesPlayerStateUpdaterService
             self::createStub(PlayerRepository::class),
             new NetWorthCalculator(
                 self::createStub(WorldRegionStackableUnitRepository::class),
-                self::createStub(WorldRegionLeveledUnitRepository::class)
+                self::createStub(WorldRegionLeveledUnitRepository::class),
+                self::createStub(FleetUnitRepository::class),
+                new GameUnitRegistry()
             )
         );
     }

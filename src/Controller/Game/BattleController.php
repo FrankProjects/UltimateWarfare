@@ -63,7 +63,7 @@ final class BattleController extends BaseGameController
                     $player
                 );
             } else {
-                $regionUnits = $this->gameUnitRegistry->getMaskedRegionUnitSummary($targetRegion);
+                $regionUnits = $this->gameUnitRegistry->getMaskedRegionUnitSummary($targetRegion, $player);
                 $newlyVisibleEnemyUnits = [];
 
                 // Survivors of a lost battle stay in the fleet at the target; without survivors the fleet is gone

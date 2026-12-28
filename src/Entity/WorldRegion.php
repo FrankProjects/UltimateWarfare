@@ -30,12 +30,12 @@ class WorldRegion
     private int $y;
     private int $z;
     private string $type;
-    private int $state = 0;
     private ?string $name;
     private int $space = 1000;
     private int $population = 0;
     private int $morale = 100;
     private int $moraleTimestamp = 0;
+    private int $falloutUntil = 0;
     private World $world;
     private ?Player $player = null;
 
@@ -174,16 +174,6 @@ class WorldRegion
         $this->type = $type;
     }
 
-    public function setState(int $state): void
-    {
-        $this->state = $state;
-    }
-
-    public function getState(): int
-    {
-        return $this->state;
-    }
-
     public function setName(?string $name): void
     {
         $this->name = $name;
@@ -235,6 +225,36 @@ class WorldRegion
     public function setMoraleTimestamp(int $moraleTimestamp): void
     {
         $this->moraleTimestamp = $moraleTimestamp;
+    }
+
+    /**
+     * The region is contaminated by a nuclear strike until this timestamp: nobody can buy or claim it
+     */
+    public function getFalloutUntil(): int
+    {
+        return $this->falloutUntil;
+    }
+
+    public function setFalloutUntil(int $falloutUntil): void
+    {
+        $this->falloutUntil = $falloutUntil;
+    }
+
+    public function isContaminated(): bool
+    {
+        return $this->falloutUntil > time();
+    }
+
+    public function ensureNotContaminated(): void
+    {
+        if (!$this->isContaminated()) {
+            return;
+        }
+
+        $hours = (int) ceil(($this->falloutUntil - time()) / 3600);
+        $days = intdiv($hours, 24);
+        $hours %= 24;
+        throw new RuntimeException("This region is contaminated by nuclear fallout for another {$days}d {$hours}h!");
     }
 
     /**

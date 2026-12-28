@@ -75,6 +75,8 @@ final class OperationController extends BaseGameController
         foreach ($operations as $operation) {
             $gameUnitEnum = $operation->getGameUnit();
             $gameUnit = $gameUnitEnum === null ? null : $this->gameUnitRegistry->find($gameUnitEnum);
+            // Without the target: the player must not learn the level of its counter research from the chance
+            $successChance = $operation->calculateSuccessChance($player, null);
             $operationsData[] = [
                 'slug' => $operation->getSlug(),
                 'name' => $operation->getName(),
@@ -83,6 +85,9 @@ final class OperationController extends BaseGameController
                 'totalCost' => $operation->calculateCost($worldRegion, 1),
                 'description' => $operation->getDescription(),
                 'difficulty' => $operation->getDifficulty(),
+                'successChance' => (int) round($successChance * 100),
+                'successChanceLabel' => $operation->getSuccessChanceLabel(),
+                'counterResearch' => $operation->getCounterResearchName(),
                 'maxDistance' => $this->operationRegistry->getMaxDistance($operation),
                 'unitName' => $gameUnit?->getName(),
                 'unitImage' => $gameUnit?->getImage(),
@@ -283,6 +288,14 @@ final class OperationController extends BaseGameController
                 'results' => $operationResults,
                 'newCash' => $player->getResources()->getCash(),
             ];
+
+            // A nuclear strike takes the region from its owner
+            if ($worldRegion->getPlayer() === null) {
+                $response['releasedRegion'] = [
+                    'id' => $worldRegion->getId(),
+                    'falloutUntil' => $worldRegion->getFalloutUntil(),
+                ];
+            }
 
             if ($operation->hasCooldown()) {
                 $cooldown = $this->bombardmentCooldownRepository->findActiveByWorldRegionAndOperation(

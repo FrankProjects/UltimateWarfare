@@ -295,6 +295,8 @@ final class FleetActionService
             return;
         }
 
+        $targetRegion->ensureNotContaminated();
+
         $adjacentRegions = $this->worldRegionRepository->findAdjacentRegions(
             $targetRegion->getX(),
             $targetRegion->getY(),
