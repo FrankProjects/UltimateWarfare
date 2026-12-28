@@ -66,18 +66,27 @@ class HexMap {
     }
 
     setupCanvas() {
-        const resizeCanvas = () => {
+        this.resizeCanvas = () => {
             const rect = this.canvas.getBoundingClientRect();
-            this.canvas.width = rect.width;
-            this.canvas.height = rect.height;
+            const width = Math.floor(rect.width);
+            const height = Math.floor(rect.height);
+            if (this.canvas.width === width && this.canvas.height === height) {
+                return;
+            }
+            this.canvas.width = width;
+            this.canvas.height = height;
 
             if (this.imagesLoaded) {
                 this.render();
             }
         };
 
-        requestAnimationFrame(() => resizeCanvas());
-        window.addEventListener('resize', resizeCanvas);
+        requestAnimationFrame(() => this.resizeCanvas());
+        window.addEventListener('resize', this.resizeCanvas);
+
+        // The canvas also changes size without a window resize, e.g. when the resources in the top bar wrap
+        this.resizeObserver = new ResizeObserver(this.resizeCanvas);
+        this.resizeObserver.observe(this.canvas);
     }
 
     // ===== Data Methods =====
@@ -320,7 +329,8 @@ class HexMap {
     destroy() {
         this.fleetManager.destroy();
         this.bombardmentManager.destroy();
-        window.removeEventListener('resize', this.setupCanvas);
+        window.removeEventListener('resize', this.resizeCanvas);
+        this.resizeObserver.disconnect();
     }
 }
 
