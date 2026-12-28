@@ -477,8 +477,8 @@ final class BattleEngine
             throw new RuntimeException("You can not attack yourself");
         }
 
-        if (count($targetPlayer->getWorldRegions()) === 1) {
-            throw new RuntimeException("Target player has only 1 region left");
+        if ($targetPlayer->isLastRegionProtected()) {
+            throw new RuntimeException("Target player has only 1 region left and played in the last 7 days");
         }
 
         if ($targetPlayer->getTimestampJoined() + 172800 > time()) {

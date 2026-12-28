@@ -30,8 +30,8 @@ final class NuclearMissileAttack extends OperationProcessor
     {
         // The same protection as in battle; the exceptions roll back the request, so the attacker doesn't pay
         $player = $this->getTargetRegionPlayer();
-        if (count($player->getWorldRegions()) === 1) {
-            throw new RuntimeException('Target player has only 1 region left');
+        if ($player->isLastRegionProtected()) {
+            throw new RuntimeException('Target player has only 1 region left and played in the last 7 days');
         }
 
         if ($player->getTimestampJoined() + self::NEW_PLAYER_PROTECTION_SECONDS > time()) {

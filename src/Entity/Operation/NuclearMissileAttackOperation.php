@@ -21,7 +21,8 @@ final readonly class NuclearMissileAttackOperation extends Operation
             cost: 2500000,
             description: "Annihilate an enemy region with a nuclear strike. Every missile can be intercepted, but one"
                 . " hit destroys every unit and building. The enemy loses the region, and nobody can own it for 7"
-                . " days. You can't strike a player's last region, or a player in their first 48 hours."
+                . " days. You can't strike the last region of a player who played in the last 7 days,"
+                . " or a player in their first 48 hours."
                 . " Your name is always shown to the target.",
             enabled: true,
             difficulty: 0.6,

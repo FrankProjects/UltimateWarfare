@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace FrankProjects\UltimateWarfare\Tests\Service\OperationEngine;
 
+use DateTimeImmutable;
 use FrankProjects\UltimateWarfare\Entity\Enum\GameUnitEnum;
 use FrankProjects\UltimateWarfare\Entity\Operation\NuclearMissileAttackOperation;
 use FrankProjects\UltimateWarfare\Entity\Player;
+use FrankProjects\UltimateWarfare\Entity\User;
 use FrankProjects\UltimateWarfare\Entity\WorldRegion;
 use FrankProjects\UltimateWarfare\Entity\WorldRegionStackableUnit;
 
@@ -66,14 +68,23 @@ class NuclearMissileAttackTest extends OperationTestCase
         self::assertFalse($this->target->isContaminated());
     }
 
-    public function testLastRegionIsProtected(): void
+    public function testLastRegionOfAnActivePlayerIsProtected(): void
     {
-        $this->defender->getWorldRegions()->clear();
-        $this->defender->getWorldRegions()->add($this->target);
+        $this->leaveLastRegion('-6 days');
 
         $this->expectExceptionMessage('Target player has only 1 region left');
 
         $this->createOperation(new NuclearMissileAttackOperation(), 50)->execute();
+    }
+
+    public function testLastRegionOfAnInactivePlayerIsNotProtected(): void
+    {
+        $this->leaveLastRegion('-8 days');
+
+        $this->createOperation(new NuclearMissileAttackOperation(), 50)->execute();
+
+        self::assertNull($this->target->getPlayer());
+        self::assertTrue($this->defender->getWorldRegions()->isEmpty());
     }
 
     public function testNewPlayersAreProtected(): void
@@ -83,5 +94,14 @@ class NuclearMissileAttackTest extends OperationTestCase
         $this->expectExceptionMessage('You can not attack this player in the first 48 hours');
 
         $this->createOperation(new NuclearMissileAttackOperation(), 50)->execute();
+    }
+
+    private function leaveLastRegion(string $lastSeenAt): void
+    {
+        $user = new User();
+        $user->setLastSeenAt(new DateTimeImmutable($lastSeenAt));
+        $this->defender->setUser($user);
+        $this->defender->getWorldRegions()->clear();
+        $this->defender->getWorldRegions()->add($this->target);
     }
 }

@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace FrankProjects\UltimateWarfare\Tests\Service;
 
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use FrankProjects\UltimateWarfare\Entity\Enum\GameUnitEnum;
 use FrankProjects\UltimateWarfare\Entity\Fleet;
 use FrankProjects\UltimateWarfare\Entity\FleetUnit;
 use FrankProjects\UltimateWarfare\Entity\Player;
 use FrankProjects\UltimateWarfare\Entity\ResearchPlayer;
+use FrankProjects\UltimateWarfare\Entity\User;
 use FrankProjects\UltimateWarfare\Entity\World;
 use FrankProjects\UltimateWarfare\Entity\WorldRegion;
 use FrankProjects\UltimateWarfare\Entity\WorldRegionStackableUnit;
@@ -141,6 +143,34 @@ class BattleEngineTest extends TestCase
         $this->expectExceptionMessage('they lost the region they have to fly back to');
 
         $this->createBattleEngine()->battle($fleet);
+    }
+
+    public function testLastRegionOfAnActivePlayerCanNotBeAttacked(): void
+    {
+        $this->leaveLastRegion('-6 days');
+
+        $this->expectExceptionMessage('Target player has only 1 region left and played in the last 7 days');
+
+        $this->createBattleEngine()->battle($this->createFleet(GameUnitEnum::SUBMARINE, 5));
+    }
+
+    public function testLastRegionOfAnInactivePlayerCanBeConquered(): void
+    {
+        $this->leaveLastRegion('-8 days');
+
+        $battleResult = $this->createBattleEngine()->battle($this->createFleet(GameUnitEnum::SUBMARINE, 5));
+
+        self::assertTrue($battleResult->hasWon());
+        self::assertSame($this->attacker, $this->sea->getPlayer());
+    }
+
+    private function leaveLastRegion(string $lastSeenAt): void
+    {
+        $user = new User();
+        $user->setLastSeenAt(new DateTimeImmutable($lastSeenAt));
+        $this->defender->setUser($user);
+        $this->defender->getWorldRegions()->clear();
+        $this->defender->getWorldRegions()->add($this->sea);
     }
 
     private function researchDefensiveNetwork(int $level): void
