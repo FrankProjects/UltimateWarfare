@@ -41,6 +41,7 @@ final class Submarine extends GameUnit
             ),
             researchClass: SubmarineTechnologyResearch::class,
             population: 50,
+            hiddenFromEnemies: true,
         );
     }
 

@@ -7,6 +7,7 @@ namespace FrankProjects\UltimateWarfare\Repository;
 use FrankProjects\UltimateWarfare\Entity\Enum\GameUnitCategory;
 use FrankProjects\UltimateWarfare\Entity\Enum\GameUnitEnum;
 use FrankProjects\UltimateWarfare\Entity\GameUnit;
+use FrankProjects\UltimateWarfare\Entity\Player;
 use FrankProjects\UltimateWarfare\Entity\WorldRegion;
 use FrankProjects\UltimateWarfare\Entity\GameUnit\AntiAircraftGun;
 use FrankProjects\UltimateWarfare\Entity\GameUnit\Airfield;
@@ -227,12 +228,16 @@ final class GameUnitRegistry
 
     /**
      * Get which unit categories are present in a region (without revealing counts).
-     * Used for showing enemy unit indicators with hidden amounts.
+     * Used for showing enemy unit indicators with hidden amounts. Units hidden from enemies, such as
+     * Submarines, only count when the viewer is in the owner's federation.
      *
      * @return array<string, bool>
      */
-    public function getRegionUnitCategoriesPresence(WorldRegion $region): array
+    public function getRegionUnitCategoriesPresence(WorldRegion $region, Player $viewer): array
     {
+        $owner = $region->getPlayer();
+        $seesHiddenUnits = $owner !== null && $viewer->isInSameFederation($owner);
+
         $presence = [
             'buildings' => false,
             'defences' => false,
@@ -246,6 +251,9 @@ final class GameUnitRegistry
         foreach ($region->getWorldRegionStackableUnits() as $worldRegionStackableUnit) {
             if ($worldRegionStackableUnit->getAmount() > 0) {
                 $gameUnit = $this->find($worldRegionStackableUnit->getGameUnit());
+                if ($gameUnit->isHiddenFromEnemies() && !$seesHiddenUnits) {
+                    continue;
+                }
                 $presence[$this->getSummaryKey($gameUnit->getGameUnitCategory())] = true;
             }
         }
@@ -261,14 +269,15 @@ final class GameUnitRegistry
     }
 
     /**
-     * Unit summary of an enemy region: per category -1 when units are present (amount hidden), else 0.
+     * Unit summary of another player's region, as the viewer sees it: per category -1 when units are present
+     * (amount hidden), else 0.
      *
      * @return array<string, mixed>
      */
-    public function getMaskedRegionUnitSummary(WorldRegion $region): array
+    public function getMaskedRegionUnitSummary(WorldRegion $region, Player $viewer): array
     {
         $masked = [];
-        foreach ($this->getRegionUnitCategoriesPresence($region) as $category => $hasUnits) {
+        foreach ($this->getRegionUnitCategoriesPresence($region, $viewer) as $category => $hasUnits) {
             $masked[$category] = $hasUnits ? -1 : 0;
         }
         $masked['details'] = null;

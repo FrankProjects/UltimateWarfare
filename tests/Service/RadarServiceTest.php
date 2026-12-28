@@ -7,11 +7,13 @@ namespace FrankProjects\UltimateWarfare\Tests\Service;
 use FrankProjects\UltimateWarfare\Entity\Enum\GameUnitEnum;
 use FrankProjects\UltimateWarfare\Entity\Federation;
 use FrankProjects\UltimateWarfare\Entity\Fleet;
+use FrankProjects\UltimateWarfare\Entity\FleetUnit;
 use FrankProjects\UltimateWarfare\Entity\Player;
 use FrankProjects\UltimateWarfare\Entity\World;
 use FrankProjects\UltimateWarfare\Entity\WorldRegion;
 use FrankProjects\UltimateWarfare\Entity\WorldRegionLeveledUnit;
 use FrankProjects\UltimateWarfare\Repository\FleetRepository;
+use FrankProjects\UltimateWarfare\Repository\GameUnitRegistry;
 use FrankProjects\UltimateWarfare\Service\RadarService;
 use PHPUnit\Framework\TestCase;
 
@@ -87,6 +89,33 @@ class RadarServiceTest extends TestCase
         self::assertSame([], $service->findDetectedFleets($player, $service->getCoverage($player)));
     }
 
+    public function testOnlyDetectsSubmarinesEscortedByOtherShips(): void
+    {
+        $player = $this->createPlayer();
+        $radarRegion = $this->createRegion($player, 10, 10);
+        WorldRegionLeveledUnit::create($radarRegion, GameUnitEnum::RADAR_STATION, 1, 6000);
+
+        $enemy = $this->createPlayer();
+        $submarines = $this->createFleet($enemy, [[10, 9], [10, 10]]);
+        $this->addFleetUnit($submarines, GameUnitEnum::SUBMARINE);
+        $mixed = $this->createFleet($enemy, [[10, 9], [10, 10]]);
+        $this->addFleetUnit($mixed, GameUnitEnum::SUBMARINE);
+        $this->addFleetUnit($mixed, GameUnitEnum::DESTROYER);
+
+        $service = $this->createService([$submarines, $mixed]);
+
+        self::assertSame([$mixed], $service->findDetectedFleets($player, $service->getCoverage($player)));
+    }
+
+    private function addFleetUnit(Fleet $fleet, GameUnitEnum $gameUnit): void
+    {
+        $fleetUnit = new FleetUnit();
+        $fleetUnit->setFleet($fleet);
+        $fleetUnit->setGameUnit($gameUnit);
+        $fleetUnit->setAmount(5);
+        $fleet->getFleetUnits()->add($fleetUnit);
+    }
+
     private function createPlayer(): Player
     {
         $player = new Player();
@@ -129,6 +158,6 @@ class RadarServiceTest extends TestCase
         $fleetRepository = self::createStub(FleetRepository::class);
         $fleetRepository->method('findByWorldExcludingPlayer')->willReturn($fleets);
 
-        return new RadarService($fleetRepository);
+        return new RadarService($fleetRepository, new GameUnitRegistry());
     }
 }

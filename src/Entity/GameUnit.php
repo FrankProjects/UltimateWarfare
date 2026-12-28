@@ -31,6 +31,7 @@ abstract class GameUnit
         private readonly BattleStats $battleStats,
         private readonly ?string $researchClass = null,
         private readonly int $population = 0,
+        private readonly bool $hiddenFromEnemies = false,
     ) {
     }
 
@@ -102,6 +103,14 @@ abstract class GameUnit
     public function getPopulation(): int
     {
         return $this->population;
+    }
+
+    /**
+     * Whether the world map and radar only show this unit to its owner and their federation
+     */
+    public function isHiddenFromEnemies(): bool
+    {
+        return $this->hiddenFromEnemies;
     }
 
     public function getBattleStats(): BattleStats

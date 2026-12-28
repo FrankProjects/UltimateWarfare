@@ -234,6 +234,11 @@ class Player
         $this->federation = $federation;
     }
 
+    public function isInSameFederation(Player $other): bool
+    {
+        return $this->federation !== null && $other->getFederation()?->getId() === $this->federation->getId();
+    }
+
     /**
      * @return Collection<int, Message>
      */

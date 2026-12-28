@@ -263,7 +263,7 @@ final class WorldController extends BaseGameController
             if ($isYours) {
                 $regionData['units'] = $this->gameUnitRegistry->getRegionUnitSummary($region);
             } elseif ($isVisible && $region->getPlayer() !== null) {
-                $regionData['units'] = $this->gameUnitRegistry->getMaskedRegionUnitSummary($region);
+                $regionData['units'] = $this->gameUnitRegistry->getMaskedRegionUnitSummary($region, $player);
             }
 
             $regions[] = $regionData;

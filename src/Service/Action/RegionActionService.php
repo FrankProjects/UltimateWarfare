@@ -184,7 +184,7 @@ final class RegionActionService
                 continue;
             }
 
-            $result[$neighbor->getId()] = $this->gameUnitRegistry->getMaskedRegionUnitSummary($neighbor);
+            $result[$neighbor->getId()] = $this->gameUnitRegistry->getMaskedRegionUnitSummary($neighbor, $player);
         }
 
         return $result;
