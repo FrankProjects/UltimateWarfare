@@ -13,6 +13,7 @@ use FrankProjects\UltimateWarfare\Entity\Player\Resources as PlayerResources;
 use FrankProjects\UltimateWarfare\Entity\WorldRegion;
 use FrankProjects\UltimateWarfare\Entity\WorldRegionLeveledUnit;
 use FrankProjects\UltimateWarfare\Repository\ConstructionRepository;
+use FrankProjects\UltimateWarfare\Repository\FleetUnitRepository;
 use FrankProjects\UltimateWarfare\Repository\GameUnitRegistry;
 use FrankProjects\UltimateWarfare\Repository\PlayerRepository;
 use FrankProjects\UltimateWarfare\Repository\FederationRepository;
@@ -46,7 +47,9 @@ class ConstructionActionServiceTest extends TestCase
         // from mocked repositories. They are not reached by the leveled-category guard.
         $netWorthCalculator = new NetWorthCalculator(
             self::createStub(WorldRegionStackableUnitRepository::class),
-            self::createStub(WorldRegionLeveledUnitRepository::class)
+            self::createStub(WorldRegionLeveledUnitRepository::class),
+            self::createStub(FleetUnitRepository::class),
+            new GameUnitRegistry()
         );
         $netWorthUpdaterService = new NetWorthUpdaterService(
             self::createStub(FederationRepository::class),
