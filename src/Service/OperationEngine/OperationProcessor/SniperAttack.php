@@ -11,7 +11,7 @@ use RuntimeException;
 
 /**
  * Kills troops on foot; the success chance is the chance to stay undetected. Detected snipers kill fewer troops and
- * are hunted down by the enemy Soldiers and Snipers. Troops sheltered in a Bunker are harder to hit.
+ * are hunted down by the enemy Soldiers and Snipers. A Bunker makes the troops harder to hit.
  */
 final class SniperAttack extends OperationProcessor
 {

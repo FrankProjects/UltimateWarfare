@@ -29,7 +29,7 @@ class BattleReinforcementServiceTest extends TestCase
         $this->targetRegion = $this->createRegion($this->defender, 5, 5);
     }
 
-    public function testTrainStationSendsSoldiersAndTanksPerLevel(): void
+    public function testTrainStationSendsAShareOfTheSoldiersAndTanks(): void
     {
         $neighbour = $this->createRegion($this->defender, 6, 5);
         WorldRegionLeveledUnit::create($neighbour, GameUnitEnum::TRAIN_STATION, 2, 12000);
@@ -39,21 +39,21 @@ class BattleReinforcementServiceTest extends TestCase
         $service = $this->createService([$neighbour]);
         $reinforcements = $service->gatherReinforcements($this->targetRegion, $this->defender);
 
-        // Level 2 sends up to 50 soldiers and 2 tanks; only 1 tank is available
+        // Level 2 sends 17%, rounded up, so the only tank comes along
         self::assertSame(
-            [[GameUnitEnum::SOLDIER, 50], [GameUnitEnum::TANK, 1]],
+            [[GameUnitEnum::SOLDIER, 17], [GameUnitEnum::TANK, 1]],
             $this->summarize($reinforcements)
         );
         self::assertSame($soldiers, $reinforcements[0]->getSourceUnit());
         self::assertNotSame($soldiers, $reinforcements[0]->getBattleUnit());
         self::assertNotContains($reinforcements[0]->getBattleUnit(), $neighbour->getWorldRegionStackableUnits());
         self::assertSame(
-            ['Reinforcements arrive by train from region 6, 5: 50 Soldiers, 1 Tank'],
+            ['Reinforcements arrive by train from region 6, 5: 17 Soldiers, 1 Tank'],
             $service->getBattleLog($reinforcements)
         );
     }
 
-    public function testAirfieldSendsFightersFirst(): void
+    public function testAirfieldSendsTheSameShareOfEveryAircraft(): void
     {
         $neighbour = $this->createRegion($this->defender, 4, 5);
         WorldRegionLeveledUnit::create($neighbour, GameUnitEnum::AIRFIELD, 1, 7000);
@@ -64,27 +64,27 @@ class BattleReinforcementServiceTest extends TestCase
             ->gatherReinforcements($this->targetRegion, $this->defender);
 
         self::assertSame(
-            [[GameUnitEnum::FIGHTER, 6], [GameUnitEnum::BOMBER, 4]],
+            [[GameUnitEnum::FIGHTER, 1], [GameUnitEnum::BOMBER, 3]],
             $this->summarize($reinforcements)
         );
     }
 
-    public function testHarborSendsToughestShipsFirst(): void
+    public function testHarborSendsAShareThatGrowsWithItsLevel(): void
     {
         $neighbour = $this->createRegion($this->defender, 4, 5);
-        WorldRegionLeveledUnit::create($neighbour, GameUnitEnum::HARBOR, 2, 14000);
-        WorldRegionStackableUnit::create($neighbour, GameUnitEnum::PATROL_BOAT, 5);
+        WorldRegionLeveledUnit::create($neighbour, GameUnitEnum::HARBOR, 10, 70000);
+        WorldRegionStackableUnit::create($neighbour, GameUnitEnum::PATROL_BOAT, 100);
         WorldRegionStackableUnit::create($neighbour, GameUnitEnum::CRUISER, 1);
 
         $service = $this->createService([$neighbour]);
         $reinforcements = $service->gatherReinforcements($this->targetRegion, $this->defender);
 
         self::assertSame(
-            [[GameUnitEnum::CRUISER, 1], [GameUnitEnum::PATROL_BOAT, 1]],
+            [[GameUnitEnum::CRUISER, 1], [GameUnitEnum::PATROL_BOAT, 33]],
             $this->summarize($reinforcements)
         );
         self::assertSame(
-            ['Reinforcements sail in from region 4, 5: 1 Cruiser, 1 Patrol boat'],
+            ['Reinforcements sail in from region 4, 5: 1 Cruiser, 33 Patrol boats'],
             $service->getBattleLog($reinforcements)
         );
     }
@@ -121,11 +121,11 @@ class BattleReinforcementServiceTest extends TestCase
             $this->defender
         );
 
-        // 10 of the 25 soldiers survive the battle, the only tank dies
+        // 10 of the 15 soldiers survive the battle, the only tank dies
         $soldierReinforcement->getBattleUnit()->setAmount(10);
         $service->applyLosses([$soldierReinforcement, $tankReinforcement], [$soldierReinforcement->getBattleUnit()]);
 
-        self::assertSame(85, $soldiers->getAmount());
+        self::assertSame(95, $soldiers->getAmount());
         self::assertNotContains($tanks, $neighbour->getWorldRegionStackableUnits());
     }
 

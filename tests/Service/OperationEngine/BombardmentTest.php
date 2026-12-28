@@ -35,7 +35,8 @@ class BombardmentTest extends OperationTestCase
 
         $this->bombard(100);
 
-        self::assertSame(['SOLDIER' => 935, 'TANK' => 93, 'ARTILLERY' => 47], $this->getUnits($this->target));
+        // A level 5 bunker prevents 37% of the troop losses
+        self::assertSame(['SOLDIER' => 946, 'TANK' => 95, 'ARTILLERY' => 47], $this->getUnits($this->target));
         self::assertSame(27375, $this->target->getLeveledUnit(GameUnitEnum::BUNKER)?->getHealth());
         self::assertStringContainsString('damaged the Bunker', $this->report);
     }

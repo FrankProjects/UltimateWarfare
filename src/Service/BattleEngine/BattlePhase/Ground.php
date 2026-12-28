@@ -15,7 +15,7 @@ use FrankProjects\UltimateWarfare\Service\BattleEngine\BattlePhase;
 /**
  * Before the speed tiers, attacking Mine Sweepers clear mines, attacking Artillery bombard the Bunker (the
  * power they spend on it is not fired again) and the Mine Field detonates on the attacking troops. During
- * the speed tiers the Bunker shelters defending troops, and the ground power of aircraft, and the share of
+ * the speed tiers the Bunker protects defending troops, and the ground power of aircraft, and the share of
  * the fire they take, is scaled by their side's share of the air power.
  * Fighters and ships in port also fight, but are easy targets for ground fire.
  * The Bunker has no defence of its own: it can't hold a region without troops and only Artillery damage it.
@@ -30,7 +30,7 @@ final class Ground extends BattlePhase
      */
     private const int EASY_TARGET_DAMAGE_FACTOR = 2;
 
-    private bool $bunkerShelterLogged = false;
+    private bool $bunkerProtectionLogged = false;
 
     /**
      * Share of the remaining air power held by the defender, fixed at the start of this phase
@@ -138,8 +138,7 @@ final class Ground extends BattlePhase
     }
 
     /**
-     * Defending troops sheltered in the Bunker take reduced damage, up to the Bunker's capacity, while easy
-     * targets take more
+     * The Bunker reduces the damage defending troops take, while easy targets take more
      */
     #[\Override]
     protected function getIncomingPower(
@@ -160,27 +159,17 @@ final class Ground extends BattlePhase
             return $power;
         }
 
-        $troops = 0;
-        foreach ($this->defenderGameUnits as $defenderGameUnit) {
-            if (
-                $defenderGameUnit instanceof WorldRegionStackableUnit
-                && $this->hasGameUnitCategory($defenderGameUnit, GameUnitCategory::TROOPS)
-            ) {
-                $troops += $defenderGameUnit->getAmount();
-            }
+        $protection = (new Bunker())->getProtection($bunker->getLevel(), $bunker->getHealth());
+
+        if (!$this->bunkerProtectionLogged) {
+            $this->bunkerProtectionLogged = true;
+            $percentage = (int) round($protection * 100);
+            $this->addToBattleLog(
+                "Defending {$this->getUnitName($bunker)} reduces the damage to defending troops by {$percentage}%"
+            );
         }
 
-        $sheltered = min($this->getBunkerCapacity($bunker), $troops);
-        if ($sheltered <= 0) {
-            return $power;
-        }
-
-        if (!$this->bunkerShelterLogged) {
-            $this->bunkerShelterLogged = true;
-            $this->addToBattleLog("Defending {$this->getUnitName($bunker)} shelters {$sheltered} of {$troops} troops");
-        }
-
-        return (int) round($power * (1 - Bunker::DAMAGE_REDUCTION * $sheltered / $troops));
+        return (int) round($power * (1 - $protection));
     }
 
     /**
@@ -344,10 +333,5 @@ final class Ground extends BattlePhase
 
         return $gameUnit instanceof WorldRegionStackableUnit
             && $this->hasGameUnitCategory($gameUnit, GameUnitCategory::NAVAL_UNITS);
-    }
-
-    private function getBunkerCapacity(WorldRegionLeveledUnit $bunker): int
-    {
-        return (new Bunker())->getCapacity($bunker->getLevel(), $bunker->getHealth());
     }
 }

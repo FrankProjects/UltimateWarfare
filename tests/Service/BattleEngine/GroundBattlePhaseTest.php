@@ -105,7 +105,7 @@ class GroundBattlePhaseTest extends TestCase
         );
     }
 
-    public function testBunkerHalvesDamageToShelteredTroops(): void
+    public function testBunkerReducesDamageToTroops(): void
     {
         $attackingTanks = $this->createFleetUnit(GameUnitEnum::TANK, 2);
         $defendingSoldiers = $this->createStackableUnit(GameUnitEnum::SOLDIER, 50);
@@ -113,24 +113,27 @@ class GroundBattlePhaseTest extends TestCase
 
         $battlePhase = $this->startGroundPhase([$attackingTanks], [$defendingSoldiers, $bunker]);
 
-        // 760 attack power is halved for the soldiers: 9 die instead of 19
-        self::assertSame(41, $defendingSoldiers->getAmount());
-        self::assertContains('Defending Bunker (level 1) shelters 50 of 50 troops', $battlePhase->getBattleLog());
+        // The soldiers take 75% of 760 attack power: 14 die instead of 19
+        self::assertSame(36, $defendingSoldiers->getAmount());
+        self::assertContains(
+            'Defending Bunker (level 1) reduces the damage to defending troops by 25%',
+            $battlePhase->getBattleLog()
+        );
     }
 
-    public function testBunkerOnlySheltersTroopsUpToItsCapacity(): void
+    public function testBunkerProtectionScalesWithTheSizeOfTheArmy(): void
     {
-        $attackingTanks = $this->createFleetUnit(GameUnitEnum::TANK, 4);
-        $defendingSoldiers = $this->createStackableUnit(GameUnitEnum::SOLDIER, 200);
-        $bunker = $this->createLeveledUnit(GameUnitEnum::BUNKER, 1, 6000);
+        $attackingTanks = $this->createFleetUnit(GameUnitEnum::TANK, 200);
+        $defendingSoldiers = $this->createStackableUnit(GameUnitEnum::SOLDIER, 5000);
+        $bunker = $this->createLeveledUnit(GameUnitEnum::BUNKER, 10, 60000);
 
         $this->startGroundPhase([$attackingTanks], [$defendingSoldiers, $bunker]);
 
-        // Half of the soldiers are sheltered, so they take 75% of 1520 attack power
-        self::assertSame(172, $defendingSoldiers->getAmount());
+        // The soldiers take 48% of 76000 attack power
+        self::assertSame(4088, $defendingSoldiers->getAmount());
     }
 
-    public function testDamagedBunkerSheltersFewerTroops(): void
+    public function testDamagedBunkerProtectsLess(): void
     {
         $attackingTanks = $this->createFleetUnit(GameUnitEnum::TANK, 4);
         $defendingSoldiers = $this->createStackableUnit(GameUnitEnum::SOLDIER, 200);
@@ -138,9 +141,12 @@ class GroundBattlePhaseTest extends TestCase
 
         $battlePhase = $this->startGroundPhase([$attackingTanks], [$defendingSoldiers, $bunker]);
 
-        // A level 2 bunker at half health has the capacity of a level 1 bunker
-        self::assertSame(172, $defendingSoldiers->getAmount());
-        self::assertContains('Defending Bunker (level 2) shelters 100 of 200 troops', $battlePhase->getBattleLog());
+        // A level 2 bunker at half health prevents 14% instead of 28% of 1520 attack power
+        self::assertSame(168, $defendingSoldiers->getAmount());
+        self::assertContains(
+            'Defending Bunker (level 2) reduces the damage to defending troops by 14%',
+            $battlePhase->getBattleLog()
+        );
     }
 
     public function testArtilleryBombardsBunkerIgnoringArmor(): void
@@ -152,16 +158,18 @@ class GroundBattlePhaseTest extends TestCase
 
         $battlePhase = $this->startGroundPhase([$attackingArtillery, $attackingTank], [$defendingSoldiers, $bunker]);
 
-        // The barrage takes 420 of the bunker's 6000 health before the fight, so it shelters only 93 of
-        // 100 soldiers. The tank's 380 attack power then takes 53.5% effect on the soldiers; the bunker has no
-        // defence, so it is not fired at.
-        self::assertSame(95, $defendingSoldiers->getAmount());
+        // The barrage takes 420 of the bunker's 6000 health before the fight, so it prevents 23.25%
+        // instead of 25% of the tank's 380 attack power; the bunker has no defence, so it is not fired at.
+        self::assertSame(93, $defendingSoldiers->getAmount());
         self::assertSame(5580, $bunker->getHealth());
         self::assertContains(
             'Attacking Artillery bombard the defending Bunker (level 1) for 420 damage',
             $battlePhase->getBattleLog()
         );
-        self::assertContains('Defending Bunker (level 1) shelters 93 of 100 troops', $battlePhase->getBattleLog());
+        self::assertContains(
+            'Defending Bunker (level 1) reduces the damage to defending troops by 23%',
+            $battlePhase->getBattleLog()
+        );
     }
 
     public function testVolleyIsSplitBetweenUnitGroupsByHealthPool(): void

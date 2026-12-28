@@ -20,7 +20,7 @@ final readonly class SniperAttackOperation extends Operation
             image: 'op_sniper_attack.jpg',
             cost: 500,
             description: "Deploy snipers behind enemy lines. Each sniper kills up to 3 enemy Soldiers, Snipers or"
-                . " Mine Sweepers, up to 30% of those in the region; a Bunker protects the troops it shelters."
+                . " Mine Sweepers, up to 30% of those in the region; a Bunker reduces these losses."
                 . " Snipers in the region need 30 minutes to regroup afterwards."
                 . " If they are detected, they kill half as many, and enemy Soldiers and Snipers hunt down up to"
                 . " 30% of your snipers."

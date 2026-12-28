@@ -23,8 +23,9 @@ final class Airfield extends GameUnit
             image: 'gu_airfield.jpg',
             netWorth: 20,
             timestamp: 14400,
-            description: 'When one of your neighbouring regions is attacked, an airfield sends up to '
-                . '10 planes per level from this region to help defend it, fighters first. Each upgrade level '
+            description: 'When one of your neighbouring regions is attacked, an airfield sends 15% of '
+                . 'the aircraft in this region to help defend it, plus 2% for every extra level '
+                . '(33% at level 10). Each upgrade level '
                 . 'also builds air units in this region 5% faster (up to 45% at level 10).',
             gameUnitCategory: GameUnitCategory::SPECIAL_BUILDINGS,
             behaviorClass: null,

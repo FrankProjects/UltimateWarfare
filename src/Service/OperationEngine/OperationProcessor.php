@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace FrankProjects\UltimateWarfare\Service\OperationEngine;
 
-use FrankProjects\UltimateWarfare\Entity\Enum\GameUnitCategory;
 use FrankProjects\UltimateWarfare\Entity\Enum\GameUnitEnum;
 use FrankProjects\UltimateWarfare\Entity\GameUnit;
 use FrankProjects\UltimateWarfare\Entity\GameUnit\Bunker;
@@ -247,7 +246,7 @@ abstract class OperationProcessor implements OperationInterface
     }
 
     /**
-     * The share of losses prevented by the Bunker, which shelters all kinds of troops
+     * The share of losses the Bunker prevents, for all kinds of troops
      */
     protected function getBunkerProtection(): float
     {
@@ -256,17 +255,7 @@ abstract class OperationProcessor implements OperationInterface
             return 0.0;
         }
 
-        $troops = 0;
-        foreach ($this->region->getWorldRegionStackableUnits() as $unit) {
-            $category = $this->gameUnitRegistry->find($unit->getGameUnit())->getGameUnitCategory();
-            if ($category === GameUnitCategory::TROOPS) {
-                $troops += $unit->getAmount();
-            }
-        }
-
-        $sheltered = min((new Bunker())->getCapacity($bunker->getLevel(), $bunker->getHealth()), $troops);
-
-        return Bunker::DAMAGE_REDUCTION * $sheltered / $troops;
+        return (new Bunker())->getProtection($bunker->getLevel(), $bunker->getHealth());
     }
 
     protected function getOperationUnit(): GameUnit

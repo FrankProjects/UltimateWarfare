@@ -62,15 +62,15 @@ class SniperAttackTest extends OperationTestCase
         self::assertSame(['SNIPER' => 83], $this->getUnits($this->source));
     }
 
-    public function testBunkerProtectsShelteredTroops(): void
+    public function testBunkerProtectsTroops(): void
     {
         WorldRegionStackableUnit::create($this->target, GameUnitEnum::SOLDIER, 1000);
         $this->addBuilding(GameUnitEnum::BUNKER, 5);
 
         $this->createAttack(100)->processSuccess();
 
-        // Half of the troops is sheltered and takes half the losses: 225 instead of 300 kills
-        self::assertSame(['SOLDIER' => 775], $this->getUnits($this->target));
+        // A level 5 bunker prevents 37% of the losses: 189 instead of 300 kills
+        self::assertSame(['SOLDIER' => 811], $this->getUnits($this->target));
     }
 
     public function testLastSoldierCanBeKilledAndIsRemoved(): void

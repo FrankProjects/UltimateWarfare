@@ -20,7 +20,7 @@ final readonly class NavalBombardmentOperation extends Operation
             description: "Bombard a coastal enemy region with cruisers. Always hits and destroys up to 20%"
                 . " of the ground troops; a quarter of the firepower damages the Bunker, Anti Aircraft Gun and"
                 . " Mine Field."
-                . " A Bunker protects the troops it shelters. Enemy Artillery fires back and destroys up to 30%"
+                . " A Bunker reduces the troop losses. Enemy Artillery fires back and destroys up to 30%"
                 . " of your cruisers. The cruisers in the region need 30 minutes to reload afterwards."
                 . " The enemy always receives a report with your name.",
             enabled: true,
