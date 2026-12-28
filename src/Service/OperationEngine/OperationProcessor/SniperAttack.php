@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace FrankProjects\UltimateWarfare\Service\OperationEngine\OperationProcessor;
 
-use FrankProjects\UltimateWarfare\Entity\Enum\GameUnitCategory;
 use FrankProjects\UltimateWarfare\Entity\Enum\GameUnitEnum;
-use FrankProjects\UltimateWarfare\Entity\GameUnit\Bunker;
 use FrankProjects\UltimateWarfare\Entity\WorldRegionStackableUnit;
 use FrankProjects\UltimateWarfare\Service\OperationEngine\OperationProcessor;
 use RuntimeException;
@@ -123,42 +121,7 @@ final class SniperAttack extends OperationProcessor
             $losses[$largest] = 1;
         }
 
-        $killed = [];
-        foreach ($targets as $index => $target) {
-            if ($losses[$index] === 0) {
-                continue;
-            }
-
-            $gameUnit = $this->gameUnitRegistry->find($target->getGameUnit());
-            $name = $losses[$index] === 1 ? $gameUnit->getName() : $gameUnit->getNameMulti();
-            $killed[] = "{$losses[$index]} {$name}";
-            $this->removeUnits($target, $losses[$index]);
-        }
-
-        return implode(', ', $killed);
-    }
-
-    /**
-     * The share of kills prevented by the Bunker, which shelters all kinds of troops like it does in battle
-     */
-    private function getBunkerProtection(): float
-    {
-        $bunker = $this->region->getLeveledUnit(GameUnitEnum::BUNKER);
-        if ($bunker === null) {
-            return 0.0;
-        }
-
-        $troops = 0;
-        foreach ($this->region->getWorldRegionStackableUnits() as $unit) {
-            $category = $this->gameUnitRegistry->find($unit->getGameUnit())->getGameUnitCategory();
-            if ($category === GameUnitCategory::TROOPS) {
-                $troops += $unit->getAmount();
-            }
-        }
-
-        $sheltered = min((new Bunker())->getCapacity($bunker->getLevel(), $bunker->getHealth()), $troops);
-
-        return Bunker::DAMAGE_REDUCTION * $sheltered / $troops;
+        return $this->removeLosses($targets, $losses);
     }
 
     /**

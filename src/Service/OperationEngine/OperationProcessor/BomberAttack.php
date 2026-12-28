@@ -6,7 +6,6 @@ namespace FrankProjects\UltimateWarfare\Service\OperationEngine\OperationProcess
 
 use FrankProjects\UltimateWarfare\Entity\Enum\GameUnitCategory;
 use FrankProjects\UltimateWarfare\Entity\Enum\GameUnitEnum;
-use FrankProjects\UltimateWarfare\Entity\GameUnit;
 use FrankProjects\UltimateWarfare\Entity\GameUnit\AntiAircraftGun;
 use FrankProjects\UltimateWarfare\Entity\GameUnit\RadarStation;
 use FrankProjects\UltimateWarfare\Entity\WorldRegionLeveledUnit;
@@ -130,7 +129,7 @@ final class BomberAttack extends OperationProcessor
     private function getAircraftLost(float $lossRatio): int
     {
         $airDefence = $this->getAirDefence();
-        $healthPool = $this->amount * $this->getHealth($this->getAircraft()->getGameUnitEnum());
+        $healthPool = $this->amount * $this->getHealth($this->getOperationUnit()->getGameUnitEnum());
         $lostRatio = self::MAX_AIRCRAFT_LOST_RATIO * $airDefence / ($airDefence + $healthPool);
 
         return (int) round($this->amount * $lostRatio * $lossRatio);
@@ -190,26 +189,11 @@ final class BomberAttack extends OperationProcessor
         return $this->amount * $this->getGroundAttack() * self::BOMB_POWER_RATIO;
     }
 
-    private function getGroundAttack(): int
-    {
-        return $this->getAircraft()->getBattleStats()->getGroundBattleStats()->getAttack();
-    }
-
-    private function getAircraft(): GameUnit
-    {
-        $gameUnitEnum = $this->operation->getGameUnit();
-        if ($gameUnitEnum === null) {
-            throw new RuntimeException("Operation {$this->operation->getName()} has no aircraft");
-        }
-
-        return $this->gameUnitRegistry->find($gameUnitEnum);
-    }
-
     private function logAircraftLost(int $aircraftLost): void
     {
         if ($aircraftLost > 0) {
             $this->addToOperationLog(
-                "The enemy air defence shot down {$aircraftLost} of our {$this->getAircraft()->getNameMulti()}."
+                "The enemy air defence shot down {$aircraftLost} of our {$this->getOperationUnit()->getNameMulti()}."
             );
         }
     }
@@ -219,7 +203,7 @@ final class BomberAttack extends OperationProcessor
         $reportText = "{$attacker} launched a {$this->operation->getName()}"
             . " against region {$this->region->getX()}, {$this->region->getY()} and {$result}.";
         if ($aircraftLost > 0) {
-            $reportText .= " Our air defence shot down {$aircraftLost} {$this->getAircraft()->getNameMulti()}.";
+            $reportText .= " Our air defence shot down {$aircraftLost} {$this->getOperationUnit()->getNameMulti()}.";
         }
 
         $this->reportCreator->createReport($this->getTargetRegionPlayer(), time(), $reportText);

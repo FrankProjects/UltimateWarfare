@@ -103,52 +103,9 @@ final class SubmarineAttack extends OperationProcessor
         $power = $this->amount * $this->getSeaAttack() * self::TORPEDO_POWER_RATIO;
         $sunkRatio = min(self::MAX_SUNK_RATIO, $power / $healthPool) * $damageRatio;
 
-        $losses = [];
-        foreach ($ships as $index => $ship) {
-            $losses[$index] = (int) round($ship->getAmount() * $sunkRatio);
-        }
+        $sunk = $this->removeShare($ships, $sunkRatio, $power * $damageRatio);
 
-        if (array_sum($losses) === 0) {
-            $index = $this->findToughestShip($ships, $power * $damageRatio);
-            if ($index === null) {
-                return 'no ships';
-            }
-            $losses[$index] = 1;
-        }
-
-        $sunk = [];
-        foreach ($ships as $index => $ship) {
-            if ($losses[$index] === 0) {
-                continue;
-            }
-
-            $gameUnit = $this->gameUnitRegistry->find($ship->getGameUnit());
-            $name = $losses[$index] === 1 ? $gameUnit->getName() : $gameUnit->getNameMulti();
-            $sunk[] = "{$losses[$index]} {$name}";
-            $this->removeUnits($ship, $losses[$index]);
-        }
-
-        return implode(', ', $sunk);
-    }
-
-    /**
-     * The toughest ship the power can sink, so a few ships are not safe because their losses round to 0
-     *
-     * @param list<WorldRegionStackableUnit> $ships
-     */
-    private function findToughestShip(array $ships, float $power): ?int
-    {
-        $toughest = null;
-        $toughestHealth = 0;
-        foreach ($ships as $index => $ship) {
-            $health = $this->getHealth($ship->getGameUnit());
-            if ($health <= $power && $health > $toughestHealth) {
-                $toughest = $index;
-                $toughestHealth = $health;
-            }
-        }
-
-        return $toughest;
+        return $sunk === '' ? 'no ships' : $sunk;
     }
 
     /**

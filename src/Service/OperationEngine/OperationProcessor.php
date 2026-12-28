@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace FrankProjects\UltimateWarfare\Service\OperationEngine;
 
+use FrankProjects\UltimateWarfare\Entity\Enum\GameUnitCategory;
 use FrankProjects\UltimateWarfare\Entity\Enum\GameUnitEnum;
+use FrankProjects\UltimateWarfare\Entity\GameUnit;
+use FrankProjects\UltimateWarfare\Entity\GameUnit\Bunker;
 use FrankProjects\UltimateWarfare\Entity\Operation;
 use FrankProjects\UltimateWarfare\Entity\Player;
 use FrankProjects\UltimateWarfare\Entity\WorldRegion;
@@ -172,6 +175,110 @@ abstract class OperationProcessor implements OperationInterface
                 return;
             }
         }
+    }
+
+    /**
+     * Removes the same share of every type of unit
+     *
+     * @param list<WorldRegionStackableUnit> $units
+     * @param float $power If all losses round to 0, the toughest unit this power can destroy is lost, so a few units
+     *                     are not safe
+     * @return string The units lost, for the reports; empty if there are none
+     */
+    protected function removeShare(array $units, float $share, float $power): string
+    {
+        $losses = [];
+        foreach ($units as $index => $unit) {
+            $losses[$index] = (int) round($unit->getAmount() * $share);
+        }
+
+        if (array_sum($losses) === 0) {
+            $toughest = $this->findToughestUnit($units, $power);
+            if ($toughest === null) {
+                return '';
+            }
+            $losses[$toughest] = 1;
+        }
+
+        return $this->removeLosses($units, $losses);
+    }
+
+    /**
+     * @param list<WorldRegionStackableUnit> $units
+     * @param array<int, int> $losses The amount lost of every unit, by the same index
+     * @return string The units lost, for the reports
+     */
+    protected function removeLosses(array $units, array $losses): string
+    {
+        $lost = [];
+        foreach ($units as $index => $unit) {
+            if ($losses[$index] === 0) {
+                continue;
+            }
+
+            $gameUnit = $this->gameUnitRegistry->find($unit->getGameUnit());
+            $name = $losses[$index] === 1 ? $gameUnit->getName() : $gameUnit->getNameMulti();
+            $lost[] = "{$losses[$index]} {$name}";
+            $this->removeUnits($unit, $losses[$index]);
+        }
+
+        return implode(', ', $lost);
+    }
+
+    /**
+     * @param list<WorldRegionStackableUnit> $units
+     */
+    private function findToughestUnit(array $units, float $power): ?int
+    {
+        $toughest = null;
+        $toughestHealth = -1;
+        foreach ($units as $index => $unit) {
+            $health = $this->getHealth($unit->getGameUnit());
+            if ($health <= $power && $health > $toughestHealth) {
+                $toughest = $index;
+                $toughestHealth = $health;
+            }
+        }
+
+        return $toughest;
+    }
+
+    /**
+     * The share of losses prevented by the Bunker, which shelters all kinds of troops
+     */
+    protected function getBunkerProtection(): float
+    {
+        $bunker = $this->region->getLeveledUnit(GameUnitEnum::BUNKER);
+        if ($bunker === null) {
+            return 0.0;
+        }
+
+        $troops = 0;
+        foreach ($this->region->getWorldRegionStackableUnits() as $unit) {
+            $category = $this->gameUnitRegistry->find($unit->getGameUnit())->getGameUnitCategory();
+            if ($category === GameUnitCategory::TROOPS) {
+                $troops += $unit->getAmount();
+            }
+        }
+
+        $sheltered = min((new Bunker())->getCapacity($bunker->getLevel(), $bunker->getHealth()), $troops);
+
+        return Bunker::DAMAGE_REDUCTION * $sheltered / $troops;
+    }
+
+    protected function getOperationUnit(): GameUnit
+    {
+        $gameUnitEnum = $this->operation->getGameUnit();
+        if ($gameUnitEnum === null) {
+            throw new RuntimeException("Operation {$this->operation->getName()} has no unit");
+        }
+
+        return $this->gameUnitRegistry->find($gameUnitEnum);
+    }
+
+    protected function getGroundAttack(): int
+    {
+        return $this->getOperationUnit()->getBattleStats()->getGroundBattleStats()->getAttack();
     }
 
     /**

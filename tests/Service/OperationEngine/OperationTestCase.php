@@ -31,6 +31,11 @@ abstract class OperationTestCase extends TestCase
     protected WorldRegion $target;
     protected string $report = '';
 
+    /**
+     * @var list<WorldRegion>
+     */
+    protected array $adjacentRegions = [];
+
     #[\Override]
     protected function setUp(): void
     {
@@ -93,6 +98,9 @@ abstract class OperationTestCase extends TestCase
             $this->report = $report->getReport();
         });
 
+        $regionRepository = self::createStub(WorldRegionRepository::class);
+        $regionRepository->method('findAdjacentRegions')->willReturn($this->adjacentRegions);
+
         return OperationProcessor::factory(
             $this->target,
             $operation,
@@ -102,7 +110,7 @@ abstract class OperationTestCase extends TestCase
             self::createStub(PlayerRepository::class),
             $unitRepository,
             $buildingRepository,
-            self::createStub(WorldRegionRepository::class),
+            $regionRepository,
             self::createStub(ConstructionRepository::class),
             new GameUnitRegistry()
         );
