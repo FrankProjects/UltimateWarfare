@@ -17,7 +17,7 @@ jobs:
 
     steps:
       - name: "Checkout"
-        uses: "actions/checkout@v4"
+        uses: "actions/checkout@v7"
         with:
           fetch-depth: 2
 
@@ -28,10 +28,14 @@ jobs:
           coverage: "xdebug"
           ini-values: "zend.assertions=1"
 
+      - name: "Determine Composer cache directory"
+        id: "composer-cache"
+        run: 'echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"'
+
       - name: "Cache dependencies installed with composer"
-        uses: "actions/cache@v4"
+        uses: "actions/cache@v6"
         with:
-          path: "~/.composer/cache"
+          path: "${{ steps.composer-cache.outputs.dir }}"
           key: "php-${{ matrix.php-version }}-composer-locked-${{ hashFiles('composer.lock') }}"
           restore-keys: "php-${{ matrix.php-version }}-composer-locked-"
 
