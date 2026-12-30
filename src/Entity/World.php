@@ -16,6 +16,8 @@ class World
     private const int STATUS_RUNNING = 1;
     private const int STATUS_FINISHED = 2;
 
+    public const int DEFAULT_DURATION_SECONDS = 3600 * 24 * 365;
+
     private int $id;
     private string $name = '';
     /** @var resource|string|null */
@@ -158,7 +160,7 @@ class World
         return $this->maxPlayers;
     }
 
-    public function setStarttime(int $startTimestamp): void
+    public function setStartTimestamp(int $startTimestamp): void
     {
         $this->startTimestamp = $startTimestamp;
     }

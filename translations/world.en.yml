@@ -1,5 +1,7 @@
 label:
   description: Description
+  startDate: Start date
+  endDate: End date
   federation: Federation
   federationLimit: Federation limit
   market: Market

@@ -46,8 +46,8 @@ final class WorldGeneratorService
         $world->setName('Game World #' . $world->getId());
         $world->setDescription('Standard generated game world');
         $world->setPublic(true);
-        $world->setStarttime(time());
-        $world->setEndTimestamp(time() + 3600 * 24 * 365);
+        $world->setStartTimestamp(time());
+        $world->setEndTimestamp(time() + World::DEFAULT_DURATION_SECONDS);
         $world->setMaxPlayers(100);
         $world->setFederationLimit(10);
         $world->setStatus(1);

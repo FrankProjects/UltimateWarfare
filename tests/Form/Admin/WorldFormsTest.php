@@ -43,6 +43,8 @@ final class WorldFormsTest extends TypeTestCase
             'description' => 'Test description',
             'status' => '1',
             'maxPlayers' => '50',
+            'startTimestamp' => '2026-01-01',
+            'endTimestamp' => '2027-01-01',
             'federationLimit' => '5',
             'resources' => self::validResources(),
         ];
@@ -85,6 +87,8 @@ final class WorldFormsTest extends TypeTestCase
         self::assertSame(1, $world->getStatus());
         self::assertSame(50, $world->getMaxPlayers());
         self::assertSame(5, $world->getFederationLimit());
+        self::assertSame('2026-01-01', date('Y-m-d', $world->getStartTimestamp()));
+        self::assertSame('2027-01-01', date('Y-m-d', $world->getEndTimestamp()));
         self::assertSame(1000, $world->getResources()->getCash());
     }
 
@@ -98,6 +102,8 @@ final class WorldFormsTest extends TypeTestCase
             'empty max players' => [['maxPlayers' => ''] + self::validWorld()],
             'decimal max players' => [['maxPlayers' => '10.5'] + self::validWorld()],
             'zero federation limit' => [['federationLimit' => '0'] + self::validWorld()],
+            'malformed start date' => [['startTimestamp' => 'abc'] + self::validWorld()],
+            'end date before 1970' => [['endTimestamp' => '1960-01-01'] + self::validWorld()],
             'negative cash' => [['resources' => ['cash' => '-1'] + self::validResources()] + self::validWorld()],
         ];
     }
@@ -125,6 +131,20 @@ final class WorldFormsTest extends TypeTestCase
 
         self::assertTrue($form->isValid());
         self::assertSame(0, $world->getStatus());
+    }
+
+    public function testWorldEmptyDateMeansZero(): void
+    {
+        $world = new World();
+        $world->setStartTimestamp(1767225600);
+        $world->setEndTimestamp(1798761600);
+        $form = $this->factory->create(WorldType::class, $world);
+
+        $form->submit(['startTimestamp' => '', 'endTimestamp' => ''] + self::validWorld());
+
+        self::assertTrue($form->isValid());
+        self::assertSame(0, $world->getStartTimestamp());
+        self::assertSame(0, $world->getEndTimestamp());
     }
 
     public function testWorldEmptyResourceMeansZero(): void
