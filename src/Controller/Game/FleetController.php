@@ -9,6 +9,7 @@ use FrankProjects\UltimateWarfare\Entity\Enum\GameUnitCategory;
 use FrankProjects\UltimateWarfare\Entity\Enum\GameUnitEnum;
 use FrankProjects\UltimateWarfare\Entity\WorldRegion;
 use FrankProjects\UltimateWarfare\Exception\WorldRegionNotFoundException;
+use FrankProjects\UltimateWarfare\Repository\AttackCooldownRepository;
 use FrankProjects\UltimateWarfare\Repository\GameUnitRegistry;
 use FrankProjects\UltimateWarfare\Service\Action\FleetActionService;
 use FrankProjects\UltimateWarfare\Service\Action\RegionActionService;
@@ -21,6 +22,7 @@ use Throwable;
 
 final class FleetController extends BaseGameController
 {
+    private AttackCooldownRepository $attackCooldownRepository;
     private FleetActionService $fleetActionService;
     private RegionActionService $regionActionService;
     private GameUnitRegistry $gameUnitRegistry;
@@ -28,12 +30,14 @@ final class FleetController extends BaseGameController
     private FleetRouteService $fleetRouteService;
 
     public function __construct(
+        AttackCooldownRepository $attackCooldownRepository,
         FleetActionService $fleetActionService,
         RegionActionService $regionActionService,
         GameUnitRegistry $gameUnitRegistry,
         DistanceCalculator $distanceCalculator,
         FleetRouteService $fleetRouteService
     ) {
+        $this->attackCooldownRepository = $attackCooldownRepository;
         $this->fleetActionService = $fleetActionService;
         $this->regionActionService = $regionActionService;
         $this->gameUnitRegistry = $gameUnitRegistry;
@@ -45,6 +49,7 @@ final class FleetController extends BaseGameController
     {
         $player = $this->getPlayer();
         $currentTime = time();
+        $attackCooldowns = $this->attackCooldownRepository->findActiveTimestampsByPlayer($player);
         $fleets = [];
 
         foreach ($player->getFleets() as $fleet) {
@@ -75,6 +80,7 @@ final class FleetController extends BaseGameController
                 'targetIsOpenSea' => $targetRegion->isWater() && $targetPlayer === null,
                 'hasArrived' => $hasArrived,
                 'timeLeft' => max(0, $arriveTime - $currentTime),
+                'attackCooldownLeft' => max(0, ($attackCooldowns[$fleet->getId()] ?? 0) - $currentTime),
                 'arriveAt' => date('Y-m-d H:i:s', $arriveTime),
                 'units' => $units,
                 'morale' => $fleet->getMorale(),

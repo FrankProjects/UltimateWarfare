@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace FrankProjects\UltimateWarfare\Service;
 
+use FrankProjects\UltimateWarfare\Entity\AttackCooldown;
 use FrankProjects\UltimateWarfare\Entity\BattleSummary;
 use FrankProjects\UltimateWarfare\Entity\Enum\GameUnitCategory;
 use FrankProjects\UltimateWarfare\Entity\Fleet;
@@ -12,6 +13,7 @@ use FrankProjects\UltimateWarfare\Entity\Player;
 use FrankProjects\UltimateWarfare\Entity\WorldRegion;
 use FrankProjects\UltimateWarfare\Entity\WorldRegionLeveledUnit;
 use FrankProjects\UltimateWarfare\Entity\WorldRegionStackableUnit;
+use FrankProjects\UltimateWarfare\Repository\AttackCooldownRepository;
 use FrankProjects\UltimateWarfare\Repository\BattleSummaryRepository;
 use FrankProjects\UltimateWarfare\Repository\EntityLockRepository;
 use FrankProjects\UltimateWarfare\Repository\GameUnitRegistry;
@@ -27,6 +29,8 @@ use RuntimeException;
 
 final class BattleEngine
 {
+    private const int ATTACK_COOLDOWN_SECONDS = 600;
+
     private BattleUpdaterService $battleUpdaterService;
     private BattleReportCreator $battleReportCreator;
     private NetWorthUpdaterService $netWorthUpdaterService;
@@ -37,6 +41,7 @@ final class BattleEngine
     private EntityLockRepository $entityLockRepository;
     private BattleReinforcementService $battleReinforcementService;
     private MoraleUpdaterService $moraleUpdaterService;
+    private AttackCooldownRepository $attackCooldownRepository;
 
     public function __construct(
         BattleUpdaterService $battleUpdaterService,
@@ -48,7 +53,8 @@ final class BattleEngine
         PlayerStateUpdaterService $playerStateUpdaterService,
         EntityLockRepository $entityLockRepository,
         BattleReinforcementService $battleReinforcementService,
-        MoraleUpdaterService $moraleUpdaterService
+        MoraleUpdaterService $moraleUpdaterService,
+        AttackCooldownRepository $attackCooldownRepository
     ) {
         $this->battleUpdaterService = $battleUpdaterService;
         $this->battleReportCreator = $battleReportCreator;
@@ -60,6 +66,7 @@ final class BattleEngine
         $this->entityLockRepository = $entityLockRepository;
         $this->battleReinforcementService = $battleReinforcementService;
         $this->moraleUpdaterService = $moraleUpdaterService;
+        $this->attackCooldownRepository = $attackCooldownRepository;
     }
 
     /**
@@ -178,6 +185,7 @@ final class BattleEngine
             }
         } else {
             $battleResults->addAftermathLog($this->getDefeatBattleLog($battleResults));
+            $this->startAttackCooldown($fleet, $now + self::ATTACK_COOLDOWN_SECONDS);
         }
         $retreatedGameUnits = array_merge(
             [],
@@ -477,6 +485,8 @@ final class BattleEngine
             throw new RuntimeException("You can not attack yourself");
         }
 
+        $this->ensureNoAttackCooldown($fleet);
+
         if ($targetPlayer->isLastRegionProtected()) {
             throw new RuntimeException("Target player has only 1 region left and played in the last 7 days");
         }
@@ -494,6 +504,34 @@ final class BattleEngine
                 "Your aircraft can't attack at sea: they lost the region they have to fly back to"
             );
         }
+    }
+
+    /**
+     * The cooldown belongs to the source and target region, so recalling and sending the units again doesn't
+     * avoid it; fleets from other regions can still attack
+     */
+    private function ensureNoAttackCooldown(Fleet $fleet): void
+    {
+        $cooldown = $this->attackCooldownRepository->findByWorldRegions(
+            $fleet->getWorldRegion(),
+            $fleet->getTargetWorldRegion()
+        );
+        $remaining = ($cooldown?->getCooldownUntil() ?? 0) - time();
+        if ($remaining > 0) {
+            $minutes = intdiv($remaining, 60);
+            $seconds = $remaining % 60;
+            throw new RuntimeException("Fleet is regrouping after a lost battle. Ready in {$minutes}m {$seconds}s");
+        }
+    }
+
+    private function startAttackCooldown(Fleet $fleet, int $cooldownUntil): void
+    {
+        $worldRegion = $fleet->getWorldRegion();
+        $targetWorldRegion = $fleet->getTargetWorldRegion();
+        $cooldown = $this->attackCooldownRepository->findByWorldRegions($worldRegion, $targetWorldRegion)
+            ?? AttackCooldown::create($worldRegion, $targetWorldRegion, $cooldownUntil);
+        $cooldown->setCooldownUntil($cooldownUntil);
+        $this->attackCooldownRepository->save($cooldown);
     }
 
     private function hasAircraft(Fleet $fleet): bool

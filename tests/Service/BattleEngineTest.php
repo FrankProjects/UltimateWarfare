@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace FrankProjects\UltimateWarfare\Tests\Service;
 
 use DateTimeImmutable;
+use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\EntityManagerInterface;
+use FrankProjects\UltimateWarfare\Entity\AttackCooldown;
 use FrankProjects\UltimateWarfare\Entity\Enum\GameUnitEnum;
 use FrankProjects\UltimateWarfare\Entity\Fleet;
 use FrankProjects\UltimateWarfare\Entity\FleetUnit;
@@ -15,6 +17,7 @@ use FrankProjects\UltimateWarfare\Entity\User;
 use FrankProjects\UltimateWarfare\Entity\World;
 use FrankProjects\UltimateWarfare\Entity\WorldRegion;
 use FrankProjects\UltimateWarfare\Entity\WorldRegionStackableUnit;
+use FrankProjects\UltimateWarfare\Repository\AttackCooldownRepository;
 use FrankProjects\UltimateWarfare\Repository\BattleSummaryRepository;
 use FrankProjects\UltimateWarfare\Repository\ConstructionRepository;
 use FrankProjects\UltimateWarfare\Repository\FederationNewsRepository;
@@ -81,6 +84,55 @@ class BattleEngineTest extends TestCase
         self::assertFalse($battleResult->hasWon());
         self::assertSame(3, $submarines->getAmount());
         self::assertSame($this->defender, $this->sea->getPlayer());
+    }
+
+    public function testRegionCanNotBeAttackedAgainFromTheSameRegionRightAfterALostBattle(): void
+    {
+        WorldRegionStackableUnit::create($this->sea, GameUnitEnum::SUBMARINE, 5);
+        /** @var ArrayCollection<int, AttackCooldown> $cooldowns */
+        $cooldowns = new ArrayCollection();
+        $attackCooldownRepository = self::createStub(AttackCooldownRepository::class);
+        $attackCooldownRepository->method('findByWorldRegions')->willReturnCallback(
+            fn (WorldRegion $worldRegion, WorldRegion $targetWorldRegion): ?AttackCooldown => $cooldowns->findFirst(
+                fn (int $key, AttackCooldown $cooldown): bool => $cooldown->getWorldRegion() === $worldRegion
+                    && $cooldown->getTargetWorldRegion() === $targetWorldRegion
+            )
+        );
+        $attackCooldownRepository->method('save')->willReturnCallback(
+            function (AttackCooldown $cooldown) use ($cooldowns): void {
+                $cooldowns->add($cooldown);
+            }
+        );
+        $battleEngine = $this->createBattleEngine($attackCooldownRepository);
+
+        self::assertFalse($battleEngine->battle($this->createFleet(GameUnitEnum::BOMBER, 24))->hasWon());
+        self::assertCount(1, $cooldowns);
+        $cooldown = $cooldowns->first();
+        self::assertInstanceOf(AttackCooldown::class, $cooldown);
+        self::assertEqualsWithDelta(time() + 600, $cooldown->getCooldownUntil(), 5);
+
+        // A fleet from another region can still attack
+        $otherFleet = $this->createFleet(GameUnitEnum::BOMBER, 1);
+        $otherFleet->setWorldRegion($this->createRegion(WorldRegion::TYPE_GRASSLAND, 4, $this->attacker));
+        self::assertFalse($battleEngine->battle($otherFleet)->hasWon());
+
+        // Another fleet from the same region can't
+        $this->expectExceptionMessage('Fleet is regrouping after a lost battle');
+        $battleEngine->battle($this->createFleet(GameUnitEnum::BOMBER, 100));
+    }
+
+    public function testRegionCanBeAttackedAgainAfterTheCooldown(): void
+    {
+        WorldRegionStackableUnit::create($this->sea, GameUnitEnum::SUBMARINE, 2);
+        $attackCooldownRepository = $this->createMock(AttackCooldownRepository::class);
+        $attackCooldownRepository->method('findByWorldRegions')
+            ->willReturn(AttackCooldown::create($this->source, $this->sea, time()));
+        $attackCooldownRepository->expects(self::never())->method('save');
+
+        $battleResult = $this->createBattleEngine($attackCooldownRepository)
+            ->battle($this->createFleet(GameUnitEnum::BOMBER, 24));
+
+        self::assertTrue($battleResult->hasWon());
     }
 
     public function testSubmarinesWinAtSeaAndOccupyTheRegion(): void
@@ -217,7 +269,7 @@ class BattleEngineTest extends TestCase
         return $fleet;
     }
 
-    private function createBattleEngine(): BattleEngine
+    private function createBattleEngine(?AttackCooldownRepository $attackCooldownRepository = null): BattleEngine
     {
         $gameUnitRegistry = new GameUnitRegistry();
         $moraleUpdaterService = new MoraleUpdaterService($gameUnitRegistry);
@@ -253,7 +305,8 @@ class BattleEngineTest extends TestCase
             $this->createPlayerStateUpdaterService(),
             $this->createEntityLockRepository(),
             new BattleReinforcementService($worldRegionRepository, $stackableUnitRepository, $gameUnitRegistry),
-            $moraleUpdaterService
+            $moraleUpdaterService,
+            $attackCooldownRepository ?? self::createStub(AttackCooldownRepository::class)
         );
     }
 }

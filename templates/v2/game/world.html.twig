@@ -85,6 +85,7 @@
                     timestampArrive: {{ fleet.timestampArrive }},
                     hasArrived: {{ fleet.hasArrived ? 'true' : 'false' }},
                     eta: {{ fleet.eta }},
+                    attackCooldownUntil: {{ fleet.attackCooldownUntil }},
                     unitCount: {{ fleet.unitCount }},
                     units: {{ fleet.units|json_encode|raw }}
                 }{% if not loop.last %},{% endif %}

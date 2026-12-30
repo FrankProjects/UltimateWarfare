@@ -11,6 +11,7 @@ use FrankProjects\UltimateWarfare\Entity\GameUnit;
 use FrankProjects\UltimateWarfare\Entity\Player;
 use FrankProjects\UltimateWarfare\Entity\WorldRegion;
 use FrankProjects\UltimateWarfare\Exception\WorldRegionNotFoundException;
+use FrankProjects\UltimateWarfare\Repository\AttackCooldownRepository;
 use FrankProjects\UltimateWarfare\Repository\GameUnitRegistry;
 use FrankProjects\UltimateWarfare\Service\Action\FleetActionService;
 use FrankProjects\UltimateWarfare\Service\Action\RegionActionService;
@@ -22,17 +23,20 @@ use Throwable;
 
 final class AttackController extends BaseGameController
 {
+    private AttackCooldownRepository $attackCooldownRepository;
     private FleetActionService $fleetActionService;
     private RegionActionService $regionActionService;
     private GameUnitRegistry $gameUnitRegistry;
     private FleetRouteService $fleetRouteService;
 
     public function __construct(
+        AttackCooldownRepository $attackCooldownRepository,
         FleetActionService $fleetActionService,
         RegionActionService $regionActionService,
         GameUnitRegistry $gameUnitRegistry,
         FleetRouteService $fleetRouteService
     ) {
+        $this->attackCooldownRepository = $attackCooldownRepository;
         $this->fleetActionService = $fleetActionService;
         $this->regionActionService = $regionActionService;
         $this->gameUnitRegistry = $gameUnitRegistry;
@@ -308,6 +312,8 @@ final class AttackController extends BaseGameController
                 'timestampArrive' => $fleet->getTimestampArrive(),
                 'hasArrived' => false,
                 'eta' => max(0, $fleet->getTimestampArrive() - time()),
+                'attackCooldownUntil' => $this->attackCooldownRepository
+                    ->findByWorldRegions($playerRegion, $targetRegion)?->getCooldownUntil() ?? 0,
                 'unitCount' => $totalUnitCount,
                 'units' => $sentUnits,
             ],

@@ -40,7 +40,10 @@ class FleetManager {
     startETACountdown() {
         this.stopETACountdown();
 
-        if ([...this.fleets, ...this.detectedFleets].some(f => !f.hasArrived)) {
+        if (
+            [...this.fleets, ...this.detectedFleets].some(f => !f.hasArrived)
+            || this.fleets.some(f => this.getAttackCooldown(f) > 0)
+        ) {
             this.etaUpdateInterval = setInterval(() => {
                 // Update animation offset for fleet line
                 const currentTime = Date.now();
@@ -87,9 +90,30 @@ class FleetManager {
             }
         });
 
-        if (!hasInTransitFleets) {
+        if (!hasInTransitFleets && !this.fleets.some(f => this.getAttackCooldown(f) > 0)) {
             this.stopETACountdown();
         }
+    }
+
+    /**
+     * Seconds until the fleet can attack after a battle lost from its source region, 0 when it can attack
+     */
+    getAttackCooldown(fleet) {
+        return Math.max(0, (fleet.attackCooldownUntil || 0) - Math.floor(Date.now() / 1000));
+    }
+
+    /**
+     * Disable the attack button with a countdown while the fleet can't attack after a lost battle
+     */
+    updateAttackButton(widget, fleet) {
+        // There is no attack button on a reinforcement, or while an action is being handled
+        const button = widget.querySelector('.fleet-widget-btn.attack');
+        if (!button) return;
+
+        const cooldown = this.getAttackCooldown(fleet);
+        button.disabled = cooldown > 0;
+        button.title = cooldown > 0 ? 'Regrouping after a lost battle' : '';
+        button.textContent = cooldown > 0 ? 'Attack in ' + this.formatETA(cooldown) : 'Attack';
     }
 
     /**
@@ -326,10 +350,11 @@ class FleetManager {
 
             if (fleet.hasArrived) {
                 if (existing && existing.dataset.fleetState === 'arrived') {
-                    // Update position only
+                    // Update position and attack cooldown only
                     existing.style.display = '';
                     existing.style.left = posX + 'px';
                     existing.style.top = posY + 'px';
+                    this.updateAttackButton(existing, fleet);
                 } else {
                     // State changed or new — create widget
                     if (existing) existing.remove();
@@ -426,6 +451,8 @@ class FleetManager {
 
         widget.style.left = posX + 'px';
         widget.style.top = posY + 'px';
+
+        this.updateAttackButton(widget, fleet);
 
         // Attach event listeners based on button type
         if (isReinforcement) {
@@ -641,14 +668,28 @@ class FleetManager {
      * a lost battle only changes the (masked) defending units and keeps the survivors in the fleet.
      */
     applyBattleResult(fleetId, result) {
+        const attackingFleet = this.fleets.find(f => f.id === fleetId);
         if (result.fleetUnits.length > 0) {
-            const fleet = this.fleets.find(f => f.id === fleetId);
-            if (fleet) {
-                fleet.units = result.fleetUnits;
-                fleet.unitCount = result.fleetUnits.reduce((sum, unit) => sum + unit.amount, 0);
+            if (attackingFleet) {
+                attackingFleet.units = result.fleetUnits;
+                attackingFleet.unitCount = result.fleetUnits.reduce((sum, unit) => sum + unit.amount, 0);
             }
         } else {
             this.removeFleet(fleetId);
+        }
+
+        if (!result.hasWon && attackingFleet) {
+            // The cooldown applies to all your fleets from the same source region to this region
+            this.fleets.forEach(f => {
+                if (
+                    f.targetRegionId === result.regionId
+                    && f.sourceX === attackingFleet.sourceX
+                    && f.sourceY === attackingFleet.sourceY
+                ) {
+                    f.attackCooldownUntil = result.attackCooldownUntil;
+                }
+            });
+            this.startETACountdown();
         }
 
         if (result.hasWon) {
