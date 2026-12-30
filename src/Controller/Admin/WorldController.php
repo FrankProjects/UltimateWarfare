@@ -35,9 +35,7 @@ final class WorldController extends BaseController
 
     public function create(Request $request): Response
     {
-        $world = new World();
-        $world->setStartTimestamp(time());
-        $world->setEndTimestamp(time() + World::DEFAULT_DURATION_SECONDS);
+        $world = World::createWithDefaults();
         $form = $this->createForm(WorldType::class, $world);
 
         $form->handleRequest($request);

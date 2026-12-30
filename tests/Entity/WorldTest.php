@@ -51,6 +51,19 @@ class WorldTest extends TestCase
         self::assertTrue($world->isJoinableForUser(new User()));
     }
 
+    public function testWorldWithDefaultsIsRunningAndHasLimitsAndStartingResources(): void
+    {
+        $world = World::createWithDefaults();
+
+        self::assertTrue($world->isRunning());
+        self::assertSame(100, $world->getMaxPlayers());
+        self::assertSame(10, $world->getFederationLimit());
+        self::assertSame(25000, $world->getResources()->getCash());
+        self::assertSame(1000, $world->getResources()->getFood());
+        self::assertSame(200, $world->getResources()->getSteel());
+        self::assertSame(500, $world->getResources()->getWood());
+    }
+
     /**
      * @return array<string, array{int, int, int}>
      */

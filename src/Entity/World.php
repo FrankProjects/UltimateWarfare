@@ -15,7 +15,7 @@ class World
     public const int STATUS_RUNNING = 1;
     public const int STATUS_FINISHED = 2;
 
-    public const int DEFAULT_DURATION_SECONDS = 3600 * 24 * 365;
+    private const int DEFAULT_DURATION_SECONDS = 3600 * 24 * 365;
 
     private int $id;
     private string $name = '';
@@ -56,6 +56,24 @@ class World
         $this->federations = new ArrayCollection();
         $this->resources = new Resources();
         $this->mapConfiguration = new MapConfiguration();
+    }
+
+    /**
+     * A world that starts now, runs for a year and has the standard limits and starting resources
+     */
+    public static function createWithDefaults(): self
+    {
+        $world = new self();
+        $world->startTimestamp = time();
+        $world->endTimestamp = $world->startTimestamp + self::DEFAULT_DURATION_SECONDS;
+        $world->maxPlayers = 100;
+        $world->federationLimit = 10;
+        $world->resources->setCash(25000);
+        $world->resources->setFood(1000);
+        $world->resources->setSteel(200);
+        $world->resources->setWood(500);
+
+        return $world;
     }
 
     public function setId(int $id): void
