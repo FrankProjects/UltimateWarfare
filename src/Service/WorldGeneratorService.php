@@ -50,7 +50,6 @@ final class WorldGeneratorService
         $world->setEndTimestamp(time() + World::DEFAULT_DURATION_SECONDS);
         $world->setMaxPlayers(100);
         $world->setFederationLimit(10);
-        $world->setStatus(1);
         $world->setResources($resources);
         $this->worldRepository->save($world);
     }

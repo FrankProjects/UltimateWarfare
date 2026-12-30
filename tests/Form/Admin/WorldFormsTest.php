@@ -41,7 +41,6 @@ final class WorldFormsTest extends TypeTestCase
         return [
             'name' => 'Test world',
             'description' => 'Test description',
-            'status' => '1',
             'maxPlayers' => '50',
             'startTimestamp' => '2026-01-01',
             'endTimestamp' => '2027-01-01',
@@ -84,7 +83,6 @@ final class WorldFormsTest extends TypeTestCase
         $form->submit(self::validWorld());
 
         self::assertTrue($form->isValid());
-        self::assertSame(1, $world->getStatus());
         self::assertSame(50, $world->getMaxPlayers());
         self::assertSame(5, $world->getFederationLimit());
         self::assertSame('2026-01-01', date('Y-m-d', $world->getStartTimestamp()));
@@ -119,18 +117,6 @@ final class WorldFormsTest extends TypeTestCase
         $form->submit($submitted);
 
         self::assertFalse($form->isValid());
-    }
-
-    public function testWorldEmptyStatusMeansCreated(): void
-    {
-        $world = new World();
-        $world->setStatus(2);
-        $form = $this->factory->create(WorldType::class, $world);
-
-        $form->submit(['status' => ''] + self::validWorld());
-
-        self::assertTrue($form->isValid());
-        self::assertSame(0, $world->getStatus());
     }
 
     public function testWorldEmptyDateMeansZero(): void

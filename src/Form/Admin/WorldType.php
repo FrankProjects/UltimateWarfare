@@ -8,7 +8,6 @@ use FrankProjects\UltimateWarfare\Entity\World;
 use FrankProjects\UltimateWarfare\Form\Admin\World\ResourcesType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
-use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
@@ -48,19 +47,6 @@ class WorldType extends AbstractType
                         new Length(min: 4)
                     ],
                     'empty_data' => ''
-                ]
-            )
-            ->add(
-                'status',
-                ChoiceType::class,
-                [
-                    'label' => 'label.status',
-                    'choices' => [
-                        'label.created' => 0,
-                        'label.running' => 1,
-                        'label.finished' => 2
-                    ],
-                    'empty_data' => '0'
                 ]
             )
             ->add(

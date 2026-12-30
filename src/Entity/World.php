@@ -8,13 +8,12 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use FrankProjects\UltimateWarfare\Entity\World\MapConfiguration;
 use FrankProjects\UltimateWarfare\Entity\World\Resources;
-use RuntimeException;
 
 class World
 {
-    private const int STATUS_CREATED = 0;
-    private const int STATUS_RUNNING = 1;
-    private const int STATUS_FINISHED = 2;
+    public const int STATUS_CREATED = 0;
+    public const int STATUS_RUNNING = 1;
+    public const int STATUS_FINISHED = 2;
 
     public const int DEFAULT_DURATION_SECONDS = 3600 * 24 * 365;
 
@@ -23,7 +22,6 @@ class World
     /** @var resource|string|null */
     private mixed $imageData = null;
     private string $description = '';
-    private int $status = 0;
     private bool $public = false;
     private int $maxPlayers = 0;
     private int $startTimestamp = 0;
@@ -109,35 +107,17 @@ class World
         $this->description = $description;
     }
 
-    public function isValidStatus(int $status): bool
-    {
-        return in_array($status, self::getAllStatusOptions(), true);
-    }
-
     /**
-     * @return array<int, int>
+     * The status follows from the start and end time, so it is always up to date
      */
-    public static function getAllStatusOptions(): array
-    {
-        return [
-            self::STATUS_CREATED,
-            self::STATUS_RUNNING,
-            self::STATUS_FINISHED
-        ];
-    }
-
-    public function setStatus(int $status): void
-    {
-        if (!$this->isValidStatus($status)) {
-            throw new RuntimeException("Invalid status {$status}");
-        }
-
-        $this->status = $status;
-    }
-
     public function getStatus(): int
     {
-        return $this->status;
+        $now = time();
+        if ($this->startTimestamp > $now) {
+            return self::STATUS_CREATED;
+        }
+
+        return $this->endTimestamp > $now ? self::STATUS_RUNNING : self::STATUS_FINISHED;
     }
 
     public function setPublic(bool $public): void
@@ -320,7 +300,7 @@ class World
             return false;
         }
 
-        if (!in_array($this->getStatus(), [self::STATUS_CREATED, self::STATUS_RUNNING], true)) {
+        if ($this->getStatus() === self::STATUS_FINISHED) {
             return false;
         }
 
