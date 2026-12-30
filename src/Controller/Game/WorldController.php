@@ -97,6 +97,7 @@ final class WorldController extends BaseGameController
         return $this->render('v2/game/world/worlds.html.twig', [
             'tab' => $tab === 'join' ? 'join' : 'mine',
             'players' => $user->getPlayers(),
+            'currentPlayer' => $user->getPlayers()->isEmpty() ? null : $this->getPlayer(),
             'joinableWorlds' => $joinableWorlds,
         ]);
     }

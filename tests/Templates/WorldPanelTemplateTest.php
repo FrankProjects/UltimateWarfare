@@ -121,6 +121,20 @@ class WorldPanelTemplateTest extends TestCase
         self::assertStringContainsString('data-action="order" data-order-action="buy" data-id="1"', $html);
     }
 
+    public function testCurrentWorldHasNoPlayButton(): void
+    {
+        $currentWorld = $this->render('v2/game/world/worlds.html.twig', [
+            'tab' => 'mine',
+            'players' => [$this->player],
+        ]);
+        $otherWorld = $this->render('v2/game/world/worlds.html.twig', ['tab' => 'mine']);
+
+        self::assertStringContainsString('Currently playing', $currentWorld);
+        self::assertStringNotContainsString('Game/Login/Player', $currentWorld);
+        self::assertStringNotContainsString('Currently playing', $otherWorld);
+        self::assertStringContainsString('Game/Login/Player', $otherWorld);
+    }
+
     public function testPaginationIsOnlyShownForMoreThanOnePage(): void
     {
         $onePage = $this->render('v2/game/world/reports/panel.html.twig', [
@@ -206,6 +220,7 @@ class WorldPanelTemplateTest extends TestCase
             'tab' => '',
             'player' => $this->player,
             'players' => [$this->otherPlayer],
+            'currentPlayer' => $this->player,
             'messages' => [$message],
             'message' => $message,
             'unreadMessages' => 0,

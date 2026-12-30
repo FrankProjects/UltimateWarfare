@@ -17,7 +17,13 @@
                     <tr>
                         <td>{{ player.world.name }}</td>
                         <td>{{ player.name }}</td>
-                        <td class="text-end"><a href="{{ path('Game/Login/Player', {playerId: player.id}) }}" class="world-action-btn">Play</a></td>
+                        <td class="text-end">
+                            {%- if player.id == currentPlayer.id -%}
+                                <span class="text-faded">Currently playing</span>
+                            {%- else -%}
+                                <a href="{{ path('Game/Login/Player', {playerId: player.id}) }}" class="world-action-btn">Play</a>
+                            {%- endif -%}
+                        </td>
                     </tr>
                 {% endfor %}
             </table>
