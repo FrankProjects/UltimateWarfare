@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace FrankProjects\UltimateWarfare\Controller\Game;
 
 use FrankProjects\UltimateWarfare\Entity\Enum\GameUnitEnum;
+use FrankProjects\UltimateWarfare\Repository\AttackCooldownRepository;
 use FrankProjects\UltimateWarfare\Repository\BattleSummaryRepository;
 use FrankProjects\UltimateWarfare\Repository\FleetRepository;
 use FrankProjects\UltimateWarfare\Repository\GameUnitRegistry;
@@ -16,6 +17,7 @@ use Throwable;
 
 final class BattleController extends BaseGameController
 {
+    private AttackCooldownRepository $attackCooldownRepository;
     private BattleEngine $battleEngine;
     private FleetRepository $fleetRepository;
     private BattleSummaryRepository $battleSummaryRepository;
@@ -23,12 +25,14 @@ final class BattleController extends BaseGameController
     private RegionActionService $regionActionService;
 
     public function __construct(
+        AttackCooldownRepository $attackCooldownRepository,
         BattleEngine $battleEngine,
         FleetRepository $fleetRepository,
         BattleSummaryRepository $battleSummaryRepository,
         GameUnitRegistry $gameUnitRegistry,
         RegionActionService $regionActionService
     ) {
+        $this->attackCooldownRepository = $attackCooldownRepository;
         $this->battleEngine = $battleEngine;
         $this->fleetRepository = $fleetRepository;
         $this->battleSummaryRepository = $battleSummaryRepository;
@@ -97,6 +101,8 @@ final class BattleController extends BaseGameController
                 // win without ships to occupy it
                 'regionHasOwner' => $targetRegion->getPlayer() !== null,
                 'fleetUnits' => $fleetUnits,
+                'attackCooldownUntil' => $this->attackCooldownRepository
+                    ->findByWorldRegions($sourceRegion, $targetRegion)?->getCooldownUntil() ?? 0,
                 // Aircraft of a won battle fly back to the source region
                 'sourceRegionId' => $sourceRegion->getId(),
                 'sourceRegionUnits' => $sourceRegion->getPlayer()?->getId() === $player->getId()

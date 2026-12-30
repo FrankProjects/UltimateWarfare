@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace FrankProjects\UltimateWarfare\Service\Action;
 
 use FrankProjects\UltimateWarfare\Entity\World;
+use FrankProjects\UltimateWarfare\Repository\AttackCooldownRepository;
 use FrankProjects\UltimateWarfare\Repository\BombardmentCooldownRepository;
 use FrankProjects\UltimateWarfare\Repository\FederationRepository;
 use FrankProjects\UltimateWarfare\Repository\PlayerRepository;
@@ -19,19 +20,22 @@ final class WorldActionService
     private FederationRepository $federationRepository;
     private BombardmentCooldownRepository $bombardmentCooldownRepository;
     private WorldRegionRepository $worldRegionRepository;
+    private AttackCooldownRepository $attackCooldownRepository;
 
     public function __construct(
         WorldRepository $worldRepository,
         PlayerRepository $playerRepository,
         FederationRepository $federationRepository,
         BombardmentCooldownRepository $bombardmentCooldownRepository,
-        WorldRegionRepository $worldRegionRepository
+        WorldRegionRepository $worldRegionRepository,
+        AttackCooldownRepository $attackCooldownRepository
     ) {
         $this->worldRepository = $worldRepository;
         $this->playerRepository = $playerRepository;
         $this->federationRepository = $federationRepository;
         $this->bombardmentCooldownRepository = $bombardmentCooldownRepository;
         $this->worldRegionRepository = $worldRegionRepository;
+        $this->attackCooldownRepository = $attackCooldownRepository;
     }
 
     public function remove(int $worldId): void
@@ -63,6 +67,7 @@ final class WorldActionService
         }
 
         $this->bombardmentCooldownRepository->removeForWorld($world);
+        $this->attackCooldownRepository->removeForWorld($world);
     }
 
     private function getWorld(int $worldId): World

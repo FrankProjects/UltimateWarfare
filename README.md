@@ -1,7 +1,7 @@
 Ultimate Warfare
 ================
 
-![Ultimate Warfare](https://raw.githubusercontent.com/FrankProjects/UltimateWarfare/master/public/images/banner.jpg)
+![Ultimate Warfare](public/images/banner.jpg)
 
 [![Build Status](https://github.com/FrankProjects/UltimateWarfare/workflows/Continuous%20Integration/badge.svg)](https://github.com/FrankProjects/UltimateWarfare/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)

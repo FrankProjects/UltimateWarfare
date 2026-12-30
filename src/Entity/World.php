@@ -8,20 +8,20 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use FrankProjects\UltimateWarfare\Entity\World\MapConfiguration;
 use FrankProjects\UltimateWarfare\Entity\World\Resources;
-use RuntimeException;
 
 class World
 {
-    private const int STATUS_CREATED = 0;
-    private const int STATUS_RUNNING = 1;
-    private const int STATUS_FINISHED = 2;
+    public const int STATUS_CREATED = 0;
+    public const int STATUS_RUNNING = 1;
+    public const int STATUS_FINISHED = 2;
+
+    private const int DEFAULT_DURATION_SECONDS = 3600 * 24 * 365;
 
     private int $id;
     private string $name = '';
     /** @var resource|string|null */
     private mixed $imageData = null;
     private string $description = '';
-    private int $status = 0;
     private bool $public = false;
     private int $maxPlayers = 0;
     private int $startTimestamp = 0;
@@ -56,6 +56,24 @@ class World
         $this->federations = new ArrayCollection();
         $this->resources = new Resources();
         $this->mapConfiguration = new MapConfiguration();
+    }
+
+    /**
+     * A world that starts now, runs for a year and has the standard limits and starting resources
+     */
+    public static function createWithDefaults(): self
+    {
+        $world = new self();
+        $world->startTimestamp = time();
+        $world->endTimestamp = $world->startTimestamp + self::DEFAULT_DURATION_SECONDS;
+        $world->maxPlayers = 100;
+        $world->federationLimit = 10;
+        $world->resources->setCash(25000);
+        $world->resources->setFood(1000);
+        $world->resources->setSteel(200);
+        $world->resources->setWood(500);
+
+        return $world;
     }
 
     public function setId(int $id): void
@@ -107,35 +125,27 @@ class World
         $this->description = $description;
     }
 
-    public function isValidStatus(int $status): bool
-    {
-        return in_array($status, self::getAllStatusOptions(), true);
-    }
-
     /**
-     * @return array<int, int>
+     * The status follows from the start and end time, so it is always up to date
      */
-    public static function getAllStatusOptions(): array
-    {
-        return [
-            self::STATUS_CREATED,
-            self::STATUS_RUNNING,
-            self::STATUS_FINISHED
-        ];
-    }
-
-    public function setStatus(int $status): void
-    {
-        if (!$this->isValidStatus($status)) {
-            throw new RuntimeException("Invalid status {$status}");
-        }
-
-        $this->status = $status;
-    }
-
     public function getStatus(): int
     {
-        return $this->status;
+        $now = time();
+        if ($this->startTimestamp > $now) {
+            return self::STATUS_CREATED;
+        }
+
+        return $this->endTimestamp > $now ? self::STATUS_RUNNING : self::STATUS_FINISHED;
+    }
+
+    public function isRunning(): bool
+    {
+        return $this->getStatus() === self::STATUS_RUNNING;
+    }
+
+    public function isFinished(): bool
+    {
+        return $this->getStatus() === self::STATUS_FINISHED;
     }
 
     public function setPublic(bool $public): void
@@ -158,7 +168,7 @@ class World
         return $this->maxPlayers;
     }
 
-    public function setStarttime(int $startTimestamp): void
+    public function setStartTimestamp(int $startTimestamp): void
     {
         $this->startTimestamp = $startTimestamp;
     }
@@ -318,7 +328,7 @@ class World
             return false;
         }
 
-        if (!in_array($this->getStatus(), [self::STATUS_CREATED, self::STATUS_RUNNING], true)) {
+        if ($this->isFinished()) {
             return false;
         }
 

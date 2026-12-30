@@ -10,6 +10,8 @@ use FrankProjects\UltimateWarfare\Entity\User;
 use FrankProjects\UltimateWarfare\Repository\PlayerRepository;
 use FrankProjects\UltimateWarfare\Service\PlayerStateUpdaterService;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
@@ -26,12 +28,20 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInt
  * half of its changes behind. Actions that also change another player or shared row lock those explicitly
  * (PlayerStateUpdaterService::updateStateForPlayer(), EntityLockRepository::lockForUpdate()).
  *
+ * Before the world of the player starts and once it has finished, all game actions (/game/api) are rejected, except
+ * the ones in ALLOWED_OUTSIDE_RUNNING_WORLD.
+ *
  * Safe requests (GET) only read: they don't take the lock, run in parallel and don't update player state.
  * Completed construction and research are processed by the queue worker (game:queue:work);
  * the state update at the start of a state-changing request completes the player's own due items in any case.
  */
 final class PlayerRequestSubscriber extends AbstractUserSubscriber implements EventSubscriberInterface
 {
+    /**
+     * Paths under /game/api/ that don't change the game itself
+     */
+    private const array ALLOWED_OUTSIDE_RUNNING_WORLD = ['/game/api/profile/', '/game/api/message/'];
+
     private PlayerStateUpdaterService $playerStateUpdaterService;
     private RequestStack $requestStack;
     private PlayerRepository $playerRepository;
@@ -66,6 +76,16 @@ final class PlayerRequestSubscriber extends AbstractUserSubscriber implements Ev
 
         $player = $this->getSessionPlayer($user);
         if ($player === null) {
+            return;
+        }
+
+        $world = $player->getWorld();
+        if (!$world->isRunning() && $this->isGameAction($event->getRequest())) {
+            $message = $world->isFinished() ? 'This world has finished!' : 'This world has not started yet!';
+            $event->setResponse(new JsonResponse(
+                ['success' => false, 'message' => $message],
+                Response::HTTP_FORBIDDEN
+            ));
             return;
         }
 
@@ -108,6 +128,17 @@ final class PlayerRequestSubscriber extends AbstractUserSubscriber implements Ev
         $this->rollback();
     }
 
+    private function isGameAction(Request $request): bool
+    {
+        $path = $request->getPathInfo();
+
+        return str_starts_with($path, '/game/api/')
+            && !array_any(
+                self::ALLOWED_OUTSIDE_RUNNING_WORLD,
+                static fn (string $prefix): bool => str_starts_with($path, $prefix)
+            );
+    }
+
     private function rollback(): void
     {
         if ($this->entityManager->getConnection()->isTransactionActive()) {
@@ -121,7 +152,10 @@ final class PlayerRequestSubscriber extends AbstractUserSubscriber implements Ev
         $playerId = $this->requestStack->getSession()->get('playerId');
 
         if ($playerId === null) {
-            return null;
+            // The player that BaseGameController::getPlayer() falls back to
+            $firstPlayer = $user->getPlayers()->first();
+
+            return $firstPlayer !== false ? $firstPlayer : null;
         }
 
         $player = $this->playerRepository->find($playerId);

@@ -5,7 +5,7 @@
  * and floored, so the shown value matches what the server will store for the same second.
  *
  * The income/upkeep rate only changes through a completing construction/research (processed by the queue
- * worker) or a player action. The ticker refreshes itself shortly after the next completion, and action
+ * worker), the start or end of the world or a player action. The ticker refreshes itself shortly after the next completion, and action
  * handlers call ResourceTicker.set() (values from the response) and/or ResourceTicker.refresh().
  */
 const ResourceTicker = (function () {

@@ -1,12 +1,15 @@
 /**
  * Map initialization, UI controls, and unit tooltip.
- * Depends on: notifications.js, modals.js (WorldApp.defaultTileClick)
+ * Depends on: notifications.js, modals.js (WorldApp.defaultTileClick), panel.js (showLocalTimes)
  */
 (function () {
     const worldRegions = WorldApp.worldRegions;
     const playerFleets = WorldApp.playerFleets;
     const detectedFleets = WorldApp.detectedFleets || [];
     const playerBombardments = WorldApp.playerBombardments || [];
+
+    // The banner of a world that has not started yet shows when it starts
+    showLocalTimes(document.getElementById('worldMapContainer'));
 
     // Find the player's first owned region for centering
     let homeRegion = null;

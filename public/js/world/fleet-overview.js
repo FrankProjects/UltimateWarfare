@@ -65,6 +65,8 @@
             } else if (fleet.targetIsYours || fleet.targetIsOpenSea) {
                 const reinforceLabel = fleet.targetIsOpenSea ? 'Occupy' : 'Reinforce';
                 actionsHtml = html`<button class="fleet-action-btn reinforce" data-id="${fleet.id}" data-action="reinforce">${reinforceLabel}</button><br>${recallButton(true)}`;
+            } else if (fleet.attackCooldownLeft > 0) {
+                actionsHtml = html`<button class="fleet-action-btn attack" title="Regrouping after a lost battle" disabled>Attack in <span class="fleet-timer" data-timeleft="${fleet.attackCooldownLeft}">${formatTime(fleet.attackCooldownLeft)}</span></button><br>${recallButton(true)}`;
             } else {
                 actionsHtml = html`<button class="fleet-action-btn attack" data-id="${fleet.id}" data-action="attack">Attack</button><br>${recallButton(true)}`;
             }

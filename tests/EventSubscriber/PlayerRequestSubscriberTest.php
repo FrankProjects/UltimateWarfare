@@ -9,9 +9,11 @@ use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use FrankProjects\UltimateWarfare\Entity\Player;
 use FrankProjects\UltimateWarfare\Entity\User;
+use FrankProjects\UltimateWarfare\Entity\World;
 use FrankProjects\UltimateWarfare\EventSubscriber\PlayerRequestSubscriber;
 use FrankProjects\UltimateWarfare\Repository\PlayerRepository;
 use FrankProjects\UltimateWarfare\Tests\Service\CreatesPlayerStateUpdaterService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -45,9 +47,13 @@ class PlayerRequestSubscriberTest extends TestCase
 
         $user = new User();
         $user->setId(1);
+        $world = new World();
+        $world->setEndTimestamp(time() + 3600);
         $this->player = new Player();
+        $this->player->setWorld($world);
         $this->player->setId(1);
         $this->player->setUser($user);
+        $user->getPlayers()->add($this->player);
         $this->player->setTimestampUpdate(time());
     }
 
@@ -120,13 +126,65 @@ class PlayerRequestSubscriberTest extends TestCase
     }
 
     /**
+     * @return array<string, array{string, string, bool, bool}>
+     */
+    public static function finishedWorldProvider(): array
+    {
+        return [
+            'game action' => ['POST', '/game/api/world/region/buy/1', true, true],
+            'game action without a player in the session' => ['POST', '/game/api/world/region/buy/1', false, true],
+            'reading' => ['GET', '/game/api/resources', true, false],
+            'message' => ['POST', '/game/api/message/send', true, false],
+            'profile' => ['POST', '/game/api/profile/change-password', true, false],
+            'joining another world' => ['POST', '/game/start/2', true, false],
+        ];
+    }
+
+    #[DataProvider('finishedWorldProvider')]
+    public function testFinishedWorldRejectsGameActions(
+        string $method,
+        string $path,
+        bool $playerInSession,
+        bool $isRejected
+    ): void {
+        $this->player->getWorld()->setEndTimestamp(time() - 60);
+        // The request transaction plus the state update nested in it
+        $transactions = $isRejected || $method === 'GET' ? 0 : 2;
+        $this->entityManager->expects(self::exactly($transactions))->method('beginTransaction');
+
+        [$subscriber, $request] = $this->createSubscriber($method, $path, $playerInSession);
+        $event = $this->createRequestEvent($request);
+        $subscriber->onKernelRequest($event);
+
+        self::assertSame($isRejected ? Response::HTTP_FORBIDDEN : null, $event->getResponse()?->getStatusCode());
+    }
+
+    public function testWorldThatHasNotStartedRejectsGameActions(): void
+    {
+        $this->player->getWorld()->setStartTimestamp(time() + 60);
+        $this->entityManager->expects(self::never())->method('beginTransaction');
+
+        [$subscriber, $request] = $this->createSubscriber('POST');
+        $event = $this->createRequestEvent($request);
+        $subscriber->onKernelRequest($event);
+
+        self::assertSame(Response::HTTP_FORBIDDEN, $event->getResponse()?->getStatusCode());
+        self::assertStringContainsString('has not started yet', (string) $event->getResponse()->getContent());
+    }
+
+    /**
      * @return array{PlayerRequestSubscriber, Request}
      */
-    private function createSubscriber(string $method): array
-    {
-        $request = Request::create('/game/api/test', $method);
+    private function createSubscriber(
+        string $method,
+        string $path = '/game/api/test',
+        bool $playerInSession = true
+    ): array {
+        $request = Request::create($path, $method);
         $session = new Session(new MockArraySessionStorage());
-        $session->set('playerId', $this->player->getId());
+        if ($playerInSession) {
+            $session->set('playerId', $this->player->getId());
+        }
         $request->setSession($session);
 
         $requestStack = new RequestStack();

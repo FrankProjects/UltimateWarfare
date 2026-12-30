@@ -41,7 +41,9 @@
         <div class="uw-panel uw-panel-danger">
             <h4 class="uw-section-title text-negative">Surrender empire</h4>
             <p class="text-muted-uw">Surrendering gives up your empire in this world: all your regions, units and resources are removed. Your account stays, so you can join this or another world again with a new empire. This action cannot be undone.</p>
-            {%- if not canSurrender %}
+            {%- if isWorldFinished %}
+                <p class="text-negative">You cannot surrender in a finished world.</p>
+            {%- elseif not canSurrender %}
                 <p class="text-negative">You cannot surrender for the first 48 hours after joining a world.</p>
             {%- elseif isFederationGeneral %}
                 <p class="text-negative">You cannot surrender while you are a Federation General. Please hand over or disband your Federation first.</p>

@@ -59,6 +59,8 @@ final class StatisticsController extends BaseGameController
         $resources = $this->resourceAccrualCalculator->project($player, $now);
         $income = $player->getIncome();
         $upkeep = $player->getUpkeep();
+        // Nothing accrues before the world started or after it finished
+        $isRunning = $player->getWorld()->isRunning();
 
         return new JsonResponse([
             'success' => true,
@@ -70,10 +72,10 @@ final class StatisticsController extends BaseGameController
                 'steel' => $resources->getSteel(),
             ],
             'rates' => [
-                'cash' => $income->getCash() - $upkeep->getCash(),
-                'wood' => $income->getWood() - $upkeep->getWood(),
-                'food' => $income->getFood() - $upkeep->getFood(),
-                'steel' => $income->getSteel() - $upkeep->getSteel(),
+                'cash' => $isRunning ? $income->getCash() - $upkeep->getCash() : 0,
+                'wood' => $isRunning ? $income->getWood() - $upkeep->getWood() : 0,
+                'food' => $isRunning ? $income->getFood() - $upkeep->getFood() : 0,
+                'steel' => $isRunning ? $income->getSteel() - $upkeep->getSteel() : 0,
             ],
             'nextCompletion' => $this->playerStateUpdaterService->getNextCompletionTimestamp($player),
             'unreadMessages' => $this->messageRepository->countUnreadMessagesToPlayer($player),

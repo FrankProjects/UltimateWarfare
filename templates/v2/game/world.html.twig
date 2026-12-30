@@ -25,6 +25,18 @@
             <div id="worldMapContainer">
                 {% include 'v2/game/world/_map_controls.html.twig' %}
 
+                {% if player.world.finished %}
+                    <div class="world-status-banner world-status-banner-finished" role="status">
+                        <strong>This world has finished.</strong>
+                        You can still look around, but no actions can be done anymore.
+                    </div>
+                {% elseif not player.world.running %}
+                    <div class="world-status-banner" role="status">
+                        <strong>This world has not started yet.</strong>
+                        It starts on <time data-timestamp="{{ player.world.startTimestamp }}">{{ player.world.startTimestamp|date('Y-m-d H:i') }}</time>. You can already look around, but no actions can be done until then.
+                    </div>
+                {% endif %}
+
                 <canvas id="worldMap"></canvas>
 
                 <div id="unitTooltip"></div>
@@ -85,6 +97,7 @@
                     timestampArrive: {{ fleet.timestampArrive }},
                     hasArrived: {{ fleet.hasArrived ? 'true' : 'false' }},
                     eta: {{ fleet.eta }},
+                    attackCooldownUntil: {{ fleet.attackCooldownUntil }},
                     unitCount: {{ fleet.unitCount }},
                     units: {{ fleet.units|json_encode|raw }}
                 }{% if not loop.last %},{% endif %}

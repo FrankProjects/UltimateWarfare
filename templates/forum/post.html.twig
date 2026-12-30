@@ -12,19 +12,19 @@
                 </div>
             </div>
             <div class="col-9">
-                {{ post.content|nl2br }}
+                <div class="multiline-text">{{ post.content }}</div>
                 {% if post.editUser %}
-                    <br/><br/><i> Last edited by: {{ post.editUser.username }}</i>
+                    <div class="mt-3"><i>Last edited by: {{ post.editUser.username }}</i></div>
                 {% endif %}
 
                 {% if user != null and post.user is not null and post.user.id == user.id or is_granted('ROLE_ADMIN') %}
-                    <br/>
-                    <br/>
-                    <form method="POST" action="{{ path('Forum/Post/Remove', {'postId': post.id}) }}" class="d-inline">
-                        <input type="hidden" name="_token" value="{{ csrf_token('forum_post_remove_' ~ post.id) }}">
-                        <button type="submit" class="btn btn-primary" title="Delete">Delete</button>
-                    </form>
-                    - <a class="btn btn-primary" href="{{ path('Forum/Post/Edit', {'postId': post.id}) }}" title="Edit">Edit</a>
+                    <div class="mt-3">
+                        <form method="POST" action="{{ path('Forum/Post/Remove', {'postId': post.id}) }}" class="d-inline">
+                            <input type="hidden" name="_token" value="{{ csrf_token('forum_post_remove_' ~ post.id) }}">
+                            <button type="submit" class="btn btn-primary" title="Delete">Delete</button>
+                        </form>
+                        - <a class="btn btn-primary" href="{{ path('Forum/Post/Edit', {'postId': post.id}) }}" title="Edit">Edit</a>
+                    </div>
                 {% endif %}
             </div>
         </div>

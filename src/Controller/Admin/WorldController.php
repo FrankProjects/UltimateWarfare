@@ -35,7 +35,7 @@ final class WorldController extends BaseController
 
     public function create(Request $request): Response
     {
-        $world = new World();
+        $world = World::createWithDefaults();
         $form = $this->createForm(WorldType::class, $world);
 
         $form->handleRequest($request);

@@ -7,6 +7,7 @@ namespace FrankProjects\UltimateWarfare\Controller\Game;
 use FrankProjects\UltimateWarfare\Entity\Player;
 use FrankProjects\UltimateWarfare\Entity\World;
 use FrankProjects\UltimateWarfare\Entity\WorldRegion;
+use FrankProjects\UltimateWarfare\Repository\AttackCooldownRepository;
 use FrankProjects\UltimateWarfare\Repository\BombardmentCooldownRepository;
 use FrankProjects\UltimateWarfare\Repository\GameUnitRegistry;
 use FrankProjects\UltimateWarfare\Repository\MessageRepository;
@@ -26,6 +27,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 final class WorldController extends BaseGameController
 {
+    private AttackCooldownRepository $attackCooldownRepository;
     private PlayerRepository $playerRepository;
     private WorldRepository $worldRepository;
     private FleetRepository $fleetRepository;
@@ -36,6 +38,7 @@ final class WorldController extends BaseGameController
     private RadarService $radarService;
 
     public function __construct(
+        AttackCooldownRepository $attackCooldownRepository,
         PlayerRepository $playerRepository,
         WorldRepository $worldRepository,
         FleetRepository $fleetRepository,
@@ -45,6 +48,7 @@ final class WorldController extends BaseGameController
         MessageRepository $messageRepository,
         RadarService $radarService
     ) {
+        $this->attackCooldownRepository = $attackCooldownRepository;
         $this->playerRepository = $playerRepository;
         $this->worldRepository = $worldRepository;
         $this->fleetRepository = $fleetRepository;
@@ -93,6 +97,7 @@ final class WorldController extends BaseGameController
         return $this->render('v2/game/world/worlds.html.twig', [
             'tab' => $tab === 'join' ? 'join' : 'mine',
             'players' => $user->getPlayers(),
+            'currentPlayer' => $user->getPlayers()->isEmpty() ? null : $this->getPlayer(),
             'joinableWorlds' => $joinableWorlds,
         ]);
     }
@@ -315,6 +320,7 @@ final class WorldController extends BaseGameController
     {
         $fleets = [];
         $currentTime = time();
+        $attackCooldowns = $this->attackCooldownRepository->findActiveTimestampsByPlayer($player);
 
         foreach ($this->fleetRepository->findByPlayer($player) as $fleet) {
             $sourceRegion = $fleet->getWorldRegion();
@@ -351,6 +357,7 @@ final class WorldController extends BaseGameController
                 'timestampArrive' => $arriveTime,
                 'hasArrived' => $hasArrived,
                 'eta' => $hasArrived ? 0 : $arriveTime - $currentTime,
+                'attackCooldownUntil' => $attackCooldowns[$fleet->getId()] ?? 0,
                 'unitCount' => $totalUnitCount,
                 'units' => $units,
                 'targetIsYours' => $targetIsYours,

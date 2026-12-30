@@ -9,6 +9,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use FrankProjects\UltimateWarfare\Entity\Construction;
 use FrankProjects\UltimateWarfare\Entity\Enum\GameUnitEnum;
 use FrankProjects\UltimateWarfare\Entity\Player;
+use FrankProjects\UltimateWarfare\Entity\World;
 use FrankProjects\UltimateWarfare\Entity\WorldRegion;
 use FrankProjects\UltimateWarfare\Entity\WorldRegionStackableUnit;
 use FrankProjects\UltimateWarfare\Repository\ConstructionRepository;
@@ -145,7 +146,7 @@ class PlayerStateUpdaterServiceTest extends TestCase
 
     public function testUpdateDuePlayersUpdatesPlayersWithPopulationGrowthDue(): void
     {
-        $player = new Player();
+        $player = $this->createPlayer();
         $player->setId(1);
         $player->setTimestampUpdate(self::START);
 
@@ -174,7 +175,7 @@ class PlayerStateUpdaterServiceTest extends TestCase
 
     public function testNextCompletionIsTheEarliestOfConstructionAndResearch(): void
     {
-        $player = new Player();
+        $player = $this->createPlayer();
         $constructionRepository = self::createStub(ConstructionRepository::class);
         $constructionRepository->method('getNextCompletionTimestampByPlayer')->willReturn(2000);
         $researchPlayerRepository = self::createStub(ResearchPlayerRepository::class);
@@ -188,7 +189,74 @@ class PlayerStateUpdaterServiceTest extends TestCase
         );
         self::assertSame(1500, $service->getNextCompletionTimestamp($player));
 
-        self::assertNull($this->createPlayerStateUpdaterService()->getNextCompletionTimestamp($player));
+        // Without queue items the income next changes when the world ends
+        $worldEnd = $player->getWorld()->getEndTimestamp();
+        self::assertSame($worldEnd, $this->createPlayerStateUpdaterService()->getNextCompletionTimestamp($player));
+
+        $player->getWorld()->setEndTimestamp(time() - 60);
+        self::assertNull($service->getNextCompletionTimestamp($player));
+    }
+
+    public function testStateStopsChangingWhenTheWorldEnds(): void
+    {
+        // The Farms complete one hour after START, half an hour before the end of the world
+        [$playerStateUpdaterService, $player] = $this->createScenario();
+        $player->getWorld()->setEndTimestamp(self::START + 5400);
+
+        $playerStateUpdaterService->updateStateForPlayer($player, self::START + 7 * 86400);
+        $playerStateUpdaterService->updateStateForPlayer($player, self::START + 14 * 86400);
+
+        self::assertEqualsWithDelta(
+            1000 + $this->getFarmFoodIncome() / 2,
+            $player->getResources()->getFood(),
+            1
+        );
+        self::assertSame(self::START + 5400, $player->getTimestampUpdate());
+    }
+
+    public function testQueueItemsDontCompleteAfterTheWorldEnded(): void
+    {
+        [$playerStateUpdaterService, $player] = $this->createScenario();
+        $player->getWorld()->setEndTimestamp(self::START + 1800);
+
+        $playerStateUpdaterService->updateStateForPlayer($player, self::START + 7 * 86400);
+
+        self::assertCount(1, $this->queue);
+        self::assertSame(1000, $player->getResources()->getFood());
+    }
+
+    public function testStateOnlyChangesFromTheStartOfTheWorld(): void
+    {
+        [$playerStateUpdaterService, $player, $worldRegion] = $this->createPopulationScenario();
+        $this->queue = [];
+        $player->getWorld()->setStartTimestamp(self::FIRST_TICK + 3600);
+
+        $playerStateUpdaterService->updateStateForPlayer($player, self::FIRST_TICK + 3599);
+        self::assertSame(0, $worldRegion->getPopulation());
+        self::assertSame(self::START, $player->getTimestampUpdate());
+
+        // 2 Houses for one hour (10 ticks)
+        $playerStateUpdaterService->updateStateForPlayer($player, self::FIRST_TICK + 7200);
+        self::assertSame(10 * 2, $worldRegion->getPopulation());
+    }
+
+    public function testNextCompletionIsTheStartOfAWorldThatHasNotStarted(): void
+    {
+        $player = $this->createPlayer();
+        $start = time() + 3600;
+        $player->getWorld()->setStartTimestamp($start);
+
+        self::assertSame($start, $this->createPlayerStateUpdaterService()->getNextCompletionTimestamp($player));
+    }
+
+    private function createPlayer(): Player
+    {
+        $world = new World();
+        $world->setEndTimestamp(time() + 86400);
+        $player = new Player();
+        $player->setWorld($world);
+
+        return $player;
     }
 
     /**
@@ -198,7 +266,7 @@ class PlayerStateUpdaterServiceTest extends TestCase
      */
     private function createScenario(): array
     {
-        $player = new Player();
+        $player = $this->createPlayer();
         $player->setId(1);
         $player->setTimestampUpdate(self::START);
         $player->getResources()->setFood(1000);
@@ -221,7 +289,7 @@ class PlayerStateUpdaterServiceTest extends TestCase
      */
     private function createPopulationScenario(): array
     {
-        $player = new Player();
+        $player = $this->createPlayer();
         $player->setId(1);
         $player->setTimestampUpdate(self::START);
 
@@ -245,7 +313,7 @@ class PlayerStateUpdaterServiceTest extends TestCase
      */
     private function createStarvationScenario(): array
     {
-        $player = new Player();
+        $player = $this->createPlayer();
         $player->setId(1);
         $player->setTimestampUpdate(self::FIRST_TICK);
         $player->getResources()->setFood(50);

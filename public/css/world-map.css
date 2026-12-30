@@ -122,6 +122,21 @@ body {
     background: #a08365;
 }
 
+/* ===== World Status Banner (between top bar and map) ===== */
+.world-status-banner {
+    flex-shrink: 0;
+    padding: 8px 12px;
+    background: #3a3a3a;
+    color: #f3e6c1;
+    border-bottom: 2px solid #8B7355;
+    font-size: 13px;
+    text-align: center;
+}
+
+.world-status-banner-finished {
+    background: #5a2a2a;
+}
+
 /* ===== Navigation Dropdown (Hamburger) ===== */
 .nav-dropdown {
     position: relative;
@@ -574,8 +589,6 @@ a.uw-btn:hover {
 .message-read-body {
     line-height: 1.6;
     font-size: 14px;
-    white-space: pre-wrap;
-    word-wrap: break-word;
 }
 
 /* ===== Operations ===== */
@@ -1762,11 +1775,6 @@ a.uw-btn:hover {
 
 .fed-bank-tabs .uw-btn + .uw-btn {
     margin-left: 5px;
-}
-
-.fed-multiline {
-    white-space: pre-wrap;
-    word-wrap: break-word;
 }
 
 .fed-application-actions {

@@ -13,7 +13,7 @@
         {% set amount = attribute(currentResources, res.key) %}
         {% set income = attribute(player.income, res.key) %}
         {% set upkeep = attribute(player.upkeep, res.key) %}
-        {% set net = income - upkeep %}
+        {% set net = player.world.running ? income - upkeep : 0 %}
         <div class="resource-item" data-resource="{{ res.key }}" data-amount="{{ amount }}" data-rate="{{ net }}">
             <img src="{{ asset('images/icons/' ~ res.icon) }}" alt="{{ res.name }}" class="resource-icon">
             <div class="resource-details">

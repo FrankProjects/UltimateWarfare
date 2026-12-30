@@ -1,5 +1,7 @@
 label:
   description: Description
+  startDate: Start date and time
+  endDate: End date and time
   federation: Federation
   federationLimit: Federation limit
   market: Market
@@ -7,10 +9,6 @@ label:
   name: Name
   public: Public
   save: Save
-  status: Status
-  created: Created
-  finished: Finished
-  running: Running
   deepWaterLevel: Deep water level
   waterLevel: Water level
   shallowWaterLevel: Shallow water level

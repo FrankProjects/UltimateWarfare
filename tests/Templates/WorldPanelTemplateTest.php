@@ -88,7 +88,11 @@ class WorldPanelTemplateTest extends TestCase
     {
         $html = $this->render('v2/game/world/messages/read.html.twig', ['tab' => 'inbox']);
 
-        self::assertStringContainsString(self::ESCAPED . "<br />\nsecond line", $html);
+        // .multiline-text shows the line breaks, so a <br> or whitespace around the text would add empty lines
+        self::assertStringContainsString(
+            'multiline-text">' . self::ESCAPED . "\nsecond line</div>",
+            $html
+        );
     }
 
     public function testReplySubjectFitsTheSubjectLimit(): void
@@ -115,6 +119,20 @@ class WorldPanelTemplateTest extends TestCase
         $html = $this->render('v2/game/world/market/panel.html.twig', ['tab' => 'buy']);
 
         self::assertStringContainsString('data-action="order" data-order-action="buy" data-id="1"', $html);
+    }
+
+    public function testCurrentWorldHasNoPlayButton(): void
+    {
+        $currentWorld = $this->render('v2/game/world/worlds.html.twig', [
+            'tab' => 'mine',
+            'players' => [$this->player],
+        ]);
+        $otherWorld = $this->render('v2/game/world/worlds.html.twig', ['tab' => 'mine']);
+
+        self::assertStringContainsString('Currently playing', $currentWorld);
+        self::assertStringNotContainsString('Game/Login/Player', $currentWorld);
+        self::assertStringNotContainsString('Currently playing', $otherWorld);
+        self::assertStringContainsString('Game/Login/Player', $otherWorld);
     }
 
     public function testPaginationIsOnlyShownForMoreThanOnePage(): void
@@ -202,6 +220,7 @@ class WorldPanelTemplateTest extends TestCase
             'tab' => '',
             'player' => $this->player,
             'players' => [$this->otherPlayer],
+            'currentPlayer' => $this->player,
             'messages' => [$message],
             'message' => $message,
             'unreadMessages' => 0,
@@ -225,6 +244,7 @@ class WorldPanelTemplateTest extends TestCase
             'user' => $user,
             'accountType' => 'Player',
             'canSurrender' => true,
+            'isWorldFinished' => false,
             'isFederationGeneral' => false,
             'data' => [
                 'army' => [['category' => 'Troops', 'units' => [['name' => self::INJECTION, 'amount' => 5]]]],

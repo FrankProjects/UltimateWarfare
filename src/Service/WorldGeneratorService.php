@@ -33,25 +33,13 @@ final class WorldGeneratorService
 
     public function generateBasicWorld(): void
     {
-        $world = new World();
+        $world = World::createWithDefaults();
         $this->worldRepository->save($world);
         $this->generate($world, true);
-
-        $resources = $world->getResources();
-        $resources->setCash(25000);
-        $resources->setFood(1000);
-        $resources->setSteel(200);
-        $resources->setWood(500);
 
         $world->setName('Game World #' . $world->getId());
         $world->setDescription('Standard generated game world');
         $world->setPublic(true);
-        $world->setStarttime(time());
-        $world->setEndTimestamp(time() + 3600 * 24 * 365);
-        $world->setMaxPlayers(100);
-        $world->setFederationLimit(10);
-        $world->setStatus(1);
-        $world->setResources($resources);
         $this->worldRepository->save($world);
     }
 
