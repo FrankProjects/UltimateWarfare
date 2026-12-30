@@ -122,6 +122,21 @@ body {
     background: #a08365;
 }
 
+/* ===== World Status Banner (between top bar and map) ===== */
+.world-status-banner {
+    flex-shrink: 0;
+    padding: 8px 12px;
+    background: #3a3a3a;
+    color: #f3e6c1;
+    border-bottom: 2px solid #8B7355;
+    font-size: 13px;
+    text-align: center;
+}
+
+.world-status-banner-finished {
+    background: #5a2a2a;
+}
+
 /* ===== Navigation Dropdown (Hamburger) ===== */
 .nav-dropdown {
     position: relative;
