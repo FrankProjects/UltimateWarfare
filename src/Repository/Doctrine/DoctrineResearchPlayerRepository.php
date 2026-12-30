@@ -28,7 +28,11 @@ final class DoctrineResearchPlayerRepository implements ResearchPlayerRepository
         return $this->entityManager->createQuery(
             'SELECT rp
               FROM ' . ResearchPlayer::class . ' rp
-              WHERE rp.active = 0 AND rp.completionTimestamp < :timestamp'
+              JOIN rp.player p
+              JOIN p.world w
+              WHERE rp.active = 0
+                AND rp.completionTimestamp < :timestamp
+                AND rp.completionTimestamp < w.endTimestamp'
         )->setParameter(
             'timestamp',
             $timestamp

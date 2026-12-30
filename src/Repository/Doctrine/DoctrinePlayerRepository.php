@@ -96,7 +96,9 @@ final class DoctrinePlayerRepository implements PlayerRepository
               FROM ' . Player::class . ' p
               JOIN ' . WorldRegion::class . ' wr ON wr.player = p
               JOIN ' . WorldRegionStackableUnit::class . ' wrsu ON wrsu.worldRegion = wr
+              JOIN p.world w
               WHERE p.timestampUpdate < :timestamp
+                AND p.timestampUpdate < w.endTimestamp
                 AND wrsu.gameUnit = :house
                 AND wr.population < wrsu.amount * :populationPerHouse'
             )->setParameter('timestamp', $timestamp)
@@ -116,7 +118,9 @@ final class DoctrinePlayerRepository implements PlayerRepository
                 'SELECT DISTINCT p
               FROM ' . Player::class . ' p
               JOIN ' . WorldRegion::class . ' wr ON wr.player = p
+              JOIN p.world w
               WHERE p.timestampUpdate < :timestamp
+                AND p.timestampUpdate < w.endTimestamp
                 AND wr.population > 0
                 AND p.income.food < p.upkeep.food'
             )->setParameter('timestamp', $timestamp)

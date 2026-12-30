@@ -90,6 +90,7 @@ final class PlayerStateUpdaterService
      * Brings a player's stored state up to $timestamp: completes due queue items and grows the population (or
      * starves the player) at every tick in chronological order, and accrues resources at the rate that was in
      * effect during each interval. A queue item completing exactly at a tick completes after the tick.
+     * The state stops changing when the world ends: queue items that are still running then never complete.
      *
      * The player is refreshed from the database under a row lock, so unflushed changes to the player entity
      * are discarded. Inside an outer transaction (every POST request, see PlayerRequestSubscriber) the commit
@@ -103,6 +104,7 @@ final class PlayerStateUpdaterService
         try {
             // Lock the player row so concurrent requests can't accrue or complete queue items twice
             $this->entityManager->refresh($player, LockMode::PESSIMISTIC_WRITE);
+            $timestamp = min($timestamp, $player->getWorld()->getEndTimestamp());
 
             foreach ($this->getCompletedQueueItems($player, $timestamp) as [$completedAt, $queueItem]) {
                 $completedAt = min($completedAt, $timestamp);
@@ -134,11 +136,17 @@ final class PlayerStateUpdaterService
     }
 
     /**
-     * When the player's income/upkeep rate may next change through a completing queue item, growing population or
-     * starvation, or null if none of these is due. Lets clients refresh shortly after, instead of polling.
+     * When the player's income/upkeep rate may next change through a completing queue item, growing population,
+     * starvation or the end of the world, or null if the world has ended. Lets clients refresh shortly after,
+     * instead of polling.
      */
     public function getNextCompletionTimestamp(Player $player): ?int
     {
+        $world = $player->getWorld();
+        if ($world->isFinished()) {
+            return null;
+        }
+
         $timestamps = array_filter(
             [
                 $this->constructionRepository->getNextCompletionTimestampByPlayer($player),
@@ -147,11 +155,12 @@ final class PlayerStateUpdaterService
                     ? $this->populationUpdaterService->getNextTickTimestamp($player->getTimestampUpdate())
                     : null,
                 $this->starvationUpdaterService->getNextStarvationTimestamp($player),
+                $world->getEndTimestamp(),
             ],
             fn(?int $timestamp): bool => $timestamp !== null
         );
 
-        return $timestamps !== [] ? min($timestamps) : null;
+        return min($timestamps);
     }
 
     /**

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace FrankProjects\UltimateWarfare\Tests\Util;
 
 use FrankProjects\UltimateWarfare\Entity\Player;
+use FrankProjects\UltimateWarfare\Entity\World;
 use FrankProjects\UltimateWarfare\Util\ResourceAccrualCalculator;
 use PHPUnit\Framework\TestCase;
 
@@ -108,6 +109,14 @@ class ResourceAccrualCalculatorTest extends TestCase
         self::assertSame(1000, $player->getResources()->getCash());
     }
 
+    public function testNothingAccruesAfterTheWorldEnded(): void
+    {
+        $player = $this->createPlayer(cashIncome: 3600);
+        $player->getWorld()->setEndTimestamp(self::START + 100);
+
+        self::assertSame(1100, $this->calculator->project($player, self::START + 7200)->getCash());
+    }
+
     private function createPlayer(
         int $cashIncome = 0,
         int $foodIncome = 0,
@@ -116,7 +125,10 @@ class ResourceAccrualCalculatorTest extends TestCase
         int $cashUpkeep = 0,
         int $foodUpkeep = 0
     ): Player {
+        $world = new World();
+        $world->setEndTimestamp(self::START + 30 * 86400);
         $player = new Player();
+        $player->setWorld($world);
         $player->setTimestampUpdate(self::START);
         $player->getResources()->setCash(1000);
         $player->getResources()->setFood(1000);

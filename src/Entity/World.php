@@ -120,6 +120,11 @@ class World
         return $this->endTimestamp > $now ? self::STATUS_RUNNING : self::STATUS_FINISHED;
     }
 
+    public function isFinished(): bool
+    {
+        return $this->getStatus() === self::STATUS_FINISHED;
+    }
+
     public function setPublic(bool $public): void
     {
         $this->public = $public;
@@ -300,7 +305,7 @@ class World
             return false;
         }
 
-        if ($this->getStatus() === self::STATUS_FINISHED) {
+        if ($this->isFinished()) {
             return false;
         }
 

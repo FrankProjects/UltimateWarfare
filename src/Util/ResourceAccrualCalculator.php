@@ -30,11 +30,12 @@ final class ResourceAccrualCalculator
 
     /**
      * The player's resources as they are at $at, without changing the player. Exact between state updates,
-     * as the income/upkeep rate only changes when the player is synced.
+     * as the income/upkeep rate only changes when the player is synced. Nothing accrues after the world ended.
      */
     #[\NoDiscard]
     public function project(Player $player, int $at): Resources
     {
+        $at = min($at, $player->getWorld()->getEndTimestamp());
         $from = $player->getTimestampUpdate();
         $resources = $player->getResources();
         if ($at <= $from) {

@@ -132,7 +132,9 @@ final class DoctrineConstructionRepository implements ConstructionRepository
             ->createQuery(
                 'SELECT c
               FROM ' . Construction::class . ' c
-              WHERE c.completionTimestamp < :timestamp'
+              JOIN c.player p
+              JOIN p.world w
+              WHERE c.completionTimestamp < :timestamp AND c.completionTimestamp < w.endTimestamp'
             )->setParameter('timestamp', $timestamp)
             ->getResult();
 
