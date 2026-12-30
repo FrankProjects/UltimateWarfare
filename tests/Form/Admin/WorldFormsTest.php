@@ -42,8 +42,8 @@ final class WorldFormsTest extends TypeTestCase
             'name' => 'Test world',
             'description' => 'Test description',
             'maxPlayers' => '50',
-            'startTimestamp' => '2026-01-01',
-            'endTimestamp' => '2027-01-01',
+            'startTimestamp' => '2026-01-01T14:30',
+            'endTimestamp' => '2027-01-01T18:00',
             'federationLimit' => '5',
             'resources' => self::validResources(),
         ];
@@ -85,8 +85,8 @@ final class WorldFormsTest extends TypeTestCase
         self::assertTrue($form->isValid());
         self::assertSame(50, $world->getMaxPlayers());
         self::assertSame(5, $world->getFederationLimit());
-        self::assertSame('2026-01-01', date('Y-m-d', $world->getStartTimestamp()));
-        self::assertSame('2027-01-01', date('Y-m-d', $world->getEndTimestamp()));
+        self::assertSame('2026-01-01 14:30', date('Y-m-d H:i', $world->getStartTimestamp()));
+        self::assertSame('2027-01-01 18:00', date('Y-m-d H:i', $world->getEndTimestamp()));
         self::assertSame(1000, $world->getResources()->getCash());
     }
 
@@ -101,7 +101,7 @@ final class WorldFormsTest extends TypeTestCase
             'decimal max players' => [['maxPlayers' => '10.5'] + self::validWorld()],
             'zero federation limit' => [['federationLimit' => '0'] + self::validWorld()],
             'malformed start date' => [['startTimestamp' => 'abc'] + self::validWorld()],
-            'end date before 1970' => [['endTimestamp' => '1960-01-01'] + self::validWorld()],
+            'end date before 1970' => [['endTimestamp' => '1960-01-01T00:00'] + self::validWorld()],
             'negative cash' => [['resources' => ['cash' => '-1'] + self::validResources()] + self::validWorld()],
         ];
     }

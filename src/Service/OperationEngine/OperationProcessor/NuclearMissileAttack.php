@@ -15,7 +15,6 @@ use RuntimeException;
 final class NuclearMissileAttack extends OperationProcessor
 {
     private const int FALLOUT_SECONDS = 7 * 86400;
-    private const int NEW_PLAYER_PROTECTION_SECONDS = 172800;
 
     #[\Override]
     public function getFormula(): float
@@ -34,7 +33,7 @@ final class NuclearMissileAttack extends OperationProcessor
             throw new RuntimeException('Target player has only 1 region left and played in the last 7 days');
         }
 
-        if ($player->getTimestampJoined() + self::NEW_PLAYER_PROTECTION_SECONDS > time()) {
+        if ($player->isNewPlayerProtected()) {
             throw new RuntimeException('You can not attack this player in the first 48 hours');
         }
 

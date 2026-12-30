@@ -15,6 +15,7 @@ use FrankProjects\UltimateWarfare\Util\NameValidator;
 class Player
 {
     private const int PRICE_PER_REGION = 10000;
+    private const int NEW_PLAYER_PROTECTION_SECONDS = 48 * 3600;
     private const int LAST_REGION_PROTECTION_SECONDS = 7 * 86400;
     public const int FEDERATION_HIERARCHY_RECRUIT = 1;
     public const int FEDERATION_HIERARCHY_CAPTAIN = 3;
@@ -135,6 +136,16 @@ class Player
     public function getTimestampJoined(): int
     {
         return $this->timestampJoined;
+    }
+
+    /**
+     * New players can't be attacked in their first 48 hours, counted from the start of the world if they joined earlier
+     */
+    public function isNewPlayerProtected(): bool
+    {
+        $playingSince = max($this->timestampJoined, $this->world->getStartTimestamp());
+
+        return $playingSince + self::NEW_PLAYER_PROTECTION_SECONDS > time();
     }
 
     public function setTimestampUpdate(int $timestampUpdate): void

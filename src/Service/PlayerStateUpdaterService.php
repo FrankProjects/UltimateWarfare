@@ -90,7 +90,8 @@ final class PlayerStateUpdaterService
      * Brings a player's stored state up to $timestamp: completes due queue items and grows the population (or
      * starves the player) at every tick in chronological order, and accrues resources at the rate that was in
      * effect during each interval. A queue item completing exactly at a tick completes after the tick.
-     * The state stops changing when the world ends: queue items that are still running then never complete.
+     * The state only changes while the world is running: nothing happens before it starts, and queue items that are
+     * still running when it ends never complete.
      *
      * The player is refreshed from the database under a row lock, so unflushed changes to the player entity
      * are discarded. Inside an outer transaction (every POST request, see PlayerRequestSubscriber) the commit
@@ -104,7 +105,14 @@ final class PlayerStateUpdaterService
         try {
             // Lock the player row so concurrent requests can't accrue or complete queue items twice
             $this->entityManager->refresh($player, LockMode::PESSIMISTIC_WRITE);
-            $timestamp = min($timestamp, $player->getWorld()->getEndTimestamp());
+            $world = $player->getWorld();
+            $timestamp = min($timestamp, $world->getEndTimestamp());
+            if ($timestamp < $world->getStartTimestamp()) {
+                $this->entityManager->commit();
+                return;
+            }
+            // Skips the time before the start of the world
+            $player->setTimestampUpdate(max($player->getTimestampUpdate(), $world->getStartTimestamp()));
 
             foreach ($this->getCompletedQueueItems($player, $timestamp) as [$completedAt, $queueItem]) {
                 $completedAt = min($completedAt, $timestamp);
@@ -137,14 +145,17 @@ final class PlayerStateUpdaterService
 
     /**
      * When the player's income/upkeep rate may next change through a completing queue item, growing population,
-     * starvation or the end of the world, or null if the world has ended. Lets clients refresh shortly after,
-     * instead of polling.
+     * starvation or the start or end of the world, or null if the world has ended. Lets clients refresh shortly
+     * after, instead of polling.
      */
     public function getNextCompletionTimestamp(Player $player): ?int
     {
         $world = $player->getWorld();
         if ($world->isFinished()) {
             return null;
+        }
+        if (!$world->isRunning()) {
+            return $world->getStartTimestamp();
         }
 
         $timestamps = array_filter(

@@ -32,11 +32,11 @@ final class DoctrineResearchPlayerRepository implements ResearchPlayerRepository
               JOIN p.world w
               WHERE rp.active = 0
                 AND rp.completionTimestamp < :timestamp
-                AND rp.completionTimestamp < w.endTimestamp'
-        )->setParameter(
-            'timestamp',
-            $timestamp
-        )->getResult();
+                AND rp.completionTimestamp < w.endTimestamp
+                AND w.startTimestamp <= :now'
+        )->setParameter('timestamp', $timestamp)
+            ->setParameter('now', time())
+            ->getResult();
     }
 
     /**

@@ -134,8 +134,11 @@ final class DoctrineConstructionRepository implements ConstructionRepository
               FROM ' . Construction::class . ' c
               JOIN c.player p
               JOIN p.world w
-              WHERE c.completionTimestamp < :timestamp AND c.completionTimestamp < w.endTimestamp'
+              WHERE c.completionTimestamp < :timestamp
+                AND c.completionTimestamp < w.endTimestamp
+                AND w.startTimestamp <= :now'
             )->setParameter('timestamp', $timestamp)
+            ->setParameter('now', time())
             ->getResult();
 
         return $completed;

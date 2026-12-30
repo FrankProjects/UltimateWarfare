@@ -117,6 +117,15 @@ class ResourceAccrualCalculatorTest extends TestCase
         self::assertSame(1100, $this->calculator->project($player, self::START + 7200)->getCash());
     }
 
+    public function testNothingAccruesBeforeTheWorldStarted(): void
+    {
+        $player = $this->createPlayer(cashIncome: 3600);
+        $player->getWorld()->setStartTimestamp(self::START + 1000);
+
+        self::assertSame(1000, $this->calculator->project($player, self::START + 500)->getCash());
+        self::assertSame(1100, $this->calculator->project($player, self::START + 1100)->getCash());
+    }
+
     private function createPlayer(
         int $cashIncome = 0,
         int $foodIncome = 0,

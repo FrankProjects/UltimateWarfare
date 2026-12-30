@@ -8,7 +8,7 @@ use FrankProjects\UltimateWarfare\Entity\World;
 use FrankProjects\UltimateWarfare\Form\Admin\World\ResourcesType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
-use Symfony\Component\Form\Extension\Core\Type\DateType;
+use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
@@ -70,26 +70,26 @@ class WorldType extends AbstractType
             )
             ->add(
                 'startTimestamp',
-                DateType::class,
+                DateTimeType::class,
                 [
                     'label' => 'label.startDate',
                     'input' => 'timestamp',
                     'constraints' => [
                         new PositiveOrZero()
                     ],
-                    'empty_data' => '1970-01-01'
+                    'empty_data' => '1970-01-01T00:00'
                 ]
             )
             ->add(
                 'endTimestamp',
-                DateType::class,
+                DateTimeType::class,
                 [
                     'label' => 'label.endDate',
                     'input' => 'timestamp',
                     'constraints' => [
                         new PositiveOrZero()
                     ],
-                    'empty_data' => '1970-01-01'
+                    'empty_data' => '1970-01-01T00:00'
                 ]
             )
             ->add(

@@ -159,6 +159,19 @@ class PlayerRequestSubscriberTest extends TestCase
         self::assertSame($isRejected ? Response::HTTP_FORBIDDEN : null, $event->getResponse()?->getStatusCode());
     }
 
+    public function testWorldThatHasNotStartedRejectsGameActions(): void
+    {
+        $this->player->getWorld()->setStartTimestamp(time() + 60);
+        $this->entityManager->expects(self::never())->method('beginTransaction');
+
+        [$subscriber, $request] = $this->createSubscriber('POST');
+        $event = $this->createRequestEvent($request);
+        $subscriber->onKernelRequest($event);
+
+        self::assertSame(Response::HTTP_FORBIDDEN, $event->getResponse()?->getStatusCode());
+        self::assertStringContainsString('has not started yet', (string) $event->getResponse()->getContent());
+    }
+
     /**
      * @return array{PlayerRequestSubscriber, Request}
      */

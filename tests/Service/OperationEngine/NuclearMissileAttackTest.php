@@ -9,6 +9,7 @@ use FrankProjects\UltimateWarfare\Entity\Enum\GameUnitEnum;
 use FrankProjects\UltimateWarfare\Entity\Operation\NuclearMissileAttackOperation;
 use FrankProjects\UltimateWarfare\Entity\Player;
 use FrankProjects\UltimateWarfare\Entity\User;
+use FrankProjects\UltimateWarfare\Entity\World;
 use FrankProjects\UltimateWarfare\Entity\WorldRegion;
 use FrankProjects\UltimateWarfare\Entity\WorldRegionStackableUnit;
 
@@ -24,6 +25,7 @@ class NuclearMissileAttackTest extends OperationTestCase
         $defender = $this->target->getPlayer();
         self::assertNotNull($defender);
         $this->defender = $defender;
+        $this->defender->setWorld(new World());
         $this->defender->setTimestampJoined(0);
         $this->defender->getWorldRegions()->add($this->target);
         $this->defender->getWorldRegions()->add(new WorldRegion());

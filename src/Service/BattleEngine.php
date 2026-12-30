@@ -491,7 +491,7 @@ final class BattleEngine
             throw new RuntimeException("Target player has only 1 region left and played in the last 7 days");
         }
 
-        if ($targetPlayer->getTimestampJoined() + 172800 > time()) {
+        if ($targetPlayer->isNewPlayerProtected()) {
             throw new RuntimeException("You can not attack this player in the first 48 hours");
         }
 

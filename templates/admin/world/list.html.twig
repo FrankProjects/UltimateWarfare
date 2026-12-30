@@ -46,8 +46,8 @@
                                 <p>
                                     <b>Settings:</b><br />
                                     Public: {{ world.public }}<br />
-                                    Start: {{ world.startTimestamp > 0 ? world.startTimestamp|date('Y-m-d') : '-' }}<br />
-                                    End: {{ world.endTimestamp > 0 ? world.endTimestamp|date('Y-m-d') : '-' }}<br />
+                                    Start: {{ world.startTimestamp > 0 ? world.startTimestamp|date('Y-m-d H:i') : '-' }}<br />
+                                    End: {{ world.endTimestamp > 0 ? world.endTimestamp|date('Y-m-d H:i') : '-' }}<br />
                                     Market: {{ world.market }}<br />
                                     Federation: {{ world.federation }}<br />
                                     Federation limit: {{ world.federationLimit }}

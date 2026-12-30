@@ -120,6 +120,11 @@ class World
         return $this->endTimestamp > $now ? self::STATUS_RUNNING : self::STATUS_FINISHED;
     }
 
+    public function isRunning(): bool
+    {
+        return $this->getStatus() === self::STATUS_RUNNING;
+    }
+
     public function isFinished(): bool
     {
         return $this->getStatus() === self::STATUS_FINISHED;

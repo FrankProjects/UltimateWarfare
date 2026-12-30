@@ -28,8 +28,8 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInt
  * half of its changes behind. Actions that also change another player or shared row lock those explicitly
  * (PlayerStateUpdaterService::updateStateForPlayer(), EntityLockRepository::lockForUpdate()).
  *
- * Once the world of the player has finished, all game actions (/game/api) are rejected, except the ones in
- * ALLOWED_IN_FINISHED_WORLD.
+ * Before the world of the player starts and once it has finished, all game actions (/game/api) are rejected, except
+ * the ones in ALLOWED_OUTSIDE_RUNNING_WORLD.
  *
  * Safe requests (GET) only read: they don't take the lock, run in parallel and don't update player state.
  * Completed construction and research are processed by the queue worker (game:queue:work);
@@ -40,7 +40,7 @@ final class PlayerRequestSubscriber extends AbstractUserSubscriber implements Ev
     /**
      * Paths under /game/api/ that don't change the game itself
      */
-    private const array ALLOWED_IN_FINISHED_WORLD = ['/game/api/profile/', '/game/api/message/'];
+    private const array ALLOWED_OUTSIDE_RUNNING_WORLD = ['/game/api/profile/', '/game/api/message/'];
 
     private PlayerStateUpdaterService $playerStateUpdaterService;
     private RequestStack $requestStack;
@@ -79,9 +79,11 @@ final class PlayerRequestSubscriber extends AbstractUserSubscriber implements Ev
             return;
         }
 
-        if ($player->getWorld()->isFinished() && $this->isGameAction($event->getRequest())) {
+        $world = $player->getWorld();
+        if (!$world->isRunning() && $this->isGameAction($event->getRequest())) {
+            $message = $world->isFinished() ? 'This world has finished!' : 'This world has not started yet!';
             $event->setResponse(new JsonResponse(
-                ['success' => false, 'message' => 'This world has finished!'],
+                ['success' => false, 'message' => $message],
                 Response::HTTP_FORBIDDEN
             ));
             return;
@@ -132,7 +134,7 @@ final class PlayerRequestSubscriber extends AbstractUserSubscriber implements Ev
 
         return str_starts_with($path, '/game/api/')
             && !array_any(
-                self::ALLOWED_IN_FINISHED_WORLD,
+                self::ALLOWED_OUTSIDE_RUNNING_WORLD,
                 static fn (string $prefix): bool => str_starts_with($path, $prefix)
             );
     }

@@ -99,6 +99,7 @@ final class DoctrinePlayerRepository implements PlayerRepository
               JOIN p.world w
               WHERE p.timestampUpdate < :timestamp
                 AND p.timestampUpdate < w.endTimestamp
+                AND w.startTimestamp < :timestamp
                 AND wrsu.gameUnit = :house
                 AND wr.population < wrsu.amount * :populationPerHouse'
             )->setParameter('timestamp', $timestamp)
@@ -121,6 +122,7 @@ final class DoctrinePlayerRepository implements PlayerRepository
               JOIN p.world w
               WHERE p.timestampUpdate < :timestamp
                 AND p.timestampUpdate < w.endTimestamp
+                AND w.startTimestamp < :timestamp
                 AND wr.population > 0
                 AND p.income.food < p.upkeep.food'
             )->setParameter('timestamp', $timestamp)

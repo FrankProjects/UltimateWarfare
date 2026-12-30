@@ -59,8 +59,8 @@ final class StatisticsController extends BaseGameController
         $resources = $this->resourceAccrualCalculator->project($player, $now);
         $income = $player->getIncome();
         $upkeep = $player->getUpkeep();
-        // Nothing accrues anymore once the world has finished
-        $isFinished = $player->getWorld()->isFinished();
+        // Nothing accrues before the world started or after it finished
+        $isRunning = $player->getWorld()->isRunning();
 
         return new JsonResponse([
             'success' => true,
@@ -72,10 +72,10 @@ final class StatisticsController extends BaseGameController
                 'steel' => $resources->getSteel(),
             ],
             'rates' => [
-                'cash' => $isFinished ? 0 : $income->getCash() - $upkeep->getCash(),
-                'wood' => $isFinished ? 0 : $income->getWood() - $upkeep->getWood(),
-                'food' => $isFinished ? 0 : $income->getFood() - $upkeep->getFood(),
-                'steel' => $isFinished ? 0 : $income->getSteel() - $upkeep->getSteel(),
+                'cash' => $isRunning ? $income->getCash() - $upkeep->getCash() : 0,
+                'wood' => $isRunning ? $income->getWood() - $upkeep->getWood() : 0,
+                'food' => $isRunning ? $income->getFood() - $upkeep->getFood() : 0,
+                'steel' => $isRunning ? $income->getSteel() - $upkeep->getSteel() : 0,
             ],
             'nextCompletion' => $this->playerStateUpdaterService->getNextCompletionTimestamp($player),
             'unreadMessages' => $this->messageRepository->countUnreadMessagesToPlayer($player),

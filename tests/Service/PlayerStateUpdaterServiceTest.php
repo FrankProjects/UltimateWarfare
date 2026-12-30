@@ -225,6 +225,30 @@ class PlayerStateUpdaterServiceTest extends TestCase
         self::assertSame(1000, $player->getResources()->getFood());
     }
 
+    public function testStateOnlyChangesFromTheStartOfTheWorld(): void
+    {
+        [$playerStateUpdaterService, $player, $worldRegion] = $this->createPopulationScenario();
+        $this->queue = [];
+        $player->getWorld()->setStartTimestamp(self::FIRST_TICK + 3600);
+
+        $playerStateUpdaterService->updateStateForPlayer($player, self::FIRST_TICK + 3599);
+        self::assertSame(0, $worldRegion->getPopulation());
+        self::assertSame(self::START, $player->getTimestampUpdate());
+
+        // 2 Houses for one hour (10 ticks)
+        $playerStateUpdaterService->updateStateForPlayer($player, self::FIRST_TICK + 7200);
+        self::assertSame(10 * 2, $worldRegion->getPopulation());
+    }
+
+    public function testNextCompletionIsTheStartOfAWorldThatHasNotStarted(): void
+    {
+        $player = $this->createPlayer();
+        $start = time() + 3600;
+        $player->getWorld()->setStartTimestamp($start);
+
+        self::assertSame($start, $this->createPlayerStateUpdaterService()->getNextCompletionTimestamp($player));
+    }
+
     private function createPlayer(): Player
     {
         $world = new World();
