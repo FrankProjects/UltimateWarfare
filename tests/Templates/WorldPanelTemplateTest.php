@@ -229,6 +229,7 @@ class WorldPanelTemplateTest extends TestCase
             'user' => $user,
             'accountType' => 'Player',
             'canSurrender' => true,
+            'isWorldFinished' => false,
             'isFederationGeneral' => false,
             'data' => [
                 'army' => [['category' => 'Troops', 'units' => [['name' => self::INJECTION, 'amount' => 5]]]],

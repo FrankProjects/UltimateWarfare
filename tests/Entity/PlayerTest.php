@@ -59,4 +59,20 @@ class PlayerTest extends TestCase
         $world->setStartTimestamp(time() - 3 * 86400);
         self::assertFalse($player->isNewPlayerProtected());
     }
+
+    public function testCanOnlySurrenderAfter48HoursAndBeforeTheWorldFinished(): void
+    {
+        $world = World::createWithDefaults();
+        $player = new Player();
+        $player->setWorld($world);
+
+        $player->setTimestampJoined(time() - 3600);
+        self::assertFalse($player->canSurrender());
+
+        $player->setTimestampJoined(time() - 3 * 86400);
+        self::assertTrue($player->canSurrender());
+
+        $world->setEndTimestamp(time() - 60);
+        self::assertFalse($player->canSurrender());
+    }
 }

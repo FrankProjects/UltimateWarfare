@@ -459,6 +459,10 @@ class Player
 
     public function canSurrender(): bool
     {
+        if ($this->world->isFinished()) {
+            return false;
+        }
+
         if ($this->getTimestampJoined() + 3600 * 24 * 2 < time()) {
             return true;
         }

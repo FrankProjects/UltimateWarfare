@@ -135,7 +135,7 @@ class PlayerRequestSubscriberTest extends TestCase
             'game action without a player in the session' => ['POST', '/game/api/world/region/buy/1', false, true],
             'reading' => ['GET', '/game/api/resources', true, false],
             'message' => ['POST', '/game/api/message/send', true, false],
-            'surrender' => ['POST', '/game/api/profile/surrender', true, false],
+            'profile' => ['POST', '/game/api/profile/change-password', true, false],
             'joining another world' => ['POST', '/game/start/2', true, false],
         ];
     }

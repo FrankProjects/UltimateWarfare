@@ -144,6 +144,7 @@ final class UserController extends BaseGameController
             'user' => $user,
             'accountType' => $this->getAccountType(),
             'canSurrender' => $player->canSurrender(),
+            'isWorldFinished' => $player->getWorld()->isFinished(),
             'isFederationGeneral' => $player->getFederation() !== null
                 && $player->getFederationHierarchy() === Player::FEDERATION_HIERARCHY_GENERAL,
         ]);
@@ -191,6 +192,13 @@ final class UserController extends BaseGameController
                     ['success' => false, 'message' => 'Wrong password!'],
                     Response::HTTP_BAD_REQUEST
                 );
+            }
+
+            if ($player->getWorld()->isFinished()) {
+                return new JsonResponse([
+                    'success' => false,
+                    'message' => 'You cannot surrender in a finished world!',
+                ], Response::HTTP_BAD_REQUEST);
             }
 
             if (!$player->canSurrender()) {
