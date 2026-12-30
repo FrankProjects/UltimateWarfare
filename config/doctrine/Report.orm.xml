@@ -17,7 +17,7 @@
         <option name="unsigned">1</option>
       </options>
     </field>
-    <field name="report" type="text" column="report" length="255">
+    <field name="report" type="text" column="report" length="65535">
       <options>
         <option name="fixed"/>
       </options>
