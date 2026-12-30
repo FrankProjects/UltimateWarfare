@@ -88,7 +88,11 @@ class WorldPanelTemplateTest extends TestCase
     {
         $html = $this->render('v2/game/world/messages/read.html.twig', ['tab' => 'inbox']);
 
-        self::assertStringContainsString(self::ESCAPED . "<br />\nsecond line", $html);
+        // .multiline-text shows the line breaks, so a <br> or whitespace around the text would add empty lines
+        self::assertStringContainsString(
+            'multiline-text">' . self::ESCAPED . "\nsecond line</div>",
+            $html
+        );
     }
 
     public function testReplySubjectFitsTheSubjectLimit(): void

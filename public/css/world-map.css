@@ -574,8 +574,6 @@ a.uw-btn:hover {
 .message-read-body {
     line-height: 1.6;
     font-size: 14px;
-    white-space: pre-wrap;
-    word-wrap: break-word;
 }
 
 /* ===== Operations ===== */
@@ -1762,11 +1760,6 @@ a.uw-btn:hover {
 
 .fed-bank-tabs .uw-btn + .uw-btn {
     margin-left: 5px;
-}
-
-.fed-multiline {
-    white-space: pre-wrap;
-    word-wrap: break-word;
 }
 
 .fed-application-actions {

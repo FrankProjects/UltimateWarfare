@@ -828,6 +828,12 @@ a:hover {
     border-color: #3a3a3a;
 }
 
+/* Text typed by users: shows its line breaks. Print the text without whitespace around it in the element */
+.multiline-text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
 /* Without a minimum, .text-break columns shrink to a few characters instead of letting the table scroll */
 .table-responsive .text-break {
     min-width: 140px;
